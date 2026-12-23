@@ -308,6 +308,10 @@ export const en = {
     every: (time: string) => `Every ${time}`,
     dailyAt: 'Every day at',
     time: 'Time',
+    search_on_start: {
+      label: 'Look at each start',
+      hint: 'Otherwise only on the first start and after a login. Each look can lead to a captcha.',
+    },
     login_messages: { label: 'Report logins on Discord', hint: 'When you have to log in again' },
     loginMinutes: 'Wait for the login',
     loginMinutesHint: 'For each store. Then it goes on to the next one.',
@@ -588,6 +592,10 @@ export const en = {
       label: 'Look for games every',
       hint: 'Users can choose a longer interval.',
       unit: 'h',
+    },
+    games_daily_at: {
+      label: 'New bots look every day at',
+      hint: 'Users can change this. Empty: in the interval above.',
     },
     backups_to_keep: { label: 'Keep backups', hint: 'Older ones are deleted.', unit: '' },
     restart_outdated_bots: {

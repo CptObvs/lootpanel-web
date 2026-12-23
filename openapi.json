@@ -1059,6 +1059,7 @@
             ]
           },
           "daily_at": { "anyOf": [{ "type": "string", "example": "18:30" }, { "type": "null" }] },
+          "search_on_start": { "type": "boolean" },
           "steam_dlcs": { "type": "boolean" },
           "steam_search": { "type": "boolean" },
           "epic_dlcs": { "type": "boolean" },
@@ -1077,6 +1078,7 @@
           "login_messages",
           "login_minutes",
           "microsoft_dlcs",
+          "search_on_start",
           "steam_dlcs",
           "steam_search"
         ]
@@ -1250,6 +1252,9 @@
             "maximum": 168,
             "minimum": 1
           },
+          "games_daily_at": {
+            "anyOf": [{ "type": "string", "example": "18:00" }, { "type": "null" }]
+          },
           "restart_outdated_bots": { "type": "boolean" },
           "backups_to_keep": { "type": "integer", "format": "int32", "maximum": 365, "minimum": 1 },
           "country_lookup": { "type": "boolean" }
@@ -1258,6 +1263,7 @@
           "backups_to_keep",
           "bot_memory_megabytes",
           "country_lookup",
+          "games_daily_at",
           "games_interval_hours",
           "max_bots_per_user",
           "restart_outdated_bots"

@@ -900,6 +900,7 @@ export interface components {
     ClaimSettings: {
       interval_hours: number | null;
       daily_at: string | null;
+      search_on_start: boolean;
       steam_dlcs: boolean;
       steam_search: boolean;
       epic_dlcs: boolean;
@@ -986,6 +987,7 @@ export interface components {
       bot_memory_megabytes: number | null;
       /** Format: int32 */
       games_interval_hours: number;
+      games_daily_at: string | null;
       restart_outdated_bots: boolean;
       /** Format: int32 */
       backups_to_keep: number;

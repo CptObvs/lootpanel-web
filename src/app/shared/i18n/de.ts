@@ -313,6 +313,10 @@ export const de: Messages = {
     every: (time) => `Alle ${time}`,
     dailyAt: 'Jeden Tag um',
     time: 'Uhrzeit',
+    search_on_start: {
+      label: 'Bei jedem Start suchen',
+      hint: 'Sonst nur beim ersten Start und nach einem Login. Jede Suche kann ein Captcha auslösen.',
+    },
     login_messages: { label: 'Login auf Discord melden', hint: 'Wenn du dich neu einloggen musst' },
     loginMinutes: 'Auf den Login warten',
     loginMinutesHint: 'Pro Store. Danach ist der nächste dran.',
@@ -593,6 +597,10 @@ export const de: Messages = {
       label: 'Nach Spielen suchen alle',
       hint: 'Nutzer können seltener wählen.',
       unit: 'Std.',
+    },
+    games_daily_at: {
+      label: 'Neue Bots suchen täglich um',
+      hint: 'Nutzer können das ändern. Leer: im Abstand oben.',
     },
     backups_to_keep: { label: 'Backups behalten', hint: 'Ältere werden gelöscht.', unit: '' },
     restart_outdated_bots: {

@@ -29,6 +29,7 @@ const NOT_LOADED: Settings = {
   max_bots_per_user: 0,
   bot_memory_megabytes: null,
   games_interval_hours: 1,
+  games_daily_at: null,
   restart_outdated_bots: false,
   backups_to_keep: 1,
   country_lookup: false,
@@ -73,6 +74,25 @@ const NOT_LOADED: Settings = {
             </div>
           </div>
         }
+        <div class="grid items-center gap-x-6 gap-y-2 py-4 sm:grid-cols-[1fr_9rem]">
+          <div>
+            <label for="games_daily_at" class="font-medium">{{
+              t().rules.games_daily_at.label
+            }}</label>
+            <p id="games_daily_at-hint" class="text-xs text-muted">
+              {{ t().rules.games_daily_at.hint }}
+            </p>
+          </div>
+          <input
+            #dailyAt
+            id="games_daily_at"
+            type="time"
+            class="field"
+            aria-describedby="games_daily_at-hint"
+            [value]="form.games_daily_at().value() ?? ''"
+            (change)="form.games_daily_at().value.set(dailyAt.value || null)"
+          />
+        </div>
         @for (name of switches; track name) {
           <label class="flex cursor-pointer items-center justify-between gap-6 py-4">
             <span>
