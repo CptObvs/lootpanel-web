@@ -3,14 +3,15 @@ import { RouterLink } from '@angular/router';
 import { t } from '../i18n/i18n';
 import type { Instance } from '../miner-types';
 import { formatChange, formatNumber, sum } from '../numbers';
-import { injectPoints } from '../results';
+import { injectPoints, pointsByDay } from '../results';
+import { BarChart } from './bar-chart';
 
 const MAX_NAMES = 4;
 
 /** What a points miner has collected, for its card. */
 @Component({
   selector: 'app-points-summary',
-  imports: [RouterLink],
+  imports: [BarChart, RouterLink],
   template: `
     @if (instance().streamers.length === 0) {
       <p class="text-sm text-muted">
@@ -43,6 +44,15 @@ const MAX_NAMES = 4;
           <li class="tag">+{{ hidden() }}</li>
         }
       </ul>
+      @if (hasChart()) {
+        <app-bar-chart
+          class="mt-4"
+          small
+          [title]="t().results.pointsPerDay"
+          [bars]="days()"
+          [format]="formatChange"
+        />
+      }
     }
   `,
 })
@@ -52,6 +62,8 @@ export class PointsSummary {
   readonly instance = input.required<Instance>();
 
   private readonly points = injectPoints(computed(() => this.instance().id));
+  protected readonly days = computed(() => pointsByDay(this.points.value()));
+  protected readonly hasChart = computed(() => this.days().some(({ value }) => value !== 0));
   /** Those who are live first. */
   private readonly streamers = computed(() =>
     [...(this.points.value()?.streamers ?? [])].sort((a, b) => +b.online - +a.online),

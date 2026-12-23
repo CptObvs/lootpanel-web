@@ -1086,18 +1086,26 @@
             ]
           },
           "daily_at": { "anyOf": [{ "type": "string", "example": "18:30" }, { "type": "null" }] },
-          "claim_dlcs": { "type": "boolean" },
-          "claim_mobile_games": { "type": "boolean" },
+          "steam_dlcs": { "type": "boolean" },
+          "steam_search": { "type": "boolean" },
+          "epic_dlcs": { "type": "boolean" },
+          "epic_android": { "type": "boolean" },
+          "epic_ios": { "type": "boolean" },
+          "microsoft_dlcs": { "type": "boolean" },
           "login_minutes": { "type": "integer", "format": "int32", "maximum": 120, "minimum": 3 },
           "login_messages": { "type": "boolean" }
         },
         "required": [
-          "claim_dlcs",
-          "claim_mobile_games",
           "daily_at",
+          "epic_android",
+          "epic_dlcs",
+          "epic_ios",
           "interval_hours",
           "login_messages",
-          "login_minutes"
+          "login_minutes",
+          "microsoft_dlcs",
+          "steam_dlcs",
+          "steam_search"
         ]
       },
       "InstanceResponse": {

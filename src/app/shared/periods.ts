@@ -8,6 +8,13 @@ export function countSince(times: string[], days: number, now = Date.now()): num
   return times.filter((time) => Date.parse(time) > now - days * DAY_MS).length;
 }
 
+/** How often each value occurs. */
+export function countBy<T>(values: T[]): [T, number][] {
+  const counts = new Map<T, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts];
+}
+
 /** One bar for each of the last months, the oldest first. */
 export function countByMonth(times: string[], months: number, now = new Date()): Bar[] {
   const monthOf = (date: Date) => date.getFullYear() * 12 + date.getMonth();

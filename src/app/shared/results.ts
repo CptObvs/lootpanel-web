@@ -1,8 +1,12 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { InstancesService } from './instances.service';
 import { lastingResource } from './lasting-resource';
+import type { Bar } from './components/bar-chart';
 import type { FoundGame } from './miner-types';
+import { formatDay } from './periods';
 import { pollWhileVisible } from './polling';
+
+type Points = Awaited<ReturnType<InstancesService['points']>>;
 
 const REFRESH_MS = 60_000;
 
@@ -22,6 +26,9 @@ function injectResults<T>(
 
 export const injectPoints = (id: Signal<string>) =>
   injectResults(id, (service, bot) => service.points(bot));
+
+export const pointsByDay = (points: Points | undefined): Bar[] =>
+  (points?.days ?? []).map(({ day, change }) => ({ label: formatDay(day), value: change }));
 
 export const injectDrops = (id: Signal<string>) =>
   injectResults(id, (service, bot) => service.drops(bot));

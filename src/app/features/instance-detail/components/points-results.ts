@@ -1,17 +1,17 @@
 import { Component, computed, input } from '@angular/core';
 import { BarChart } from '../../../shared/components/bar-chart';
 import { KeyFigures } from '../../../shared/components/key-figures';
+import { Ranking } from '../../../shared/components/ranking';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance, StreamerPoints } from '../../../shared/miner-types';
 import { formatChange, formatNumber, sum } from '../../../shared/numbers';
-import { formatDay } from '../../../shared/periods';
-import { injectPoints } from '../../../shared/results';
+import { injectPoints, pointsByDay } from '../../../shared/results';
 import { StreamerList } from './streamer-list';
 
 /** The streamers of a points miner and what it has collected there. */
 @Component({
   selector: 'app-points-results',
-  imports: [BarChart, KeyFigures, StreamerList],
+  imports: [BarChart, KeyFigures, Ranking, StreamerList],
   host: { class: 'block space-y-6' },
   template: `
     <app-key-figures [figures]="figures()" />
@@ -19,35 +19,29 @@ import { StreamerList } from './streamer-list';
       <p class="text-sm text-bad" role="alert">{{ points.error() }}</p>
     }
 
-    <app-streamer-list [instance]="instance()" [streamers]="streamers()" />
+    @if (hasChart() || earned().length > 0) {
+      <div [class.chart-row]="hasChart() && earned().length > 0">
+        @if (hasChart()) {
+          <app-bar-chart
+            class="panel p-4"
+            [title]="t().results.pointsPerDay"
+            [bars]="days()"
+            [format]="formatChange"
+          />
+        }
+        @if (earned().length > 0) {
+          <app-ranking
+            class="panel p-4"
+            [title]="t().results.earned"
+            [hint]="t().results.sinceStart"
+            [rows]="earned()"
+            [format]="formatChange"
+          />
+        }
+      </div>
+    }
 
-    <div
-      class="grid gap-6 empty:hidden"
-      [class.lg:grid-cols-[1fr_15rem]]="hasChart() && earned().length > 0"
-    >
-      @if (hasChart()) {
-        <app-bar-chart
-          class="panel p-4"
-          [title]="t().results.pointsPerDay"
-          [bars]="days()"
-          [format]="formatChange"
-        />
-      }
-      @if (earned().length > 0) {
-        <section class="panel p-4">
-          <h2 class="panel-title">{{ t().results.earned }}</h2>
-          <p class="text-xs text-muted">{{ t().results.sinceStart }}</p>
-          <dl class="mt-3 space-y-2 text-sm tabular-nums">
-            @for (entry of earned(); track entry.source) {
-              <div class="flex justify-between gap-3">
-                <dt class="text-muted">{{ t().results.sources[entry.source] }}</dt>
-                <dd class="font-medium">{{ formatChange(entry.points) }}</dd>
-              </div>
-            }
-          </dl>
-        </section>
-      }
-    </div>
+    <app-streamer-list [instance]="instance()" [streamers]="streamers()" />
   `,
 })
 export class PointsResults {
@@ -64,14 +58,14 @@ export class PointsResults {
         known.get(name) ?? { name, online: false, points: null, today: 0, last_seven_days: 0 },
     );
   });
-  protected readonly days = computed(() =>
-    (this.points.value()?.days ?? []).map(({ day, change }) => ({
-      label: formatDay(day),
-      value: change,
+  protected readonly days = computed(() => pointsByDay(this.points.value()));
+  protected readonly hasChart = computed(() => this.days().some(({ value }) => value !== 0));
+  protected readonly earned = computed(() =>
+    (this.points.value()?.earned ?? []).map(({ source, points }) => ({
+      label: t().results.sources[source],
+      value: points,
     })),
   );
-  protected readonly hasChart = computed(() => this.days().some(({ value }) => value !== 0));
-  protected readonly earned = computed(() => this.points.value()?.earned ?? []);
   protected readonly figures = computed(() => {
     const streamers = this.streamers();
     const known = streamers.flatMap(({ points }) => points ?? []);

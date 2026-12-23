@@ -307,7 +307,7 @@ export class GameList {
   /** Keeps the elements of a game when others appear or go. */
   protected readonly key = ({ instance_id, store, title, time }: FoundGame) =>
     [instance_id, store, title, time].join();
-  /** E.g. "failed:missing_base" becomes "missing base". */
+  /** E.g. "failed:key-region" becomes "key region". */
   protected readonly reason = (game: FreeGame) =>
     translateServerMessage(game.detail.replace(/^(failed|skipped): */, '').replace(/[-_]/g, ' '));
 }

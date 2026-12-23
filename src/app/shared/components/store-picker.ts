@@ -1,4 +1,5 @@
-import { Component, input, model } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input, model, TemplateRef } from '@angular/core';
 import { t } from '../i18n/i18n';
 import type { GameStore } from '../miner-types';
 import { ALL_STORES, storeName } from '../stores';
@@ -6,32 +7,45 @@ import { StoreIcon } from './store-icon';
 
 @Component({
   selector: 'app-store-picker',
-  imports: [StoreIcon],
+  imports: [NgTemplateOutlet, StoreIcon],
   host: { class: 'block' },
   template: `
     <div
-      class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2"
+      class="grid gap-2"
+      [class]="options() ? '' : 'grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]'"
       role="group"
       [attr.aria-label]="t().games.stores"
     >
       @for (store of stores; track store) {
-        <label
-          class="flex cursor-pointer min-h-10 items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-left text-sm font-semibold transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised"
+        @let isSelected = selected().includes(store);
+        <div
+          class="rounded-md border transition-colors duration-150"
+          [class]="isSelected ? 'border-brand bg-raised' : 'border-line hover:border-line-strong'"
         >
-          <input
-            type="checkbox"
-            [checked]="selected().includes(store)"
-            [disabled]="disabled()"
-            (change)="toggle(store)"
-          />
-          <app-store-icon class="size-4" [store]="store" />
-          <span class="min-w-0 break-words">
-            {{ storeName(store) }}
-            @if (details()[store]; as detail) {
-              <span class="block text-xs font-normal text-muted">{{ detail }}</span>
-            }
-          </span>
-        </label>
+          <label
+            class="flex min-h-10 cursor-pointer items-center gap-2 px-2.5 py-1.5 text-sm font-semibold"
+          >
+            <input
+              type="checkbox"
+              [checked]="isSelected"
+              [disabled]="disabled()"
+              (change)="toggle(store)"
+            />
+            <app-store-icon class="size-4" [store]="store" />
+            <span class="min-w-0 break-words">
+              {{ storeName(store) }}
+              @if (details()[store]; as detail) {
+                <span class="block text-xs font-normal text-muted">{{ detail }}</span>
+              }
+            </span>
+          </label>
+          @if (isSelected && options(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="{ $implicit: store }"
+            />
+          }
+        </div>
       }
     </div>
   `,
@@ -40,6 +54,8 @@ export class StorePicker {
   readonly selected = model.required<GameStore[]>();
   /** What to show below a store's name. */
   readonly details = input<Partial<Record<GameStore, string>>>({});
+  /** Shown below each selected store, which is its context. */
+  readonly options = input<TemplateRef<{ $implicit: GameStore }>>();
   readonly disabled = input(false);
   protected readonly t = t;
   protected readonly stores = ALL_STORES;

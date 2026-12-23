@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { booleanAttribute, Component, computed, input, linkedSignal } from '@angular/core';
 import { formatNumber } from '../numbers';
 
 export interface Bar {
@@ -15,14 +15,26 @@ const percent = (share: number) => `${share * 100}%`;
   host: { class: 'block' },
   template: `
     <div class="flex items-baseline justify-between gap-4">
-      <h2 class="panel-title">{{ title() }}</h2>
+      @if (small()) {
+        <p class="text-xs text-muted">{{ title() }}</p>
+      } @else {
+        <h2 class="panel-title">{{ title() }}</h2>
+      }
       @if (shown(); as bar) {
-        <p class="text-sm text-muted tabular-nums" aria-hidden="true">
+        <p
+          class="text-muted tabular-nums"
+          [class]="small() ? 'text-xs' : 'text-sm'"
+          aria-hidden="true"
+        >
           {{ bar.label }} <span class="ml-1 font-semibold text-ink">{{ format()(bar.value) }}</span>
         </p>
       }
     </div>
-    <ol class="relative mt-4 flex h-36" (pointerleave)="pointedAt.set(null)">
+    <ol
+      class="relative flex"
+      [class]="small() ? 'mt-1.5 h-12' : 'mt-4 h-36'"
+      (pointerleave)="pointedAt.set(null)"
+    >
       @for (bar of drawn(); track $index) {
         <li
           class="group relative flex-1"
@@ -44,15 +56,19 @@ const percent = (share: number) => `${share * 100}%`;
         [style.top]="zero()"
       ></li>
     </ol>
-    <p class="mt-2 flex justify-between text-xs text-muted" aria-hidden="true">
-      <span>{{ bars()[0]?.label }}</span>
-      <span>{{ bars().at(-1)?.label }}</span>
-    </p>
+    @if (!small()) {
+      <p class="mt-2 flex justify-between text-xs text-muted" aria-hidden="true">
+        <span>{{ bars()[0]?.label }}</span>
+        <span>{{ bars().at(-1)?.label }}</span>
+      </p>
+    }
   `,
 })
 export class BarChart {
   readonly title = input.required<string>();
   readonly bars = input.required<Bar[]>();
+  /** For cards. */
+  readonly small = input(false, { transform: booleanAttribute });
   readonly format = input<(value: number) => string>(formatNumber);
 
   protected readonly pointedAt = linkedSignal<Bar[], number | null>({

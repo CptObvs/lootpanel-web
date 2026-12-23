@@ -300,6 +300,11 @@
     }
   }
 
+  /* A chart over time, with a ranking next to it */
+  .chart-row {
+    @apply grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem];
+  }
+
   /* A <dl> panel of key figures: a <div> each, with <dt> and <dd>. The gaps are its lines. */
   .stats {
     @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4;

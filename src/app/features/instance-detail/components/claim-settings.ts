@@ -6,17 +6,17 @@ import type { ClaimSettings, Instance } from '../../../shared/miner-types';
 const HOURS_PER_DAY = 24;
 const INTERVALS = [6, 12, HOURS_PER_DAY, 48, 72, 168];
 const LOGIN_MINUTES = [5, 15, 30, 60, 120];
-type Switch = 'claim_dlcs' | 'claim_mobile_games' | 'login_messages';
 /** Not an interval, but a time of the day. */
 const DAILY = 'daily';
 /** Epic Games changes its offers at 17:00 in Central Europe. */
 const DEFAULT_TIME = '18:00';
 
-/** When a bot looks for games, and for what. Every change is saved at once. */
+/** When a bot looks for games and how it asks for logins. Every change is saved at once. */
 @Component({
   selector: 'app-claim-settings',
   host: { class: 'block space-y-4 text-sm' },
   template: `
+    <h2 class="panel-title">{{ t().options.schedule }}</h2>
     <div>
       <label for="schedule" class="field-label">{{ t().options.interval }}</label>
       <div class="flex gap-2">
@@ -54,22 +54,20 @@ const DEFAULT_TIME = '18:00';
         }
       </div>
     </div>
-    @for (name of switches(); track name) {
-      <label class="flex cursor-pointer items-center justify-between gap-4">
-        <span>
-          <span class="font-medium">{{ t().options[name].label }}</span>
-          <span class="block text-xs text-muted">{{ t().options[name].hint }}</span>
-        </span>
-        <input
-          #box
-          type="checkbox"
-          class="size-5 shrink-0"
-          [checked]="settings()[name]"
-          [disabled]="saving()"
-          (change)="toggle(name, box.checked)"
-        />
-      </label>
-    }
+    <label class="flex cursor-pointer items-center justify-between gap-4">
+      <span>
+        <span class="font-medium">{{ t().options.login_messages.label }}</span>
+        <span class="block text-xs text-muted">{{ t().options.login_messages.hint }}</span>
+      </span>
+      <input
+        #box
+        type="checkbox"
+        class="size-5 shrink-0"
+        [checked]="settings().login_messages"
+        [disabled]="saving()"
+        (change)="save({ login_messages: box.checked })"
+      />
+    </label>
     <div>
       <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
       <select
@@ -107,11 +105,6 @@ export class ClaimSettingsForm {
   protected readonly chosen = computed(() =>
     this.longer().find((hours) => hours === this.settings().interval_hours),
   );
-  protected readonly switches = computed((): Switch[] =>
-    this.instance().stores.includes('epic')
-      ? ['claim_dlcs', 'claim_mobile_games', 'login_messages']
-      : ['claim_dlcs', 'login_messages'],
-  );
   protected readonly canBeDaily = computed(() => this.shortest() <= HOURS_PER_DAY);
 
   protected label(hours: number): string {
@@ -127,10 +120,6 @@ export class ClaimSettingsForm {
       daily_at: isDaily ? DEFAULT_TIME : null,
       interval_hours: isDaily || !value ? null : +value,
     });
-  }
-
-  protected toggle(name: Switch, isOn: boolean): void {
-    this.save({ [name]: isOn });
   }
 
   protected save(changes: Partial<ClaimSettings>): void {

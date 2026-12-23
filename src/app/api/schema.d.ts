@@ -897,8 +897,12 @@ export interface components {
     ClaimSettings: {
       interval_hours: number | null;
       daily_at: string | null;
-      claim_dlcs: boolean;
-      claim_mobile_games: boolean;
+      steam_dlcs: boolean;
+      steam_search: boolean;
+      epic_dlcs: boolean;
+      epic_android: boolean;
+      epic_ios: boolean;
+      microsoft_dlcs: boolean;
       /** Format: int32 */
       login_minutes: number;
       login_messages: boolean;

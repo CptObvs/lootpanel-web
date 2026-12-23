@@ -2,12 +2,13 @@ import { Component, computed, input, signal } from '@angular/core';
 import { BarChart } from '../../../shared/components/bar-chart';
 import { Button } from '../../../shared/components/button';
 import { KeyFigures } from '../../../shared/components/key-figures';
+import { Ranking } from '../../../shared/components/ranking';
 import { Sprite } from '../../../shared/components/sprite';
 import { formatDate } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance } from '../../../shared/miner-types';
 import { formatNumber } from '../../../shared/numbers';
-import { countByMonth, countSince } from '../../../shared/periods';
+import { countBy, countByMonth, countSince } from '../../../shared/periods';
 import { injectDrops } from '../../../shared/results';
 
 const INITIAL_COUNT = 10;
@@ -15,7 +16,7 @@ const INITIAL_COUNT = 10;
 /** The drops that a miner has claimed. */
 @Component({
   selector: 'app-drops-results',
-  imports: [BarChart, Button, KeyFigures, Sprite],
+  imports: [BarChart, Button, KeyFigures, Ranking, Sprite],
   host: { class: 'block space-y-6' },
   template: `
     @if (drops.error()) {
@@ -23,7 +24,10 @@ const INITIAL_COUNT = 10;
     }
     @if (all().length > 0) {
       <app-key-figures [figures]="figures()" />
-      <app-bar-chart class="panel p-4" [title]="t().drops.perMonth" [bars]="months()" />
+      <div class="chart-row">
+        <app-bar-chart class="panel p-4" [title]="t().drops.perMonth" [bars]="months()" />
+        <app-ranking class="panel p-4" [title]="t().drops.perGame" [rows]="games()" />
+      </div>
       <div class="panel overflow-hidden">
         <h2 class="panel-title p-4">{{ t().drops.claimed }}</h2>
         <table class="data-table">
@@ -79,13 +83,16 @@ export class DropsResults {
   );
   private readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
   protected readonly months = computed(() => countByMonth(this.times(), 12));
+  protected readonly games = computed(() =>
+    countBy(this.all().map(({ game }) => game)).map(([label, value]) => ({ label, value })),
+  );
   protected readonly figures = computed(() => [
     { label: t().drops.title, value: formatNumber(this.all().length) },
     { label: t().results.sevenDays, value: formatNumber(countSince(this.times(), 7)) },
     { label: t().results.thirtyDays, value: formatNumber(countSince(this.times(), 30)) },
     {
       label: t().drops.games,
-      value: formatNumber(new Set(this.all().map(({ game }) => game)).size),
+      value: formatNumber(this.games().length),
     },
   ]);
 }

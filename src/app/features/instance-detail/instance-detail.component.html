@@ -64,10 +64,13 @@
         />
       }
       @if (instance.claim_settings; as settings) {
-        <div class="panel space-y-5 p-4 sm:p-5">
-          <app-stores-setting [instance]="instance" [accounts]="loot.accounts()" />
-          <app-claim-settings [instance]="instance" [settings]="settings" />
-        </div>
+        <app-stores-setting
+          class="panel p-4 sm:p-5"
+          [instance]="instance"
+          [settings]="settings"
+          [accounts]="loot.accounts()"
+        />
+        <app-claim-settings class="panel p-4 sm:p-5" [instance]="instance" [settings]="settings" />
       }
 
       <dl

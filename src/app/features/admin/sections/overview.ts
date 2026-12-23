@@ -21,7 +21,7 @@ interface Fact {
   label: string;
   value: string;
   link: string;
-  /** Used share of a limited resource, from 0 to 1. */
+  /** Share in use, from 0 to 1. */
   used?: number;
 }
 
@@ -68,6 +68,7 @@ export class Overview {
       {
         label: texts.bots,
         value: t().bot.summary(system.bots_running, system.bots_total),
+        used: system.bots_total > 0 ? system.bots_running / system.bots_total : undefined,
         link: '/admin/bots',
       },
       space(texts.disk, system.disk_free_bytes, system.disk_total_bytes),

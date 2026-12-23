@@ -3,7 +3,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { summarize } from '../../shared/attention';
 import { BotOffer } from '../../shared/components/bot-offer';
 import { ErrorView } from '../../shared/components/error-view';
-import { GameFigures } from '../../shared/components/game-figures';
+import { GameCharts } from '../../shared/components/game-charts';
 import { GameList } from '../../shared/components/game-list';
 import { InstanceCard } from '../../shared/components/instance-card';
 import { LoadingView } from '../../shared/components/loading-view';
@@ -20,7 +20,7 @@ import { DEFAULT_STORES } from '../../shared/stores';
   imports: [
     BotOffer,
     ErrorView,
-    GameFigures,
+    GameCharts,
     GameList,
     InstanceCard,
     LoadingView,
@@ -57,7 +57,7 @@ import { DEFAULT_STORES } from '../../shared/stores';
       @if (own().length > 0) {
         <section class="mt-8">
           @if (loot.games().length > 0) {
-            <app-game-figures class="mb-5" [games]="loot.games()" />
+            <app-game-charts class="mb-6" [games]="loot.games()" />
           }
           <app-game-list [games]="loot.games()" [error]="loot.error()" (changed)="loot.reload()" />
         </section>

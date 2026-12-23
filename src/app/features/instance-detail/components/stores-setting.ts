@@ -4,9 +4,16 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { StorePicker } from '../../../shared/components/store-picker';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
-import type { FreeGames, GameStore, Instance } from '../../../shared/miner-types';
+import type { ClaimSettings, FreeGames, GameStore, Instance } from '../../../shared/miner-types';
 
-/** The stores of a bot, with the accounts that are logged in there. */
+const SWITCHES = {
+  epic: ['epic_dlcs', 'epic_android', 'epic_ios'],
+  steam: ['steam_dlcs', 'steam_search'],
+  microsoft: ['microsoft_dlcs'],
+} as const satisfies Partial<Record<GameStore, (keyof ClaimSettings)[]>>;
+type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
+
+/** The stores of a bot and what to claim there, with the accounts that are logged in there. */
 @Component({
   selector: 'app-stores-setting',
   imports: [RouterLink, StorePicker],
@@ -25,7 +32,31 @@ import type { FreeGames, GameStore, Instance } from '../../../shared/miner-types
       (selectedChange)="save($event)"
       [details]="accountNames()"
       [disabled]="saving()"
+      [options]="options"
     />
+    <ng-template #options let-store>
+      @if (switchesOf(store); as names) {
+        <div class="px-2.5 pb-2.5 text-xs">
+          <div class="flex flex-wrap gap-x-4 gap-y-1">
+            @for (name of names; track name) {
+              <label class="flex cursor-pointer items-center gap-1.5 py-1 pointer-coarse:py-2.5">
+                <input
+                  #box
+                  type="checkbox"
+                  [checked]="settings()[name]"
+                  [disabled]="saving()"
+                  (change)="saveOption(name, box.checked)"
+                />
+                {{ t().storeOptions[name] }}
+              </label>
+            }
+          </div>
+          @if (hintFor(store); as hint) {
+            <p class="mt-1 text-muted">{{ hint }}</p>
+          }
+        </div>
+      }
+    </ng-template>
     @if (selected().length === 0) {
       <p class="mt-2 text-xs text-bad" role="alert">{{ t().games.chooseStore }}</p>
     }
@@ -34,6 +65,7 @@ import type { FreeGames, GameStore, Instance } from '../../../shared/miner-types
 export class StoresSetting {
   private readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
+  readonly settings = input.required<ClaimSettings>();
   readonly accounts = input.required<FreeGames['accounts']>();
   protected readonly t = t;
   private readonly auth = inject(AuthService);
@@ -55,6 +87,28 @@ export class StoresSetting {
       }),
     ),
   );
+
+  /** The context of the template has no type. */
+  protected switchesOf(store: GameStore): readonly StoreSwitch[] | undefined {
+    const switches: Partial<Record<GameStore, readonly StoreSwitch[]>> = SWITCHES;
+    return switches[store];
+  }
+
+  /** Which DLCs a store hands out, once they are wanted. */
+  protected hintFor(store: GameStore): string | undefined {
+    const { epic_dlcs, steam_dlcs, microsoft_dlcs } = this.settings();
+    const texts = t().storeOptions.dlcHints;
+    if (store === 'epic' && epic_dlcs) return texts.epic;
+    if (store === 'steam' && steam_dlcs) return texts.steam;
+    if (store === 'microsoft' && microsoft_dlcs) return texts.microsoft;
+    return undefined;
+  }
+
+  protected saveOption(name: StoreSwitch, isOn: boolean): void {
+    this.list.update(this.instance().id, {
+      claim_settings: { ...this.settings(), [name]: isOn },
+    });
+  }
 
   protected save(stores: GameStore[]): void {
     if (stores.length > 0) this.list.update(this.instance().id, { stores });
