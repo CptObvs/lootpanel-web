@@ -48,6 +48,12 @@ export const routes: Routes = [
             (m) => m.InstanceDetailComponent,
           ),
       },
+      {
+        path: 'instances/:id/login',
+        data: named(() => t().storeLogin.title),
+        loadComponent: () =>
+          import('./features/store-login/store-login.component').then((m) => m.StoreLoginComponent),
+      },
       { path: 'admin', redirectTo: 'admin/overview', pathMatch: 'full' },
       {
         path: 'admin/:tab',

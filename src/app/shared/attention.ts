@@ -1,13 +1,17 @@
 import { t } from './i18n/i18n';
-import type { Instance } from './miner-types';
+import type { GameStore, Instance } from './miner-types';
 
 /** The bot stopped with an error, or it runs but keeps crashing. */
 export const isBroken = ({ status, last_error, crashing }: Instance): boolean =>
   crashing || (status === 'stopped' && last_error !== null);
 
-/** The bot cannot go on by itself: it is broken or waits for a Twitch login. */
+/** The store that the bot has opened in its browser for the user to log in. */
+export const waitingStore = ({ store_logins }: Instance): GameStore | undefined =>
+  store_logins.find(({ state }) => state === 'waiting')?.store;
+
+/** The bot cannot go on by itself: it is broken or waits for a login. */
 export const needsAttention = (instance: Instance): boolean =>
-  instance.activation_code !== null || isBroken(instance);
+  instance.activation_code !== null || !!waitingStore(instance) || isBroken(instance);
 
 /** E.g. "1 of 3 running · 1 bot needs you". */
 export function summarize(instances: Instance[]): string {

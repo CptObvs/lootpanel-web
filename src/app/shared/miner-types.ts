@@ -12,6 +12,7 @@ export type PointsSettings = components['schemas']['PointsSettings'];
 export type ClaimSettings = components['schemas']['ClaimSettings'];
 /** A game with the bot that found it. */
 export type FoundGame = FreeGame & { instance_id: string };
+export type LoginState = components['schemas']['LoginState'];
 export type FreeGames = components['schemas']['FreeGamesResponse'];
 
 export type BotPage = '/twitch' | '/games-claimer';
@@ -28,6 +29,8 @@ interface BotTypeStyle {
   /** It collects the channel points of streamers. */
   hasStreamers?: boolean;
   hasDrops?: boolean;
+  /** The user logs in to several stores, one after the other, with the help of a page of its own. */
+  hasStoreLogins?: boolean;
 }
 
 /** What differs between the types besides their texts, which are in the dictionaries. */
@@ -51,6 +54,7 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     homepage: 'https://github.com/P-Adamiec/Free-Games-Claimer-Remaster',
     sprite: 'handheld',
     tint: 'mint',
+    hasStoreLogins: true,
   },
 };
 

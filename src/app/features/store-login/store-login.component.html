@@ -1,0 +1,115 @@
+@if (instance(); as instance) {
+  <a [routerLink]="['/instances', instance.id]" class="button button-ghost mb-2 -ml-3">
+    <app-icon name="chevron-left" />
+    {{ t().bot.back }}
+  </a>
+  <h1 class="mb-5 text-2xl leading-8 font-bold tracking-tight">{{ t().storeLogin.title }}</h1>
+
+  @if (!isOwner()) {
+    <app-error-view [message]="t().storeLogin.onlyOwner" />
+  } @else {
+    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="min-w-0 space-y-4">
+        <div
+          class="rounded-lg border p-4"
+          [class]="
+            phase() === 'waiting' ? 'border-accent-edge bg-accent/15' : 'border-line bg-surface'
+          "
+          role="status"
+        >
+          @switch (phase()) {
+            @case ('waiting') {
+              @let store = waiting()!;
+              <p class="flex items-center gap-2 text-lg font-semibold">
+                <app-store-icon class="size-5" [store]="store" />
+                {{ t().storeLogin.nowTitle(storeName(store)) }}
+              </p>
+              <p class="mt-1 text-sm">{{ t().storeLogin.nowText }}</p>
+              @if (store === 'steam') {
+                <p class="mt-1 text-sm">{{ t().storeLogin.steamHint }}</p>
+              }
+            }
+            @case ('preparing') {
+              <p class="font-semibold">{{ t().storeLogin.preparing }}</p>
+              <p class="mt-1 text-sm text-muted">{{ t().storeLogin.preparingText }}</p>
+            }
+            @case ('done') {
+              <p class="flex items-center gap-2 font-semibold">
+                <app-icon name="check" class="text-good" />{{ t().storeLogin.doneTitle }}
+              </p>
+              <p class="mt-1 text-sm text-muted">{{ t().storeLogin.doneText }}</p>
+            }
+            @default {
+              @let isStopped = phase() === 'stopped';
+              <p class="font-semibold">
+                {{ isStopped ? t().storeLogin.stoppedTitle : t().storeLogin.missedTitle }}
+              </p>
+              <p class="mt-1 text-sm text-muted">
+                {{ isStopped ? t().storeLogin.stoppedText : t().storeLogin.missedText }}
+              </p>
+              <app-button
+                class="mt-3 block"
+                [loading]="list.isBusy(instance.id)"
+                (click)="list.control(instance.id, isStopped ? 'start' : 'restart')"
+                >{{ isStopped ? t().bot.start : t().bot.restart }}</app-button
+              >
+            }
+          }
+        </div>
+
+        @if (error(); as message) {
+          <app-error-view [message]="message" />
+        } @else if (showsBrowser() && frameUrl(); as url) {
+          <!-- The bot's screen has 1280 × 720 pixels -->
+          <iframe
+            class="aspect-video w-full rounded-lg border border-line bg-black"
+            allow="clipboard-read; clipboard-write; fullscreen"
+            [src]="url"
+            [title]="t().storeLogin.browser"
+          ></iframe>
+          <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 text-xs">
+            <p class="max-w-prose text-muted">{{ t().storeLogin.help }}</p>
+            <a [href]="browserUrl()" target="_blank" rel="noopener" class="link">{{
+              t().storeLogin.newTab
+            }}</a>
+          </div>
+        }
+      </div>
+
+      <section class="panel self-start p-4 sm:p-5">
+        <h2 class="panel-title mb-3">{{ t().games.stores }}</h2>
+        <ol class="space-y-3 text-sm">
+          @for (entry of stores(); track entry.store) {
+            <li
+              class="flex items-start gap-3"
+              [attr.aria-current]="entry.state === 'waiting' || null"
+            >
+              <app-store-icon class="mt-0.5 size-5 shrink-0" [store]="entry.store" />
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold">{{ storeName(entry.store) }}</p>
+                <p
+                  [class.text-good]="entry.state === 'signed_in'"
+                  [class.text-warn]="entry.state === 'waiting'"
+                  [class.text-bad]="entry.state === 'missed'"
+                  [class.text-muted]="!entry.state || entry.state === 'not_needed'"
+                >
+                  {{ entry.state ? t().storeLogin.states[entry.state] : t().storeLogin.next }}
+                </p>
+                @if (entry.state === 'not_needed') {
+                  <p class="mt-0.5 text-xs text-muted">{{ t().storeLogin.notNeededHint }}</p>
+                }
+              </div>
+              @if (entry.state === 'signed_in') {
+                <app-icon name="check" class="mt-0.5 text-good" />
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
+} @else if (list.loading()) {
+  <app-loading-view />
+} @else {
+  <app-error-view [message]="list.error() || t().bot.notFound" />
+}

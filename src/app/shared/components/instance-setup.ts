@@ -1,9 +1,12 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { API_BASE_URL } from '../../api/config';
 import { AuthService } from '../../core/auth/auth.service';
+import { waitingStore } from '../attention';
 import { t } from '../i18n/i18n';
 import { InstancesService } from '../instances.service';
 import { botTypeInfo, type Instance } from '../miner-types';
+import { storeName } from '../stores';
 import { ToastService } from '../toast.service';
 import { Button } from './button';
 import { Icon } from './icon';
@@ -11,7 +14,7 @@ import { Icon } from './icon';
 /** What the user has to do after creating or starting the bot, mostly to log it in. */
 @Component({
   selector: 'app-instance-setup',
-  imports: [Button, Icon],
+  imports: [Button, Icon, RouterLink],
   host: { class: 'flex flex-col items-start gap-3 empty:hidden' },
   template: `
     @if (instance().activation_code; as code) {
@@ -31,6 +34,11 @@ import { Icon } from './icon';
       </div>
     }
     @if (isOwner()) {
+      @if (waitingStore(); as store) {
+        <p class="text-sm font-semibold" role="status">
+          {{ t().storeLogin.waitsFor(storeName(store)) }}
+        </p>
+      }
       @if (showsSteps()) {
         <ol class="space-y-1.5 text-sm">
           @for (step of steps(); track step) {
@@ -48,7 +56,14 @@ import { Icon } from './icon';
       }
       @if (instance().ui_url || showsHide()) {
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          @if (instance().ui_url; as uiUrl) {
+          @if (instance().ui_url && info().hasStoreLogins) {
+            <a
+              [routerLink]="['/instances', instance().id, 'login']"
+              class="button"
+              [class]="mustOpenWebUi() ? 'button-primary' : 'button-secondary'"
+              >{{ info().uiLabel }}</a
+            >
+          } @else if (instance().ui_url; as uiUrl) {
             <app-button
               [variant]="mustOpenWebUi() ? 'primary' : 'secondary'"
               (click)="openWebUi(uiUrl)"
@@ -80,6 +95,9 @@ export class InstanceSetup {
 
   readonly instance = input.required<Instance>();
 
+  protected readonly storeName = storeName;
+  protected readonly waitingStore = computed(() => waitingStore(this.instance()));
+
   /** Admins cannot open the web UIs of others: the pages could steal their login. */
   protected readonly isOwner = computed(
     () => this.auth.currentUser()?.id === this.instance().user_id,
@@ -110,7 +128,7 @@ export class InstanceSetup {
 
   /** With a single step there is nothing to do yet. */
   protected readonly mustOpenWebUi = computed(
-    () => this.showsFirstSteps() && this.info().firstSteps.length > 1,
+    () => !!this.waitingStore() || (this.showsFirstSteps() && this.info().firstSteps.length > 1),
   );
   protected readonly showsHide = computed(() => this.showsSteps() && !this.neverStarted());
 

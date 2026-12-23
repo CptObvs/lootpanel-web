@@ -35,7 +35,10 @@ export class StoresSetting {
     Object.fromEntries(
       this.instance().stores.map((store) => {
         const accounts = this.accounts().filter((account) => account.store === store);
-        return [store, accounts.map(({ name }) => name).join(', ') || t().games.noLogin];
+        const names = accounts.map(({ name }) => name).join(', ');
+        const state = this.instance().store_logins.find((login) => login.store === store)?.state;
+        if (names && (!state || state === 'signed_in')) return [store, names];
+        return [store, state ? t().storeLogin.states[state] : t().games.noLogin];
       }),
     ),
   );

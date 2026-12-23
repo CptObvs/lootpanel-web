@@ -55,7 +55,8 @@ export class Installation {
   /** Something new can be installed. */
   readonly hasUpdate = input.required<boolean>();
 
-  protected readonly command = 'cd /opt/lootpanel && sudo ./install.sh';
+  protected readonly command =
+    'cd /opt/lootpanel && sudo git pull --ff-only && sudo docker compose up -d --build';
   protected readonly status = lastingResource({
     loader: () => this.updatesService.installation(),
   });

@@ -6,7 +6,7 @@ Die Weboberfläche von **[LootPanel](https://github.com/CptObvs/lootpanel)**: An
 | :-------------------------------------------: | :-------------------------------------------: |
 | ![Heller Modus](docs/media/points-light.webp) | ![Dunkler Modus](docs/media/points-dark.webp) |
 
-**Du willst LootPanel nur benutzen?** Dann brauchst du dieses Repo nicht. Die [Installation](https://github.com/CptObvs/lootpanel#installation-auf-debian-oder-ubuntu) bringt die Weboberfläche mit.
+**Du willst LootPanel nur benutzen?** Dann brauchst du dieses Repo nicht. Die [Installation](https://github.com/CptObvs/lootpanel#installation) bringt die Weboberfläche mit.
 
 ## Loslegen
 

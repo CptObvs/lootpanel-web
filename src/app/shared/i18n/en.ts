@@ -62,9 +62,9 @@ export const en = {
     GamesClaimer: {
       label: 'Games Claimer',
       description: 'Claims games for your accounts while they cost nothing.',
-      firstSteps: ['Open the browser on the server', 'Log in to each store when it is its turn'],
+      firstSteps: ['Click “Log in”', 'LootPanel takes you through the stores, one after the other'],
       uiLabel: 'Log in',
-      uiHint: 'Black screen? Restart the bot.',
+      uiHint: '',
     },
   },
   status: {
@@ -142,6 +142,36 @@ export const en = {
     filterStatus: 'Status',
     allStatuses: 'All',
     noMatch: 'No bot matches.',
+  },
+  storeLogin: {
+    title: 'Log in to the stores',
+    waitsFor: (store: string) => `${store} is waiting for your login.`,
+    nowTitle: (store: string) => `Now log in to ${store}`,
+    nowText:
+      'Type directly into the browser window. As soon as the bot sees that you are logged in, it goes on by itself.',
+    steamHint: 'The quickest way: scan the QR code with the Steam app on your phone.',
+    preparing: 'One moment, the bot is opening the next store …',
+    preparingText:
+      'Please wait until a store is listed here. Each store has a browser of its own, so a login in the wrong window is lost.',
+    doneTitle: 'All done',
+    doneText: 'The bot now claims on its own. You can close this page.',
+    missedTitle: 'Not every login worked',
+    missedText: 'Restart the bot, then it asks for the missing stores again.',
+    stoppedTitle: 'The bot is not running',
+    stoppedText: 'Start it to log in.',
+    onlyOwner: 'Only the owner can log in to the stores.',
+    browser: 'Browser of the bot',
+    newTab: 'Open in a new tab',
+    help: 'To paste a password, open the bar at the left edge of the window and use the clipboard there. Between two stores the picture is black for a moment.',
+    notNeededHint:
+      'The bot only asks for a login once this store gives something away. LootPanel then shows it here.',
+    next: 'Has not had its turn yet',
+    states: {
+      waiting: 'Waiting for your login',
+      signed_in: 'Logged in',
+      missed: 'Not logged in',
+      not_needed: 'Nothing free right now',
+    },
   },
   games: {
     title: 'Games Claimer',

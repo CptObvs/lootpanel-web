@@ -1084,6 +1084,10 @@
             "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
           },
           "stores": { "type": "array", "items": { "$ref": "#/components/schemas/GameStore" } },
+          "store_logins": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StoreLogin" }
+          },
           "restart_required": { "type": "boolean" },
           "update_available": { "type": "boolean" },
           "created_at": { "type": "string", "format": "date-time" },
@@ -1110,6 +1114,7 @@
           "restart_required",
           "shortest_interval_hours",
           "status",
+          "store_logins",
           "stores",
           "streamers",
           "twitch_username",
@@ -1122,6 +1127,7 @@
         "type": "string",
         "enum": ["stopped", "starting", "running", "stopping"]
       },
+      "LoginState": { "type": "string", "enum": ["waiting", "signed_in", "missed", "not_needed"] },
       "PointsSettings": {
         "properties": {
           "priority": { "$ref": "#/components/schemas/StreamerPriority" },
@@ -1155,6 +1161,13 @@
           "predictions",
           "priority"
         ]
+      },
+      "StoreLogin": {
+        "properties": {
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "state": { "$ref": "#/components/schemas/LoginState" }
+        },
+        "required": ["state", "store"]
       },
       "StreamerPriority": {
         "type": "string",

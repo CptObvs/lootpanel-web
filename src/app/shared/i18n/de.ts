@@ -63,9 +63,9 @@ export const de: Messages = {
     GamesClaimer: {
       label: 'Games Claimer',
       description: 'Holt Spiele in deine Accounts, solange sie gratis sind.',
-      firstSteps: ['Browser auf dem Server öffnen', 'Bei jedem Store einloggen, wenn er dran ist'],
+      firstSteps: ['„Einloggen“ anklicken', 'LootPanel führt dich nacheinander durch die Stores'],
       uiLabel: 'Einloggen',
-      uiHint: 'Bild schwarz? Bot neu starten.',
+      uiHint: '',
     },
   },
   status: {
@@ -142,6 +142,36 @@ export const de: Messages = {
     filterStatus: 'Status',
     allStatuses: 'Alle',
     noMatch: 'Kein Bot passt dazu.',
+  },
+  storeLogin: {
+    title: 'Bei den Stores einloggen',
+    waitsFor: (store) => `${store} wartet auf deinen Login.`,
+    nowTitle: (store) => `Jetzt bei ${store} einloggen`,
+    nowText:
+      'Tippe direkt ins Browserfenster. Sobald der Bot sieht, dass du eingeloggt bist, macht er von selbst weiter.',
+    steamHint: 'Am schnellsten geht es mit dem QR-Code und der Steam-App auf dem Handy.',
+    preparing: 'Einen Moment, der Bot öffnet den nächsten Store …',
+    preparingText:
+      'Warte, bis hier ein Store steht. Jeder Store hat seinen eigenen Browser, ein Login im falschen Fenster geht verloren.',
+    doneTitle: 'Alles erledigt',
+    doneText: 'Der Bot holt jetzt von selbst ab. Du kannst die Seite schließen.',
+    missedTitle: 'Nicht jeder Login hat geklappt',
+    missedText: 'Starte den Bot neu, dann fragt er noch einmal nach den fehlenden Stores.',
+    stoppedTitle: 'Der Bot läuft nicht',
+    stoppedText: 'Starte ihn, um dich einzuloggen.',
+    onlyOwner: 'Nur der Besitzer kann sich bei den Stores einloggen.',
+    browser: 'Browser des Bots',
+    newTab: 'In neuem Tab öffnen',
+    help: 'Passwort einfügen: die Leiste am linken Rand des Fensters aufklappen und dort die Zwischenablage nutzen. Zwischen zwei Stores ist das Bild kurz schwarz.',
+    notNeededHint:
+      'Der Bot fragt erst nach dem Login, wenn es in diesem Store etwas gratis gibt. LootPanel zeigt es dann hier an.',
+    next: 'Noch nicht dran',
+    states: {
+      waiting: 'Wartet auf deinen Login',
+      signed_in: 'Eingeloggt',
+      missed: 'Nicht eingeloggt',
+      not_needed: 'Gerade nichts gratis',
+    },
   },
   games: {
     title: 'Games Claimer',

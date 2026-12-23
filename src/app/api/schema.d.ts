@@ -888,6 +888,7 @@ export interface components {
       claim_settings: components['schemas']['ClaimSettings'] | null;
       shortest_interval_hours: number | null;
       stores: components['schemas']['GameStore'][];
+      store_logins: components['schemas']['StoreLogin'][];
       restart_required: boolean;
       update_available: boolean;
       /** Format: date-time */
@@ -897,6 +898,8 @@ export interface components {
     };
     /** @enum {string} */
     InstanceStatus: 'stopped' | 'starting' | 'running' | 'stopping';
+    /** @enum {string} */
+    LoginState: 'waiting' | 'signed_in' | 'missed' | 'not_needed';
     PointsSettings: {
       priority: components['schemas']['StreamerPriority'];
       claim_drops: boolean;
@@ -910,6 +913,10 @@ export interface components {
       bet_max_points: number;
       /** Format: int32 */
       bet_min_balance: number;
+    };
+    StoreLogin: {
+      store: components['schemas']['GameStore'];
+      state: components['schemas']['LoginState'];
     };
     /** @enum {string} */
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
