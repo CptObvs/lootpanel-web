@@ -4,10 +4,10 @@ import { matchesMiner } from './miner-filter';
 describe('matchesMiner', () => {
   const miner = { id: '1', twitch_username: 'Alice_TV', status: 'running' };
   const matches = (text: string, status: 'all' | 'running' | 'stopped' = 'all') =>
-    matchesMiner(miner as Instance, ['Main', 'bob'], { text, status });
+    matchesMiner(miner as Instance, 'Main', { text, status });
 
-  it('finds the name, Twitch name and owner', () => {
-    expect(['', ' main ', 'alice', 'BOB'].every((text) => matches(text))).toBe(true);
+  it('finds the name and Twitch name', () => {
+    expect(['', ' main ', 'ALICE'].every((text) => matches(text))).toBe(true);
     expect(matches('carol')).toBe(false);
   });
 

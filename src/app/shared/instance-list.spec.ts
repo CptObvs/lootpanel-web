@@ -33,7 +33,7 @@ describe('InstanceList', () => {
           },
         },
         { provide: AdminService, useValue: {} },
-        { provide: AuthService, useValue: { can: () => false } },
+        { provide: AuthService, useValue: { can: () => false, currentUser: () => ({ id: 'me' }) } },
       ],
     });
     list = TestBed.inject(InstanceList);
@@ -51,6 +51,13 @@ describe('InstanceList', () => {
     events.next({ type: 'connected' });
     await settle();
     expect(statuses()).toEqual(['c running']);
+  });
+
+  it('separates the own bots from those of others', () => {
+    events.next({ type: 'changed', instance: { ...bot('b', 'running'), user_id: 'me' } });
+    events.next({ type: 'changed', instance: { ...bot('c', 'running'), user_id: 'lena' } });
+    expect(list.own().map(({ id }) => id)).toEqual(['b']);
+    expect(list.instances()).toHaveLength(3);
   });
 
   it('keeps an outcome that arrives before the response of its action', async () => {

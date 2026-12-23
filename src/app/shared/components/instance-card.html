@@ -9,12 +9,6 @@
       >
     </h2>
     <p class="truncate text-sm text-muted">
-      @if (ownerName(); as owner) {
-        <span class="font-medium text-ink">{{ owner }}</span>
-        @if (name() !== info().label) {
-          ·
-        }
-      }
       @if (name() !== info().label) {
         {{ info().label }}
       }

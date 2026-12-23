@@ -54,7 +54,7 @@ export class LayoutComponent {
   }
 
   private attentionHint(path: string) {
-    const bots = this.list.instances().filter((bot) => botTypeInfo(bot.miner_type).page === path);
+    const bots = this.list.own().filter((bot) => botTypeInfo(bot.miner_type).page === path);
     const count = bots.filter(needsAttention).length;
     return { count, text: t().nav.needAttention(count) };
   }

@@ -1,6 +1,6 @@
 @if (instance(); as instance) {
   @let type = info();
-  <a [routerLink]="type.page" class="button button-ghost mb-2 -ml-3">
+  <a [routerLink]="overview(instance)" class="button button-ghost mb-2 -ml-3">
     <app-icon name="chevron-left" />
     {{ t().bot.back }}
   </a>
@@ -10,6 +10,9 @@
     <div class="min-w-0 flex-1 basis-48">
       <app-instance-title [instance]="instance" />
       <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        @if (owner(); as name) {
+          <span class="text-sm font-medium">{{ name }}</span>
+        }
         <app-status-badge [instance]="instance" />
         <app-uptime-timer [startedAt]="instance.last_started_at" [isRunning]="isRunning()" />
         <a

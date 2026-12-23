@@ -18,7 +18,7 @@ import { formatDateTime } from '../../shared/dates';
 import { injectFreeGames } from '../../shared/results';
 import { InstanceList } from '../../shared/instance-list';
 import { t } from '../../shared/i18n/i18n';
-import { type BotPage, botTypeInfo, instanceName } from '../../shared/miner-types';
+import { botTypeInfo, type Instance, instanceName } from '../../shared/miner-types';
 import { ClaimSettingsForm } from './components/claim-settings';
 import { DropsResults } from './components/drops-results';
 import { GamesResults } from './components/games-results';
@@ -65,6 +65,11 @@ export class InstanceDetailComponent {
   protected readonly instance = computed(() =>
     this.list.instances().find((instance) => instance.id === this.id()),
   );
+  /** Set for the bots of others, which admins open from the admin area. */
+  protected readonly owner = computed(() => {
+    const instance = this.instance();
+    return instance && !this.list.isOwn(instance) ? this.list.ownerName(instance) : null;
+  });
   protected readonly isRunning = computed(() => this.instance()?.status === 'running');
   protected readonly consoleTail = 2_000;
   protected readonly t = t;
@@ -96,12 +101,17 @@ export class InstanceDetailComponent {
 
   constructor() {
     const router = inject(Router);
-    let page: BotPage | undefined;
+    let page: string | undefined;
     // Leave when the bot was deleted, here or somewhere else.
     effect(() => {
       const instance = this.instance();
-      if (instance) page = botTypeInfo(instance.miner_type).page;
+      if (instance) page = this.overview(instance);
       else if (page) router.navigateByUrl(page);
     });
+  }
+
+  /** The page that lists the bot. */
+  protected overview(instance: Instance): string {
+    return this.list.isOwn(instance) ? botTypeInfo(instance.miner_type).page : '/admin/bots';
   }
 }

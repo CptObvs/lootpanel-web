@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { AuthService } from '../../core/auth/auth.service';
 import { summarize } from '../../shared/attention';
 import { BotOffer } from '../../shared/components/bot-offer';
 import { Button } from '../../shared/components/button';
@@ -36,7 +35,6 @@ const STATUSES: InstanceStatus[] = ['running', 'stopped', 'starting', 'stopping'
   templateUrl: './twitch.component.html',
 })
 export class TwitchComponent {
-  private readonly user = inject(AuthService).currentUser;
   protected readonly list = inject(InstanceList);
 
   protected readonly t = t;
@@ -45,7 +43,7 @@ export class TwitchComponent {
   protected readonly statuses = STATUSES;
 
   protected readonly miners = computed(() =>
-    this.list.instances().filter(({ miner_type }) => botTypeInfo(miner_type).page === '/twitch'),
+    this.list.own().filter(({ miner_type }) => botTypeInfo(miner_type).page === '/twitch'),
   );
   protected readonly description = computed(() =>
     this.miners().length > 0 ? summarize(this.miners()) : t().twitch.subtitle,
@@ -56,16 +54,15 @@ export class TwitchComponent {
   protected readonly visibleMiners = computed(() => {
     if (!this.showFilter()) return this.miners();
     const filter = this.filter().value();
-    return this.miners().filter((miner) =>
-      matchesMiner(miner, [instanceName(miner), this.list.ownerName(miner)], filter),
-    );
+    return this.miners().filter((miner) => matchesMiner(miner, instanceName(miner), filter));
   });
 
   /** What the user could add. */
   protected readonly missingTypes = computed(() => {
     if (this.showFilter() || this.list.limitReached()) return [];
-    const own = this.miners().filter(({ user_id }) => user_id === this.user()?.id);
-    return this.types.filter((type) => !own.some(({ miner_type }) => miner_type === type));
+    return this.types.filter(
+      (type) => !this.miners().some(({ miner_type }) => miner_type === type),
+    );
   });
 
   /** The type chosen first in the dialog for a new miner, null while it is closed. */

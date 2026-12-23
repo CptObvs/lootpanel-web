@@ -23,6 +23,8 @@ export class InstanceList {
 
   private readonly all = signal<Instance[]>([]);
   readonly instances = this.all.asReadonly();
+  /** The user's own. Admins find those of others in the admin area. */
+  readonly own = computed(() => this.all().filter((instance) => this.isOwn(instance)));
   readonly loading = signal(true);
   readonly error = signal('');
   readonly creating = signal(false);
@@ -30,8 +32,7 @@ export class InstanceList {
   /** Why the user cannot create another bot, otherwise empty. */
   readonly limitReached = computed(() => {
     const limit = this.auth.currentUser()?.max_bots;
-    // Users with a limit only see their own bots.
-    return typeof limit === 'number' && this.all().length >= limit
+    return typeof limit === 'number' && this.own().length >= limit
       ? t().bot.limitReached(limit)
       : '';
   });
@@ -70,6 +71,10 @@ export class InstanceList {
 
   isBusy(id: string): boolean {
     return this.busyIds().has(id);
+  }
+
+  isOwn(instance: Instance): boolean {
+    return instance.user_id === this.auth.currentUser()?.id;
   }
 
   /** The owner's name for admins, who see everyone's instances. */

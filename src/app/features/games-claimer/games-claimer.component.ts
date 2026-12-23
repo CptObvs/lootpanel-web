@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AuthService } from '../../core/auth/auth.service';
 import { summarize } from '../../shared/attention';
 import { BotOffer } from '../../shared/components/bot-offer';
 import { ErrorView } from '../../shared/components/error-view';
@@ -12,7 +11,7 @@ import { StorePicker } from '../../shared/components/store-picker';
 import { injectFreeGames } from '../../shared/results';
 import { t } from '../../shared/i18n/i18n';
 import { InstanceList } from '../../shared/instance-list';
-import { botTypeInfo, type GameStore, type Instance, typesOf } from '../../shared/miner-types';
+import { botTypeInfo, type GameStore, typesOf } from '../../shared/miner-types';
 import { DEFAULT_STORES } from '../../shared/stores';
 
 @Component({
@@ -42,7 +41,7 @@ import { DEFAULT_STORES } from '../../shared/stores';
         @for (claimer of claimers(); track claimer.id) {
           <app-instance-card [instance]="claimer" />
         }
-        @if (own().length === 0) {
+        @if (claimers().length === 0) {
           <app-bot-offer
             [type]="type"
             [loading]="list.creating()"
@@ -54,7 +53,7 @@ import { DEFAULT_STORES } from '../../shared/stores';
         }
       </div>
 
-      @if (own().length > 0) {
+      @if (claimers().length > 0) {
         <section class="mt-8">
           @if (loot.games().length > 0) {
             <app-game-charts class="mb-6" [games]="loot.games()" />
@@ -66,25 +65,18 @@ import { DEFAULT_STORES } from '../../shared/stores';
   `,
 })
 export class GamesClaimerComponent {
-  private readonly user = inject(AuthService).currentUser;
   protected readonly list = inject(InstanceList);
   protected readonly t = t;
 
   protected readonly type = typesOf('/games-claimer')[0];
   protected readonly stores = signal<GameStore[]>(DEFAULT_STORES);
-  private readonly isOwn = (instance: Instance) => instance.user_id === this.user()?.id;
-  /** The user's own first. Admins see those of others, too. */
   protected readonly claimers = computed(() =>
-    this.list
-      .instances()
-      .filter(({ miner_type }) => botTypeInfo(miner_type).page === '/games-claimer')
-      .sort((a, b) => Number(this.isOwn(b)) - Number(this.isOwn(a))),
+    this.list.own().filter(({ miner_type }) => botTypeInfo(miner_type).page === '/games-claimer'),
   );
-  protected readonly own = computed(() => this.claimers().filter(this.isOwn));
   protected readonly description = computed(() =>
     this.claimers().length > 0 ? summarize(this.claimers()) : t().games.subtitle,
   );
-  protected readonly loot = injectFreeGames(computed(() => this.own().map(({ id }) => id)));
+  protected readonly loot = injectFreeGames(computed(() => this.claimers().map(({ id }) => id)));
 
   protected create(): void {
     this.list.create({ miner_type: this.type, stores: this.stores() });
