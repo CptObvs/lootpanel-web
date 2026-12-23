@@ -1,0 +1,91 @@
+import { Component, computed, input, signal } from '@angular/core';
+import { BarChart } from '../../../shared/components/bar-chart';
+import { Button } from '../../../shared/components/button';
+import { KeyFigures } from '../../../shared/components/key-figures';
+import { Sprite } from '../../../shared/components/sprite';
+import { formatDate } from '../../../shared/dates';
+import { t } from '../../../shared/i18n/i18n';
+import type { Instance } from '../../../shared/miner-types';
+import { formatNumber } from '../../../shared/numbers';
+import { countByMonth, countSince } from '../../../shared/periods';
+import { injectDrops } from '../../../shared/results';
+
+const INITIAL_COUNT = 10;
+
+/** The drops that a miner has claimed. */
+@Component({
+  selector: 'app-drops-results',
+  imports: [BarChart, Button, KeyFigures, Sprite],
+  host: { class: 'block space-y-6' },
+  template: `
+    @if (drops.error()) {
+      <p class="text-sm text-bad" role="alert">{{ drops.error() }}</p>
+    }
+    @if (all().length > 0) {
+      <app-key-figures [figures]="figures()" />
+      <app-bar-chart class="panel p-4" [title]="t().drops.perMonth" [bars]="months()" />
+      <div class="panel overflow-hidden">
+        <h2 class="panel-title p-4">{{ t().drops.claimed }}</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t().drops.reward }}</th>
+              <th scope="col">{{ t().drops.game }}</th>
+              <th scope="col">{{ t().drops.campaign }}</th>
+              <th scope="col" class="number">{{ t().drops.date }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (drop of visible(); track $index) {
+              <tr>
+                <td class="font-medium">{{ drop.reward }}</td>
+                <td [attr.data-label]="t().drops.game">{{ drop.game }}</td>
+                <td class="text-muted" [attr.data-label]="t().drops.campaign">
+                  {{ drop.campaign }}
+                </td>
+                <td class="number whitespace-nowrap" [attr.data-label]="t().drops.date">
+                  {{ formatDate(drop.claimed_at) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (visible().length < all().length) {
+          <div class="border-t border-line p-4">
+            <app-button variant="secondary" (click)="showsAll.set(true)">{{
+              t().games.showAll(all().length)
+            }}</app-button>
+          </div>
+        }
+      </div>
+    } @else if (drops.value()) {
+      <p class="flex items-center gap-3 text-sm text-muted">
+        <app-sprite name="ghost" class="size-12" />
+        {{ t().drops.empty }}
+      </p>
+    }
+  `,
+})
+export class DropsResults {
+  protected readonly t = t;
+  protected readonly formatDate = formatDate;
+  readonly instance = input.required<Instance>();
+
+  protected readonly drops = injectDrops(computed(() => this.instance().id));
+  protected readonly all = computed(() => this.drops.value() ?? []);
+  protected readonly showsAll = signal(false);
+  protected readonly visible = computed(() =>
+    this.showsAll() ? this.all() : this.all().slice(0, INITIAL_COUNT),
+  );
+  private readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
+  protected readonly months = computed(() => countByMonth(this.times(), 12));
+  protected readonly figures = computed(() => [
+    { label: t().drops.title, value: formatNumber(this.all().length) },
+    { label: t().results.sevenDays, value: formatNumber(countSince(this.times(), 7)) },
+    { label: t().results.thirtyDays, value: formatNumber(countSince(this.times(), 30)) },
+    {
+      label: t().drops.games,
+      value: formatNumber(new Set(this.all().map(({ game }) => game)).size),
+    },
+  ]);
+}

@@ -1,0 +1,123 @@
+@if (instance(); as instance) {
+  @let type = info();
+  <a [routerLink]="type.page" class="button button-ghost mb-2 -ml-3">
+    <app-icon name="chevron-left" />
+    {{ t().bot.back }}
+  </a>
+
+  <header class="flex flex-wrap items-center gap-4 border-b border-line pb-5">
+    <app-bot-slot class="size-16" [type]="instance.miner_type" [mood]="mood()" />
+    <div class="min-w-0 flex-1 basis-48">
+      <app-instance-title [instance]="instance" />
+      <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <app-status-badge [instance]="instance" />
+        <app-uptime-timer [startedAt]="instance.last_started_at" [isRunning]="isRunning()" />
+        <a
+          [class.hidden]="!type.homepage"
+          [attr.href]="type.homepage"
+          target="_blank"
+          rel="noopener"
+          class="text-xs text-muted underline-offset-4 hover:text-ink hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
+          >{{ name() === type.label ? 'GitHub' : type.label }}</a
+        >
+      </div>
+    </div>
+    <app-instance-actions [instance]="instance" />
+  </header>
+
+  <!-- Hidden while both have nothing to say -->
+  <div class="panel mt-5 flex flex-col gap-4 p-4 not-has-[>*>*]:hidden sm:p-5">
+    <app-instance-notices [instance]="instance" />
+    <app-instance-setup [instance]="instance" />
+  </div>
+
+  <!-- One column on small screens. On large ones the settings are next to everything else. -->
+  <div
+    class="mt-6 grid gap-6"
+    [class]="hasSettings() ? 'xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]' : ''"
+  >
+    <div class="min-w-0">
+      @if (type.hasStreamers) {
+        <app-points-results [instance]="instance" />
+      }
+      @if (type.hasDrops) {
+        <app-drops-results [instance]="instance" />
+      }
+      @if (isClaimer()) {
+        <app-games-results
+          [games]="loot.games()"
+          [error]="loot.error()"
+          (changed)="loot.reload()"
+        />
+      }
+    </div>
+
+    <div
+      class="space-y-6"
+      [class]="hasSettings() ? 'xl:col-start-2 xl:row-span-2 xl:row-start-1' : 'order-last'"
+    >
+      @if (instance.points_settings; as settings) {
+        <app-points-settings
+          class="panel p-4 sm:p-5"
+          [instanceId]="instance.id"
+          [settings]="settings"
+        />
+      }
+      @if (instance.claim_settings; as settings) {
+        <div class="panel space-y-5 p-4 sm:p-5">
+          <app-stores-setting [instance]="instance" [accounts]="loot.accounts()" />
+          <app-claim-settings [instance]="instance" [settings]="settings" />
+        </div>
+      }
+
+      <dl
+        class="text-xs tabular-nums"
+        [class]="
+          hasSettings() ? 'space-y-2 xl:px-5' : 'flex flex-wrap gap-x-8 gap-y-2 max-sm:flex-col'
+        "
+      >
+        @for (fact of facts(); track fact.label) {
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-muted">{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        }
+        @if (seesAllBots()) {
+          <!-- Name of the bot's folder and container on the server -->
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-muted">ID</dt>
+            <dd class="-my-2.5 flex items-center gap-1">
+              <span class="font-mono" [title]="instance.id">{{ instance.id.slice(0, 8) }}</span>
+              <app-button
+                variant="ghost"
+                [label]="clipboard.copied() === instance.id ? t().common.copied : t().common.copy"
+                (click)="clipboard.copy(instance.id)"
+                ><app-icon [name]="clipboard.copied() === instance.id ? 'check' : 'copy'"
+              /></app-button>
+            </dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <section class="min-w-0">
+      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 class="panel-title">{{ t().console.title }}</h2>
+        @if (isRunning()) {
+          <app-instance-usage [instanceId]="instance.id" />
+        }
+      </div>
+      <app-console
+        [class]="instance.last_started_at ? 'h-[min(32rem,60dvh)]' : 'h-48'"
+        [instanceId]="instance.id"
+        [status]="instance.status"
+        [tail]="consoleTail"
+      />
+    </section>
+  </div>
+} @else if (list.loading()) {
+  <app-loading-view />
+} @else {
+  <app-error-view [message]="list.error() || t().bot.notFound" />
+  <a routerLink="/twitch" class="button button-secondary mt-4">{{ t().bot.back }}</a>
+}

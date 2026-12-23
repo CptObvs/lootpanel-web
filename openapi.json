@@ -1,0 +1,1611 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "LootPanel", "version": "3.0.0" },
+  "servers": [{ "url": "/api" }],
+  "security": [{ "login": [] }],
+  "paths": {
+    "/instances/{id}/redeemed-codes": {
+      "put": {
+        "tags": ["Results"],
+        "operationId": "markCode",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RedeemedCodeRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/admin/settings": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SettingsDto" } }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Admin"],
+        "operationId": "updateSettings",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SettingsDto" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SettingsDto" } }
+            }
+          }
+        }
+      }
+    },
+    "/account/discord-webhook": {
+      "put": {
+        "tags": ["Account"],
+        "operationId": "setDiscordWebhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DiscordWebhookRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "delete": {
+        "tags": ["Account"],
+        "operationId": "removeDiscordWebhook",
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/instances": {
+      "get": {
+        "tags": ["Bots"],
+        "operationId": "listInstances",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/InstanceResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "createInstance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateInstanceRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/ui-session": {
+      "post": {
+        "tags": ["Bot web interface"],
+        "operationId": "openSession",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/instances/{id}/stop": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "stopInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/start": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "startInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/restart": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "restartInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/codes/generate": {
+      "post": {
+        "tags": ["Invite codes"],
+        "operationId": "generateCode",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/GenerateCodeRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InviteCodeResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "required": ["password", "username"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TokenResponse" } }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RegisterRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TokenResponse" } }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ChangePasswordRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TokenResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "listUsers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/UserResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "createUser",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateUserRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GeneratedPasswordResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/reset-password": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "resetPassword",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GeneratedPasswordResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/updates/restart-bots": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "restartOutdatedBots",
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
+    "/admin/updates/installation": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getInstallation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InstallationResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "install",
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
+    "/admin/updates/check": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "checkForUpdates",
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
+    "/admin/storage/clean-up": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "cleanUpStorage",
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/admin/bots/stop": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "stopAll",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/bots/start": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "startAll",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/bots/restart": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "restartAll",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BulkResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/banned-ips": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "listBannedIps",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BannedIpResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "banIp",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BanRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BannedIpResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/backups": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "listBackups",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BackupResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "createBackup",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BackupResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/backups/{name}/restore": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "restoreBackup",
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
+    "/account/discord-webhook/test": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "testDiscordWebhook",
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/instances/{id}": {
+      "get": {
+        "tags": ["Bots"],
+        "operationId": "getInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Bots"],
+        "operationId": "deleteInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "patch": {
+        "tags": ["Bots"],
+        "operationId": "updateInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateInstanceRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/role": {
+      "patch": {
+        "tags": ["Admin"],
+        "operationId": "updateRole",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateRoleRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/limits": {
+      "patch": {
+        "tags": ["Admin"],
+        "operationId": "updateLimits",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/UpdateLimitsRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/blocked": {
+      "patch": {
+        "tags": ["Admin"],
+        "operationId": "updateBlocked",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateBlockedRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/stats": {
+      "get": {
+        "tags": ["Bots"],
+        "operationId": "getStats",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceStats" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/points": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getPoints",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PointsResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/logs": {
+      "get": {
+        "tags": ["Console"],
+        "operationId": "streamLogs",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          {
+            "name": "tail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 200,
+              "maximum": 5000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "text/event-stream": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/instances/{id}/logs/download": {
+      "get": {
+        "tags": ["Console"],
+        "operationId": "downloadLogs",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/instances/{id}/games": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getGames",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/FreeGamesResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/drops": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getDrops",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ClaimedDrop" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": ["Bots"],
+        "operationId": "streamEvents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "text/event-stream": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/covers/{id}": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getCover",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "type": "string", "format": "byte" } } }
+          }
+        },
+        "security": []
+      }
+    },
+    "/codes": {
+      "get": {
+        "tags": ["Invite codes"],
+        "operationId": "listCodes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/InviteCodeResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/updates": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getUpdates",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UpdatesResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/system": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getSystem",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SystemResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/system/usage": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getUsage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/BotUsage" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/storage": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getStorage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/StorageResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/log": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getLog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/LogEntry" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/connected-ips": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "listConnectedIps",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ConnectedIpResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/checks": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "runChecks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CheckResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/backups/{name}/download": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "downloadBackup",
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": { "schema": { "type": "string", "format": "binary" } }
+            }
+          }
+        }
+      }
+    },
+    "/codes/{id}": {
+      "delete": {
+        "tags": ["Invite codes"],
+        "operationId": "deleteCode",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/admin/users/{id}": {
+      "delete": {
+        "tags": ["Admin"],
+        "operationId": "deleteUser",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/admin/banned-ips/{ip}": {
+      "delete": {
+        "tags": ["Admin"],
+        "operationId": "unbanIp",
+        "parameters": [
+          { "name": "ip", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/admin/backups/{name}": {
+      "delete": {
+        "tags": ["Admin"],
+        "operationId": "deleteBackup",
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RedeemedCodeRequest": {
+        "properties": { "code": { "type": "string" }, "redeemed": { "type": "boolean" } },
+        "required": ["code", "redeemed"]
+      },
+      "SettingsDto": {
+        "properties": {
+          "max_bots_per_user": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0
+          },
+          "bot_memory_megabytes": {
+            "anyOf": [
+              { "type": "integer", "format": "int32", "maximum": 65536, "minimum": 512 },
+              { "type": "null" }
+            ]
+          },
+          "games_interval_hours": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 168,
+            "minimum": 1
+          },
+          "restart_outdated_bots": { "type": "boolean" },
+          "backups_to_keep": { "type": "integer", "format": "int32", "maximum": 365, "minimum": 1 },
+          "country_lookup": { "type": "boolean" }
+        },
+        "required": [
+          "backups_to_keep",
+          "bot_memory_megabytes",
+          "country_lookup",
+          "games_interval_hours",
+          "max_bots_per_user",
+          "restart_outdated_bots"
+        ]
+      },
+      "DiscordWebhookRequest": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "https://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/api/webhooks/\\d+/[\\w-]+"
+          }
+        },
+        "required": ["url"]
+      },
+      "CreateInstanceRequest": {
+        "properties": {
+          "miner_type": { "type": "string" },
+          "name": { "type": "string", "maxLength": 40, "minLength": 0 },
+          "twitch_username": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" },
+          "streamers": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" }
+          },
+          "stores": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GameStore" },
+            "maxItems": 2147483647,
+            "minItems": 1
+          }
+        },
+        "required": ["miner_type"]
+      },
+      "GameStore": {
+        "type": "string",
+        "enum": [
+          "epic",
+          "prime",
+          "gog",
+          "steam",
+          "microsoft",
+          "ubisoft",
+          "itchio",
+          "indiegala",
+          "fanatical"
+        ]
+      },
+      "BetStrategy": {
+        "type": "string",
+        "enum": ["smart", "most_voted", "high_odds", "top_bettor"]
+      },
+      "ClaimSettings": {
+        "properties": {
+          "interval_hours": {
+            "anyOf": [
+              { "type": "integer", "format": "int32", "maximum": 168, "minimum": 1 },
+              { "type": "null" }
+            ]
+          },
+          "daily_at": { "anyOf": [{ "type": "string", "example": "18:30" }, { "type": "null" }] },
+          "claim_dlcs": { "type": "boolean" },
+          "claim_mobile_games": { "type": "boolean" },
+          "login_minutes": { "type": "integer", "format": "int32", "maximum": 120, "minimum": 3 },
+          "login_messages": { "type": "boolean" }
+        },
+        "required": [
+          "claim_dlcs",
+          "claim_mobile_games",
+          "daily_at",
+          "interval_hours",
+          "login_messages",
+          "login_minutes"
+        ]
+      },
+      "InstanceResponse": {
+        "properties": {
+          "id": { "type": "string" },
+          "user_id": { "type": "string" },
+          "name": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "miner_type": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/InstanceStatus" },
+          "last_error": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "crashing": { "type": "boolean" },
+          "ui_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "twitch_username": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "activation_code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "activation_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "streamers": { "type": "array", "items": { "type": "string" } },
+          "points_settings": {
+            "anyOf": [{ "$ref": "#/components/schemas/PointsSettings" }, { "type": "null" }]
+          },
+          "claim_settings": {
+            "anyOf": [{ "$ref": "#/components/schemas/ClaimSettings" }, { "type": "null" }]
+          },
+          "shortest_interval_hours": {
+            "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
+          },
+          "stores": { "type": "array", "items": { "$ref": "#/components/schemas/GameStore" } },
+          "restart_required": { "type": "boolean" },
+          "update_available": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "last_started_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
+          "last_stopped_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          }
+        },
+        "required": [
+          "activation_code",
+          "activation_url",
+          "claim_settings",
+          "crashing",
+          "created_at",
+          "id",
+          "last_error",
+          "last_started_at",
+          "last_stopped_at",
+          "miner_type",
+          "name",
+          "points_settings",
+          "restart_required",
+          "shortest_interval_hours",
+          "status",
+          "stores",
+          "streamers",
+          "twitch_username",
+          "ui_url",
+          "update_available",
+          "user_id"
+        ]
+      },
+      "InstanceStatus": {
+        "type": "string",
+        "enum": ["stopped", "starting", "running", "stopping"]
+      },
+      "PointsSettings": {
+        "properties": {
+          "priority": { "$ref": "#/components/schemas/StreamerPriority" },
+          "claim_drops": { "type": "boolean" },
+          "follow_raids": { "type": "boolean" },
+          "join_chat": { "type": "boolean" },
+          "predictions": { "type": "boolean" },
+          "bet_strategy": { "$ref": "#/components/schemas/BetStrategy" },
+          "bet_percent": { "type": "integer", "format": "int32", "maximum": 100, "minimum": 1 },
+          "bet_max_points": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 10000000,
+            "minimum": 10
+          },
+          "bet_min_balance": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 10000000,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "bet_max_points",
+          "bet_min_balance",
+          "bet_percent",
+          "bet_strategy",
+          "claim_drops",
+          "follow_raids",
+          "join_chat",
+          "predictions",
+          "priority"
+        ]
+      },
+      "StreamerPriority": {
+        "type": "string",
+        "enum": ["list_order", "fewest_points", "most_points"]
+      },
+      "GenerateCodeRequest": {
+        "properties": {
+          "expires_in_hours": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 8760,
+            "minimum": 1
+          }
+        },
+        "required": ["expires_in_hours"]
+      },
+      "InviteCodeResponse": {
+        "properties": {
+          "id": { "type": "string" },
+          "code": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "expires_at": { "type": "string", "format": "date-time" },
+          "used_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+          "used_by": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "created_by_username": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "is_valid": { "type": "boolean" }
+        },
+        "required": [
+          "code",
+          "created_at",
+          "created_by_username",
+          "expires_at",
+          "id",
+          "is_valid",
+          "used_at",
+          "used_by"
+        ]
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": { "type": "string" },
+          "token_type": { "type": "string" },
+          "user_id": { "type": "string" },
+          "username": { "type": "string" }
+        },
+        "required": ["access_token", "token_type", "user_id", "username"]
+      },
+      "RegisterRequest": {
+        "properties": {
+          "username": { "type": "string", "pattern": "[\\w.-]{1,64}" },
+          "password": { "type": "string" },
+          "registration_code": { "type": "string" }
+        },
+        "required": ["password", "registration_code", "username"]
+      },
+      "ChangePasswordRequest": {
+        "properties": {
+          "current_password": { "type": "string" },
+          "new_password": { "type": "string" }
+        },
+        "required": ["current_password", "new_password"]
+      },
+      "CreateUserRequest": {
+        "properties": { "username": { "type": "string", "pattern": "[\\w.-]{1,64}" } },
+        "required": ["username"]
+      },
+      "GeneratedPasswordResponse": {
+        "properties": { "password": { "type": "string" } },
+        "required": ["password"]
+      },
+      "BulkResponse": {
+        "properties": { "count": { "type": "integer", "format": "int32" } },
+        "required": ["count"]
+      },
+      "BanRequest": {
+        "properties": {
+          "ip_address": { "type": "string" },
+          "duration_hours": { "type": "integer", "format": "int32", "maximum": 87600, "minimum": 1 }
+        },
+        "required": ["duration_hours", "ip_address"]
+      },
+      "BannedIpResponse": {
+        "properties": {
+          "ip_address": { "type": "string" },
+          "banned_at": { "type": "string", "format": "date-time" },
+          "banned_until": { "type": "string", "format": "date-time" },
+          "hit_count": { "type": "integer", "format": "int32" }
+        },
+        "required": ["banned_at", "banned_until", "hit_count", "ip_address"]
+      },
+      "BackupResponse": {
+        "properties": {
+          "name": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "size_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["created_at", "name", "size_bytes"]
+      },
+      "UpdateInstanceRequest": {
+        "properties": {
+          "name": { "type": "string", "maxLength": 40, "minLength": 0 },
+          "streamers": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" }
+          },
+          "stores": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GameStore" },
+            "maxItems": 2147483647,
+            "minItems": 1
+          },
+          "points_settings": { "$ref": "#/components/schemas/PointsSettings" },
+          "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" }
+        }
+      },
+      "UpdateRoleRequest": {
+        "properties": { "role": { "$ref": "#/components/schemas/UserRole" } },
+        "required": ["role"]
+      },
+      "UserRole": { "type": "string", "enum": ["admin", "user"] },
+      "Permission": {
+        "type": "string",
+        "enum": ["access_all_bots", "unlimited", "manage_users", "manage_server"]
+      },
+      "UserResponse": {
+        "properties": {
+          "id": { "type": "string" },
+          "username": { "type": "string" },
+          "role": { "$ref": "#/components/schemas/UserRole" },
+          "permissions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Permission" },
+            "uniqueItems": true
+          },
+          "blocked": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "max_invite_codes": { "type": "integer", "format": "int32" },
+          "notifications_enabled": { "type": "boolean" },
+          "max_bots": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
+          "own_max_bots": {
+            "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
+          }
+        },
+        "required": [
+          "blocked",
+          "created_at",
+          "id",
+          "max_bots",
+          "max_invite_codes",
+          "notifications_enabled",
+          "own_max_bots",
+          "permissions",
+          "role",
+          "username"
+        ]
+      },
+      "UpdateLimitsRequest": {
+        "properties": {
+          "max_invite_codes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 0
+          },
+          "max_bots": { "type": "integer", "format": "int32", "maximum": 1000, "minimum": 0 }
+        },
+        "required": ["max_invite_codes"]
+      },
+      "UpdateBlockedRequest": {
+        "properties": { "blocked": { "type": "boolean" } },
+        "required": ["blocked"]
+      },
+      "InstanceStats": {
+        "properties": {
+          "cpu_percent": { "type": "number", "format": "double" },
+          "memory_bytes": { "type": "integer", "format": "int64" },
+          "memory_limit_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["cpu_percent", "memory_bytes", "memory_limit_bytes"]
+      },
+      "DayPoints": {
+        "properties": {
+          "day": { "type": "string", "format": "date" },
+          "change": { "type": "integer", "format": "int64" }
+        },
+        "required": ["change", "day"]
+      },
+      "EarnedPoints": {
+        "properties": {
+          "source": { "$ref": "#/components/schemas/PointSource" },
+          "points": { "type": "integer", "format": "int64" }
+        },
+        "required": ["points", "source"]
+      },
+      "PointSource": {
+        "type": "string",
+        "enum": ["watching", "bonus", "streak", "raid", "prediction", "other"]
+      },
+      "PointsResponse": {
+        "properties": {
+          "streamers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StreamerPoints" }
+          },
+          "days": { "type": "array", "items": { "$ref": "#/components/schemas/DayPoints" } },
+          "earned": { "type": "array", "items": { "$ref": "#/components/schemas/EarnedPoints" } }
+        },
+        "required": ["days", "earned", "streamers"]
+      },
+      "StreamerPoints": {
+        "properties": {
+          "name": { "type": "string" },
+          "online": { "type": "boolean" },
+          "points": { "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }] },
+          "today": { "type": "integer", "format": "int64" },
+          "last_seven_days": { "type": "integer", "format": "int64" }
+        },
+        "required": ["last_seven_days", "name", "online", "points", "today"]
+      },
+      "FreeGame": {
+        "properties": {
+          "title": { "type": "string" },
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "state": { "$ref": "#/components/schemas/GameState" },
+          "detail": { "type": "string" },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "cover_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "time": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "redeem_on": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "redeemed": { "type": "boolean" }
+        },
+        "required": [
+          "code",
+          "cover_url",
+          "detail",
+          "redeem_on",
+          "redeemed",
+          "state",
+          "store",
+          "time",
+          "title",
+          "url"
+        ]
+      },
+      "FreeGamesResponse": {
+        "properties": {
+          "accounts": { "type": "array", "items": { "$ref": "#/components/schemas/StoreAccount" } },
+          "games": { "type": "array", "items": { "$ref": "#/components/schemas/FreeGame" } }
+        },
+        "required": ["accounts", "games"]
+      },
+      "GameState": { "type": "string", "enum": ["claimed", "owned", "open"] },
+      "StoreAccount": {
+        "properties": {
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "name": { "type": "string" }
+        },
+        "required": ["name", "store"]
+      },
+      "ClaimedDrop": {
+        "properties": {
+          "game": { "type": "string" },
+          "reward": { "type": "string" },
+          "campaign": { "type": "string" },
+          "claimed_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["campaign", "claimed_at", "game", "reward"]
+      },
+      "ComponentStatus": {
+        "properties": {
+          "name": { "type": "string" },
+          "commit": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "new_commits": { "type": "array", "items": { "$ref": "#/components/schemas/NewCommit" } },
+          "error": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": ["commit", "error", "name", "new_commits"]
+      },
+      "ImageStatus": {
+        "properties": {
+          "miner_type": { "type": "string" },
+          "name": { "type": "string" },
+          "image": { "type": "string" },
+          "built_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
+          "outdated_bots": { "type": "integer", "format": "int32" },
+          "error": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": ["built_at", "error", "image", "miner_type", "name", "outdated_bots"]
+      },
+      "NewCommit": {
+        "properties": {
+          "sha": { "type": "string" },
+          "message": { "type": "string" },
+          "committed_at": { "type": "string", "format": "date-time" },
+          "url": { "type": "string" }
+        },
+        "required": ["committed_at", "message", "sha", "url"]
+      },
+      "UpdatesResponse": {
+        "properties": {
+          "checked_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
+          "checking": { "type": "boolean" },
+          "components": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ComponentStatus" }
+          },
+          "images": { "type": "array", "items": { "$ref": "#/components/schemas/ImageStatus" } }
+        },
+        "required": ["checked_at", "checking", "components", "images"]
+      },
+      "InstallationResponse": {
+        "properties": {
+          "state": { "$ref": "#/components/schemas/InstallationState" },
+          "log": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["log", "state"]
+      },
+      "InstallationState": {
+        "type": "string",
+        "enum": ["unavailable", "ready", "requested", "running", "succeeded", "failed"]
+      },
+      "SystemResponse": {
+        "properties": {
+          "disk_free_bytes": { "type": "integer", "format": "int64" },
+          "disk_total_bytes": { "type": "integer", "format": "int64" },
+          "memory_available_bytes": {
+            "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }]
+          },
+          "memory_total_bytes": {
+            "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }]
+          },
+          "bots_running": { "type": "integer", "format": "int32" },
+          "bots_total": { "type": "integer", "format": "int32" },
+          "last_backup_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
+          "initial_password_in_use": { "type": "boolean" }
+        },
+        "required": [
+          "bots_running",
+          "bots_total",
+          "disk_free_bytes",
+          "disk_total_bytes",
+          "initial_password_in_use",
+          "last_backup_at",
+          "memory_available_bytes",
+          "memory_total_bytes"
+        ]
+      },
+      "BotUsage": {
+        "properties": {
+          "instance_id": { "type": "string" },
+          "cpu_percent": { "type": "number", "format": "double" },
+          "memory_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["cpu_percent", "instance_id", "memory_bytes"]
+      },
+      "BotSize": {
+        "properties": {
+          "instance_id": { "type": "string" },
+          "size_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["instance_id", "size_bytes"]
+      },
+      "ImageSize": {
+        "properties": {
+          "name": { "type": "string" },
+          "size_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["name", "size_bytes"]
+      },
+      "LeftoverSize": {
+        "properties": {
+          "id": { "type": "string" },
+          "size_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["id", "size_bytes"]
+      },
+      "StorageResponse": {
+        "properties": {
+          "images": { "type": "array", "items": { "$ref": "#/components/schemas/ImageSize" } },
+          "bots": { "type": "array", "items": { "$ref": "#/components/schemas/BotSize" } },
+          "leftovers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeftoverSize" }
+          },
+          "build_cache_bytes": { "type": "integer", "format": "int64" }
+        },
+        "required": ["bots", "build_cache_bytes", "images", "leftovers"]
+      },
+      "LogEntry": {
+        "properties": {
+          "time": { "type": "string", "format": "date-time" },
+          "level": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "required": ["level", "message", "time"]
+      },
+      "ConnectedIpResponse": {
+        "properties": {
+          "ip_address": { "type": "string" },
+          "country": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "country_code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "first_seen": { "type": "string", "format": "date-time" },
+          "last_seen": { "type": "string", "format": "date-time" },
+          "request_count": { "type": "integer", "format": "int32" }
+        },
+        "required": [
+          "country",
+          "country_code",
+          "first_seen",
+          "ip_address",
+          "last_seen",
+          "request_count"
+        ]
+      },
+      "CheckId": {
+        "type": "string",
+        "enum": [
+          "docker",
+          "database",
+          "disk",
+          "memory",
+          "internet",
+          "backup",
+          "password",
+          "bots",
+          "updates"
+        ]
+      },
+      "CheckLevel": { "type": "string", "enum": ["error", "warning", "unknown", "ok"] },
+      "CheckResponse": {
+        "properties": {
+          "id": { "$ref": "#/components/schemas/CheckId" },
+          "level": { "$ref": "#/components/schemas/CheckLevel" },
+          "names": { "type": "array", "items": { "type": "string" } },
+          "value": { "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }] },
+          "error": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": ["error", "id", "level", "names", "value"]
+      }
+    },
+    "securitySchemes": {
+      "login": {
+        "type": "oauth2",
+        "flows": { "password": { "tokenUrl": "auth/token", "scopes": {} } }
+      }
+    }
+  }
+}

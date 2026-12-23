@@ -1,0 +1,111 @@
+<section
+  #frame
+  [attr.aria-label]="t().console.title"
+  class="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-canvas text-ink scheme-dark"
+>
+  <header
+    class="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2 text-xs"
+  >
+    <span class="flex min-w-24 items-center gap-2 font-medium" role="status">
+      <span [class]="'size-2 rounded-full ' + state().dot"></span>
+      {{ state().label }}
+    </span>
+
+    <select
+      [attr.aria-label]="t().console.filter"
+      [formField]="filter.kind"
+      class="field h-8 w-auto px-2 pointer-coarse:h-10"
+    >
+      @for (option of filterOptions; track option) {
+        <option [value]="option">{{ t().console.filters[option] }}</option>
+      }
+    </select>
+    <input
+      type="search"
+      [placeholder]="t().console.search"
+      [attr.aria-label]="t().console.search"
+      [formField]="filter.search"
+      class="field h-8 min-w-24 flex-1 pointer-coarse:h-10"
+    />
+
+    <div class="flex items-center">
+      <button
+        type="button"
+        class="button button-ghost button-icon aria-pressed:bg-raised aria-pressed:text-ink"
+        [attr.aria-label]="t().console.wrap"
+        [title]="t().console.wrap"
+        [attr.aria-pressed]="wrap()"
+        (click)="wrap.set(!wrap())"
+      >
+        <app-icon name="wrap" />
+      </button>
+      <button
+        type="button"
+        class="button button-ghost button-icon"
+        [attr.aria-label]="t().console.clear"
+        [title]="t().console.clear"
+        (click)="clear()"
+      >
+        <app-icon name="ban" />
+      </button>
+      <button
+        type="button"
+        class="button button-ghost button-icon"
+        [attr.aria-label]="t().console.download"
+        [title]="t().console.download"
+        (click)="download()"
+      >
+        <app-icon name="download" />
+      </button>
+      <button
+        type="button"
+        class="button button-ghost button-icon"
+        [attr.aria-label]="t().console.fullscreen"
+        [title]="t().console.fullscreen"
+        (click)="toggleFullscreen()"
+      >
+        <app-icon name="expand" />
+      </button>
+    </div>
+  </header>
+
+  <div
+    #output
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="t().console.output"
+    (scroll)="onScroll()"
+    class="min-h-0 flex-1 overflow-auto px-3 py-2 font-mono text-xs leading-[18px] -outline-offset-2"
+  >
+    @for (line of visibleLines(); track line.id) {
+      <div
+        [class]="(wrap() ? 'whitespace-pre-wrap break-words ' : 'whitespace-pre ') + line.cssClass"
+      >
+        @for (segment of line.segments; track $index) {
+          <span
+            [style.color]="segment.color"
+            [class.font-bold]="segment.bold"
+            [class.opacity-60]="segment.dim"
+            >{{ segment.text }}</span
+          >
+        }
+      </div>
+    } @empty {
+      <p class="font-sans text-muted">
+        {{
+          lines().length > 0
+            ? t().console.noMatch
+            : running()
+              ? t().console.waiting
+              : t().console.empty
+        }}
+      </p>
+    }
+  </div>
+
+  @if (!following()) {
+    <app-button class="absolute right-5 bottom-3" (click)="follow()">{{
+      t().console.follow
+    }}</app-button>
+  }
+</section>

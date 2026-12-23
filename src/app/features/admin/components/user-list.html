@@ -1,0 +1,75 @@
+@if (users().length > 5) {
+  <div class="px-4 pb-4">
+    <input
+      type="search"
+      [attr.aria-label]="t().admin.searchUsers"
+      [placeholder]="t().admin.searchUsers"
+      class="field max-w-64"
+      [formField]="filter"
+    />
+  </div>
+}
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>{{ t().admin.username }}</th>
+      <th>{{ t().admin.role }}</th>
+      <th>{{ t().admin.bots }}</th>
+      <th>{{ t().admin.inviteLimit }}</th>
+      <th>{{ t().admin.created }}</th>
+      <th>
+        <span class="sr-only">{{ t().common.actions }}</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (user of visibleUsers(); track user.id) {
+      <tr class="max-md:relative">
+        <td>
+          <span class="min-w-0 font-medium break-all">{{ user.username }}</span>
+          @if (user.blocked) {
+            <span class="tag text-bad md:ml-2">{{ t().admin.blocked }}</span>
+          }
+        </td>
+        <td [attr.data-label]="t().admin.role">
+          <span class="tag" [class.text-ink]="user.role === 'admin'">{{
+            t().admin.roles[user.role]
+          }}</span>
+        </td>
+        <td [attr.data-label]="t().admin.bots" class="whitespace-nowrap">
+          @let counts = botCounts();
+          @let bots = counts?.get(user.id) ?? { running: 0, total: 0 };
+          {{ counts ? t().admin.botsOfLimit(bots.running, bots.total, user.max_bots) : '—' }}
+        </td>
+        <td [attr.data-label]="t().admin.inviteLimit">
+          @if (user.role === 'admin') {
+            <span class="text-muted">{{ t().admin.unlimited }}</span>
+          } @else {
+            {{ user.max_invite_codes }}
+          }
+        </td>
+        <td [attr.data-label]="t().admin.created" class="text-muted">
+          {{ formatDate(user.created_at) }}
+        </td>
+        <!-- On phones in the corner, next to the name -->
+        <td class="max-md:absolute max-md:top-0 max-md:right-0 md:text-right">
+          <app-action-menu [label]="t().admin.actionsFor(user.username)">
+            @for (item of actionsFor(user); track item.id) {
+              <button
+                type="button"
+                [class.text-bad]="item.danger"
+                (click)="action.emit({ action: item.id, user })"
+              >
+                {{ item.label }}
+              </button>
+            }
+          </app-action-menu>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6" class="text-muted">{{ t().admin.noUserMatches }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

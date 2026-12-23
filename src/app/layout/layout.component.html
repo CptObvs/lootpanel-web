@@ -1,0 +1,68 @@
+<div class="fixed top-4 right-4 left-4 z-50 space-y-2 sm:left-auto sm:max-w-sm" aria-live="polite">
+  @for (toast of toast.toasts(); track toast.id) {
+    <p class="panel flex items-start gap-2 px-3 py-2 text-sm shadow-lg" role="status">
+      <app-icon
+        class="mt-0.5"
+        [class]="toast.variant === 'success' ? 'text-good' : 'text-bad'"
+        [name]="toast.variant === 'success' ? 'check' : 'alert'"
+      />
+      <span class="min-w-0 break-words">{{ toast.message }}</span>
+    </p>
+  }
+</div>
+
+<div class="md:grid md:min-h-dvh md:grid-cols-[15rem_1fr]">
+  <header
+    class="flex items-center justify-between gap-3 border-line bg-surface px-4 py-2 max-md:border-b md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-6 md:border-r md:p-4"
+  >
+    <a routerLink="/" class="flex min-h-10 items-center gap-2.5 font-pixel text-xl font-semibold">
+      <app-sprite name="chest" class="size-8" />
+      {{ appName }}
+    </a>
+
+    <nav
+      class="flex gap-1 md:gap-0.5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:border-t max-md:border-line max-md:bg-surface max-md:px-2 max-md:pt-1 max-md:pb-[max(0.25rem,env(safe-area-inset-bottom))] md:flex-col"
+      [attr.aria-label]="t().nav.label"
+    >
+      @for (item of navigation(); track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          #link="routerLinkActive"
+          class="relative flex items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors duration-150 max-md:flex-1 max-md:flex-col max-md:px-1 max-md:py-1.5 max-md:text-xs max-md:whitespace-nowrap md:h-9 md:gap-3 md:pointer-coarse:h-11"
+          [class]="link.isActive ? 'bg-raised text-ink' : 'text-muted hover:text-ink'"
+        >
+          <app-icon [name]="item.icon" class="size-5" [class.text-brand]="link.isActive" />
+          {{ t().nav[item.label] }}
+          @if (item.hint.count > 0) {
+            <span
+              class="min-w-5 rounded-full bg-accent px-1.5 text-center text-xs leading-5 font-bold text-on-accent tabular-nums max-md:absolute max-md:top-0 max-md:left-1/2 max-md:ml-1.5 md:ml-auto"
+              [title]="item.hint.text"
+              ><span aria-hidden="true">{{ item.hint.count }}</span
+              ><span class="sr-only">{{ item.hint.text }}</span></span
+            >
+          }
+        </a>
+      }
+    </nav>
+
+    <div
+      class="flex min-w-0 items-center gap-1 md:mt-auto md:flex-col md:items-stretch md:gap-2 md:border-t md:border-line md:pt-3"
+    >
+      <app-preferences class="max-md:hidden" />
+      <div class="flex min-w-0 items-center gap-1 md:justify-between">
+        <span class="truncate text-sm text-muted">{{ auth.currentUser()?.username }}</span>
+        <app-button variant="ghost" [label]="t().nav.logout" (click)="auth.logout()"
+          ><app-icon name="logout"
+        /></app-button>
+      </div>
+    </div>
+  </header>
+
+  <main
+    class="mx-auto w-full max-w-7xl min-w-0 px-4 pt-6 pb-10 max-md:pb-28 md:px-8 md:pt-8 xl:px-10"
+  >
+    <router-outlet />
+  </main>
+</div>

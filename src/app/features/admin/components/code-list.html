@@ -1,0 +1,68 @@
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>{{ t().codes.code }}</th>
+      <th>{{ t().codes.createdBy }}</th>
+      <th>{{ t().codes.status }}</th>
+      <th>{{ t().codes.usedBy }}</th>
+      <th>{{ t().codes.expires }}</th>
+      <th>
+        <span class="sr-only">{{ t().common.actions }}</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (code of sortedCodes(); track code.code) {
+      <tr>
+        <td class="font-mono">{{ code.code }}</td>
+        <td [attr.data-label]="t().codes.createdBy">
+          <app-empty-value [value]="code.created_by_username" />
+        </td>
+        <td [attr.data-label]="t().codes.status">
+          @if (code.used_at) {
+            <span class="tag">{{ t().codes.used }}</span>
+          } @else if (code.is_valid) {
+            <span class="tag text-good">{{ t().codes.valid }}</span>
+          } @else {
+            <span class="tag">{{ t().codes.expired }}</span>
+          }
+        </td>
+        <td [attr.data-label]="t().codes.usedBy">
+          <app-empty-value
+            [value]="code.used_at && !code.used_by ? t().codes.deletedUser : code.used_by"
+          />
+        </td>
+        <td [attr.data-label]="t().codes.expires">
+          @if (code.used_at || !code.is_valid) {
+            <span class="text-muted">{{ formatDateTime(code.expires_at) }}</span>
+          } @else {
+            <app-expiry-timer [expiresAt]="code.expires_at" />
+          }
+        </td>
+        <td>
+          <div class="flex gap-2 md:justify-end">
+            @if (!code.used_at && code.is_valid) {
+              <app-button variant="secondary" (click)="clipboard.copy(inviteLink(code))">
+                {{
+                  clipboard.copied() === inviteLink(code) ? t().common.copied : t().codes.copyLink
+                }}
+              </app-button>
+            }
+            @if (!code.used_at) {
+              <app-button
+                variant="ghost"
+                [label]="t().codes.delete"
+                (click)="deleteCode.emit(code.id)"
+                ><app-icon name="trash"
+              /></app-button>
+            }
+          </div>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6" class="text-muted">{{ t().codes.empty }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

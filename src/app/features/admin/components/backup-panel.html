@@ -1,0 +1,68 @@
+<div class="flex items-center gap-2 p-4">
+  <h2 class="panel-title mr-auto">{{ t().backups.title }}</h2>
+  <app-button variant="secondary" [loading]="creating()" (click)="create()">{{
+    t().backups.create
+  }}</app-button>
+</div>
+@if (backups.error()) {
+  <app-error-view class="px-4 pb-4" [message]="backups.error()" />
+}
+@if (backups.value(); as list) {
+  <div class="max-h-96 overflow-y-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ t().backups.date }}</th>
+          <th class="number">{{ t().backups.size }}</th>
+          <th>
+            <span class="sr-only">{{ t().common.actions }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (backup of list; track backup.name) {
+          <tr>
+            <td>{{ formatDateTime(backup.created_at) }}</td>
+            <td class="number" [attr.data-label]="t().backups.size">
+              {{ formatBytes(backup.size_bytes) }}
+            </td>
+            <td>
+              <div class="flex gap-1 md:justify-end">
+                <app-button variant="secondary" (click)="askToRestore(backup)">{{
+                  t().backups.restore
+                }}</app-button>
+                <app-button
+                  variant="ghost"
+                  [label]="t().backups.download"
+                  (click)="askToDownload(backup)"
+                  ><app-icon name="download"
+                /></app-button>
+                <app-button
+                  variant="ghost"
+                  [label]="t().common.delete"
+                  (click)="askToDelete(backup)"
+                  ><app-icon name="trash"
+                /></app-button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="text-muted">{{ t().backups.empty }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (!backups.error()) {
+  <app-loading-view />
+}
+
+@if (isRestoring()) {
+  <dialog appModal aria-labelledby="restoring" (cancel)="$event.preventDefault()">
+    <p id="restoring" class="flex items-center gap-3 font-medium" role="status">
+      <app-loading-spinner />
+      {{ t().backups.restoring }}
+    </p>
+  </dialog>
+}

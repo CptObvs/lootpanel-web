@@ -1,0 +1,61 @@
+<app-page-header
+  [title]="t().settings.title"
+  [description]="t().settings.signedInAs(auth.currentUser()?.username ?? '')"
+/>
+
+<div class="grid max-w-4xl items-start gap-5 md:grid-cols-2">
+  <section class="panel p-4 sm:p-5 md:hidden">
+    <h2 class="panel-title mb-3">{{ t().preferences.title }}</h2>
+    <app-preferences />
+  </section>
+  <app-notification-settings class="panel block p-4 sm:p-5" />
+  <app-invite-codes class="panel block p-4 sm:p-5" />
+
+  <section class="panel p-4 sm:p-5">
+    <h2 class="panel-title mb-3">{{ t().settings.password }}</h2>
+    <form [formRoot]="passwordForm" class="space-y-3">
+      @for (field of passwordFields(); track field.id) {
+        @let control = passwordForm[field.control];
+        @let invalid = control().invalid() && control().touched();
+        <div>
+          <label [for]="field.id" class="field-label">{{ field.label }}</label>
+          <input
+            [id]="field.id"
+            type="password"
+            [autocomplete]="field.autocomplete"
+            [formField]="control"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="field.id + '-hint'"
+            class="field"
+          />
+          <p [id]="field.id + '-hint'" class="mt-1 text-xs text-bad empty:hidden">
+            {{ invalid ? field.error : '' }}
+          </p>
+        </div>
+      }
+
+      @if (error()) {
+        <app-error-view [message]="error()" />
+      }
+      @if (success()) {
+        <p class="flex items-start gap-2 text-sm text-good" role="status">
+          <app-icon name="check" class="mt-1" />
+          {{ t().settings.passwordChanged }}
+        </p>
+      }
+
+      <app-button type="submit" variant="secondary" [loading]="passwordForm().submitting()">{{
+        t().common.save
+      }}</app-button>
+    </form>
+  </section>
+</div>
+
+<p class="mt-6 flex gap-5 text-sm">
+  <a href="/api/docs" target="_blank" rel="noopener noreferrer" class="link">{{
+    t().settings.apiDocs
+  }}</a>
+  <a href="https://github.com/CptObvs" target="_blank" rel="noopener noreferrer" class="link"
+    >GitHub</a
+  >
+</p>

@@ -1,0 +1,76 @@
+@if (list.error() || usage.error(); as error) {
+  <app-error-view class="mb-4" [message]="error" />
+}
+<section class="panel">
+  <div class="flex flex-wrap items-center gap-2 p-4">
+    <h2 class="panel-title mr-auto">{{ t().admin.bots }}</h2>
+    @for (entry of affected(); track entry[0]) {
+      <app-button
+        variant="secondary"
+        [disabled]="entry[1] === 0"
+        (click)="controlAll(entry[0], entry[1])"
+        >{{ t().admin.allBots[entry[0]].action }}</app-button
+      >
+    }
+  </div>
+  @if (list.loading()) {
+    <app-loading-view />
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ t().admin.bot }}</th>
+          <th>{{ t().admin.owner }}</th>
+          <th>{{ t().updates.status }}</th>
+          <th class="number">CPU</th>
+          <th class="number">RAM</th>
+          <th>
+            <span class="sr-only">{{ t().common.actions }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (bot of bots(); track bot.instance.id) {
+          <tr>
+            <td>
+              <div class="min-w-0">
+                <a
+                  [routerLink]="['/instances', bot.instance.id]"
+                  class="font-medium hover:text-brand"
+                  >{{ bot.name }}</a
+                >
+                @if (bot.name !== bot.type) {
+                  <p class="text-xs text-muted">{{ bot.type }}</p>
+                }
+                @if (bot.instance.last_error; as error) {
+                  <p class="max-w-prose text-xs break-words text-bad">{{ translate(error) }}</p>
+                }
+              </div>
+            </td>
+            <td [attr.data-label]="t().admin.owner">{{ bot.owner }}</td>
+            <td [attr.data-label]="t().updates.status">
+              <app-status-badge [instance]="bot.instance" />
+            </td>
+            <td class="number" data-label="CPU">
+              {{ bot.usage ? formatPercent(bot.usage.cpu_percent) : '—' }}
+            </td>
+            <td class="number" data-label="RAM">
+              {{ bot.usage ? formatBytes(bot.usage.memory_bytes) : '—' }}
+            </td>
+            <td>
+              <app-instance-actions
+                class="md:justify-end"
+                [instance]="bot.instance"
+                [prominent]="false"
+              />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-muted">{{ t().admin.noBots }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

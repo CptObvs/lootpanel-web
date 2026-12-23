@@ -1,0 +1,36 @@
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>{{ t().admin.ip }}</th>
+      <th>{{ t().admin.bannedAt }}</th>
+      <th>{{ t().admin.expiresIn }}</th>
+      <th>{{ t().admin.reason }}</th>
+      <th>
+        <span class="sr-only">{{ t().common.actions }}</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (ban of bannedIPs(); track ban.ip_address) {
+      <tr>
+        <td class="font-mono break-all">{{ ban.ip_address }}</td>
+        <td [attr.data-label]="t().admin.bannedAt" class="text-muted">
+          {{ formatDateTime(ban.banned_at) }}
+        </td>
+        <td [attr.data-label]="t().admin.expiresIn">
+          <app-expiry-timer [expiresAt]="ban.banned_until" />
+        </td>
+        <td [attr.data-label]="t().admin.reason">{{ t().admin.notFoundHits(ban.hit_count) }}</td>
+        <td class="md:text-right">
+          <app-button variant="secondary" (click)="unban.emit(ban.ip_address)">{{
+            t().admin.unban
+          }}</app-button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="5" class="text-muted">{{ t().admin.noBans }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

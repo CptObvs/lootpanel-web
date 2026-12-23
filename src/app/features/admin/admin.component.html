@@ -1,0 +1,61 @@
+<app-page-header
+  class="mb-4"
+  [title]="t().admin.title"
+  [description]="
+    checks.isRunning()
+      ? t().checks.running
+      : checks.results.value()
+        ? t().checks.checkedAt(formatDateTime(checks.results.value()!.checkedAt))
+        : ''
+  "
+>
+  <app-button [loading]="checks.isRunning()" (click)="checks.run()">{{
+    t().checks.run
+  }}</app-button>
+</app-page-header>
+
+<nav class="tabs mb-5" [attr.aria-label]="t().admin.sections">
+  @for (id of tabs; track id) {
+    <a [routerLink]="['/admin', id]" routerLinkActive ariaCurrentWhenActive="page">
+      {{ t().admin.tabs[id] }}
+      @if (id === 'updates' && availableUpdates() > 0) {
+        <span class="tag text-ink">{{ availableUpdates() }}</span>
+      }
+    </a>
+  }
+</nav>
+
+@switch (tab()) {
+  @case ('overview') {
+    <app-overview />
+  }
+  @case ('bots') {
+    <app-bots />
+  }
+  @case ('users') {
+    <app-users />
+  }
+  @case ('updates') {
+    <app-updates />
+  }
+  @case ('server') {
+    <app-server />
+  }
+  @case ('rules') {
+    <app-rules />
+  }
+  @default {
+    <app-error-view [message]="t().admin.noSection" />
+  }
+}
+
+@if (question(); as asked) {
+  <app-confirm-dialog
+    [title]="asked.title"
+    [message]="asked.message"
+    [action]="asked.action"
+    [variant]="asked.variant ?? 'danger'"
+    (confirmed)="asked.onConfirm()"
+    (close)="question.set(null)"
+  />
+}

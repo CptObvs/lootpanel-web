@@ -1,0 +1,16 @@
+import { summarize } from './attention';
+import type { Instance } from './miner-types';
+
+const bot = (changes: Partial<Instance>) =>
+  ({ status: 'running', last_error: null, activation_code: null, ...changes }) as Instance;
+
+describe('summarize', () => {
+  it('tells how many bots run and need the user', () => {
+    expect(summarize([bot({}), bot({})])).toBe('2 of 2 running');
+    expect(summarize([bot({}), bot({ status: 'stopped' })])).toBe('1 of 2 running');
+    expect(
+      summarize([bot({ activation_code: 'ABC' }), bot({ status: 'stopped', last_error: 'x' })]),
+    ).toBe('1 of 2 running · 2 bots need you');
+    expect(summarize([bot({ crashing: true })])).toBe('1 of 1 running · 1 bot needs you');
+  });
+});

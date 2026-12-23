@@ -1,0 +1,95 @@
+import { Service } from '@angular/core';
+import { concatMap, Observable } from 'rxjs';
+import { api } from '../api/client';
+import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
+import { request } from '../api/request';
+import type { components } from '../api/schema';
+import type { FreeGames, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
+
+type Points = components['schemas']['PointsResponse'];
+type ClaimedDrop = components['schemas']['ClaimedDrop'];
+export type InstanceStats = components['schemas']['InstanceStats'];
+
+export type InstanceAction = 'start' | 'stop' | 'restart';
+
+export type InstanceEvent =
+  /** Also after a lost connection, so changes may have been missed. */
+  { type: 'connected' } | { type: 'changed'; instance: Instance } | { type: 'deleted'; id: string };
+
+const path = (id: string) => ({ params: { path: { id } } });
+
+function toInstanceEvents({ name, data }: ServerEvent): InstanceEvent[] {
+  switch (name) {
+    case 'instance':
+      return [{ type: 'changed', instance: JSON.parse(data) as Instance }];
+    case 'instance_deleted':
+      return [{ type: 'deleted', id: (JSON.parse(data) as Pick<Instance, 'id'>).id }];
+    default:
+      return [];
+  }
+}
+
+@Service()
+export class InstancesService {
+  /** Changes of all visible instances. Reconnects by itself and never ends. */
+  events$(): Observable<InstanceEvent> {
+    return eventStream$((signal) => api.GET('/events', { parseAs: 'stream', signal })).pipe(
+      concatMap((events): InstanceEvent[] =>
+        events.length > 0 ? events.flatMap(toInstanceEvents) : [{ type: 'connected' }],
+      ),
+      retryWithBackoff(),
+    );
+  }
+
+  list(): Promise<Instance[]> {
+    return request(api.GET('/instances'));
+  }
+
+  create(body: InstanceCreate): Promise<Instance> {
+    return request(api.POST('/instances', { body }));
+  }
+
+  update(id: string, changes: InstanceUpdate): Promise<Instance> {
+    return request(api.PATCH('/instances/{id}', { ...path(id), body: changes }));
+  }
+
+  delete(id: string): Promise<unknown> {
+    return request(api.DELETE('/instances/{id}', path(id)));
+  }
+
+  /** Returns at once. The outcome, e.g. running, arrives as an event. */
+  control(id: string, action: InstanceAction): Promise<Instance> {
+    return request(api.POST(`/instances/{id}/${action}`, path(id)));
+  }
+
+  /** Allow this browser to open the instance's web UI, which cannot send the token. */
+  openUiSession(id: string): Promise<unknown> {
+    return request(api.POST('/instances/{id}/ui-session', path(id)));
+  }
+
+  stats(id: string): Promise<InstanceStats> {
+    return request(api.GET('/instances/{id}/stats', path(id)));
+  }
+
+  points(id: string): Promise<Points> {
+    return request(api.GET('/instances/{id}/points', path(id)));
+  }
+
+  drops(id: string): Promise<ClaimedDrop[]> {
+    return request(api.GET('/instances/{id}/drops', path(id)));
+  }
+
+  freeGames(id: string): Promise<FreeGames> {
+    return request(api.GET('/instances/{id}/games', path(id)));
+  }
+
+  markCode(id: string, code: string, redeemed: boolean): Promise<unknown> {
+    return request(
+      api.PUT('/instances/{id}/redeemed-codes', { ...path(id), body: { code, redeemed } }),
+    );
+  }
+
+  downloadLog(id: string): Promise<Blob> {
+    return request(api.GET('/instances/{id}/logs/download', { ...path(id), parseAs: 'blob' }));
+  }
+}

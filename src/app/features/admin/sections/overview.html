@@ -1,0 +1,86 @@
+@if (checks.results.error()) {
+  <app-error-view [message]="checks.results.error()" />
+}
+<section class="panel" [attr.aria-label]="t().checks.title">
+  @if (!checks.results.value()) {
+    @if (!checks.results.error()) {
+      <app-loading-view />
+    }
+  } @else {
+    @if (failed().length > 0) {
+      <h2 class="panel-title px-4 pt-4 pb-1">{{ t().checks.problems(failed().length) }}</h2>
+      <ul class="divide-y divide-line">
+        @for (check of failed(); track check.id) {
+          <li class="flex items-start gap-3 px-4 py-3 text-sm">
+            <app-icon
+              class="mt-0.5"
+              [class]="styles[check.level].color"
+              [name]="styles[check.level].icon"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">{{ t().checks.names[check.id] }}</p>
+              <p class="break-words text-muted">{{ checkText(check) }}</p>
+            </div>
+            @if (links[check.id]; as link) {
+              <a [routerLink]="link" class="button button-secondary">{{ t().checks.open }}</a>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="flex items-center gap-4 p-4">
+        <app-sprite class="size-14 shrink-0" name="chest" />
+        <p class="text-lg font-semibold">{{ t().checks.allGood }}</p>
+      </div>
+    }
+    @if (passed().length > 0) {
+      <details class="group border-t border-line">
+        <summary
+          class="flex h-11 list-none items-center gap-2 px-4 text-sm text-muted hover:text-ink [&::-webkit-details-marker]:hidden"
+        >
+          <app-icon
+            name="chevron-right"
+            class="transition-transform duration-150 group-open:rotate-90"
+          />
+          {{ t().checks.passed(passed().length) }}
+        </summary>
+        <ul class="grid gap-x-8 px-4 pb-3 text-sm md:grid-cols-2">
+          @for (check of passed(); track check.id) {
+            <li class="flex items-center gap-3 py-1.5">
+              <app-icon name="check" class="text-good" />
+              <span>{{ t().checks.names[check.id] }}</span>
+              <span class="ml-auto min-w-0 truncate text-muted tabular-nums">{{
+                checkText(check)
+              }}</span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+</section>
+
+@if (system.error()) {
+  <app-error-view [message]="system.error()" />
+}
+@if (facts().length > 0) {
+  <dl class="stats">
+    @for (fact of facts(); track fact.label) {
+      <div class="relative">
+        <dt>{{ fact.label }}</dt>
+        <dd class="text-sm sm:text-base">
+          <a
+            [routerLink]="fact.link"
+            class="after:absolute after:inset-0 hover:text-brand focus-visible:outline-offset-4"
+            >{{ fact.value }}</a
+          >
+        </dd>
+        @if (fact.used !== undefined) {
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-raised">
+            <div class="h-full rounded-full bg-brand" [style.width.%]="fact.used * 100"></div>
+          </div>
+        }
+      </div>
+    }
+  </dl>
+}

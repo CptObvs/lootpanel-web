@@ -1,0 +1,33 @@
+<app-auth-page [error]="error()">
+  <form [formRoot]="form" class="space-y-4">
+    <div>
+      <label for="username" class="field-label">{{ t().auth.username }}</label>
+      <input
+        id="username"
+        type="text"
+        [formField]="form.username"
+        [attr.aria-invalid]="isWrong(form.username)"
+        autocomplete="username"
+        class="field"
+      />
+    </div>
+    <div>
+      <label for="password" class="field-label">{{ t().auth.password }}</label>
+      <input
+        id="password"
+        type="password"
+        [formField]="form.password"
+        [attr.aria-invalid]="isWrong(form.password)"
+        autocomplete="current-password"
+        class="field"
+      />
+    </div>
+    <app-button type="submit" [fullWidth]="true" [loading]="form().submitting()">{{
+      t().auth.login
+    }}</app-button>
+  </form>
+  <p class="text-sm text-muted">
+    {{ t().auth.noAccount }}
+    <a routerLink="/register" class="link">{{ t().auth.register }}</a>
+  </p>
+</app-auth-page>

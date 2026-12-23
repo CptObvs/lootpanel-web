@@ -1,0 +1,373 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('./fonts/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('./fonts/pixelify-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Every colour as light-dark(light, dark). color-scheme decides which one applies, see below. */
+@theme {
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: 'Pixelify Sans', 'Figtree', ui-sans-serif, sans-serif;
+
+  /* Surfaces, from the page's background to controls */
+  --color-canvas: light-dark(oklch(0.975 0.006 300), oklch(0.17 0.018 300));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.215 0.022 300));
+  --color-raised: light-dark(oklch(0.95 0.012 300), oklch(0.27 0.028 300));
+  --color-line: light-dark(oklch(0.9 0.018 300), oklch(0.32 0.035 300));
+  --color-line-strong: light-dark(oklch(0.6 0.05 300), oklch(0.58 0.055 300));
+
+  /* Text, readable on every surface */
+  --color-ink: light-dark(oklch(0.27 0.035 300), oklch(0.96 0.012 300));
+  --color-muted: light-dark(oklch(0.47 0.045 300), oklch(0.78 0.03 300));
+
+  /* Gold is for the one thing to do next. */
+  --color-accent: oklch(0.86 0.16 88);
+  --color-accent-strong: oklch(0.9 0.14 92);
+  --color-accent-edge: oklch(0.64 0.13 68);
+  --color-on-accent: oklch(0.27 0.06 300);
+
+  /* Links, focus and selection */
+  --color-brand: light-dark(oklch(0.49 0.2 295), oklch(0.8 0.12 300));
+
+  /* Only for status */
+  --color-good: light-dark(oklch(0.48 0.12 160), oklch(0.82 0.13 160));
+  --color-warn: light-dark(oklch(0.51 0.12 55), oklch(0.82 0.13 65));
+  --color-bad: light-dark(oklch(0.51 0.19 20), oklch(0.76 0.14 18));
+
+  --animate-bob: bob 1.4s steps(1) infinite;
+  @keyframes bob {
+    50% {
+      transform: translateY(-6.25%); /* one pixel of the picture */
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    accent-color: var(--color-brand);
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  button:enabled,
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+
+    .loot {
+      top: calc(8% + var(--delay) / -1s * 6%) !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-surface shadow-[0_1px_2px_oklch(0.2_0.05_300/0.06)];
+  }
+
+  .panel-title {
+    @apply text-base leading-6 font-semibold text-ink;
+  }
+
+  /* Frame of a picture in the colour of its bot. */
+  .slot {
+    @apply grid shrink-0 place-items-center rounded-lg border;
+    background: color-mix(in oklab, var(--tint) 24%, var(--color-surface));
+    border-color: color-mix(in oklab, var(--tint) 65%, var(--color-surface));
+  }
+
+  /* Landscape picture of a game. What is inside shows while there is no picture. */
+  .cover {
+    @apply relative grid aspect-460/215 place-items-center overflow-hidden rounded-lg;
+    background: color-mix(in oklab, var(--tint) 18%, var(--color-surface));
+
+    &::after {
+      content: '';
+      @apply absolute inset-0 rounded-lg inset-ring inset-ring-ink/10;
+    }
+  }
+
+  .tint-gold {
+    --tint: oklch(0.84 0.16 85);
+  }
+
+  .tint-violet {
+    --tint: oklch(0.67 0.19 295);
+  }
+
+  .tint-mint {
+    --tint: oklch(0.78 0.13 160);
+  }
+
+  .tint-sky {
+    --tint: oklch(0.74 0.12 245);
+  }
+
+  .dialog {
+    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-5 text-sm text-ink shadow-xl shadow-black/40 backdrop:bg-black/60;
+  }
+
+  /* A popover next to the button that opens it. */
+  .menu {
+    @apply min-w-44 rounded-lg border border-line bg-surface p-1 text-sm text-ink shadow-lg shadow-black/20;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block;
+    margin: 0.25rem 0;
+
+    button {
+      @apply flex h-9 w-full items-center rounded-md px-3 text-left hover:bg-raised pointer-coarse:h-11;
+    }
+  }
+
+  .field {
+    @apply h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder-shown:text-ellipsis transition-colors duration-150 placeholder:text-muted hover:border-muted focus:border-brand aria-invalid:border-bad pointer-coarse:h-11 pointer-coarse:text-base; /* iOS zooms into smaller text */
+  }
+
+  .field-label {
+    @apply mb-1 block text-xs font-medium text-ink;
+  }
+
+  /* Buttons are keys: they have an edge below and go down when pressed. */
+  .button {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-150 pointer-coarse:h-11;
+  }
+
+  /* A button that only shows an icon. */
+  .button-icon {
+    @apply w-9 shrink-0 px-0 pointer-coarse:w-11;
+  }
+
+  .button-primary,
+  .button-secondary,
+  .button-danger {
+    box-shadow: 0 2px 0 var(--edge);
+
+    &:active:enabled {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--edge);
+    }
+
+    /* A busy button keeps its colour. */
+    &:disabled:not([aria-busy='true']) {
+      @apply border-line bg-raised text-muted shadow-none;
+    }
+  }
+
+  .button-primary {
+    --edge: var(--color-accent-edge);
+    @apply border-accent-edge bg-accent text-on-accent enabled:hover:bg-accent-strong;
+  }
+
+  .button-secondary {
+    --edge: color-mix(in oklab, var(--color-line-strong) 45%, var(--color-surface));
+    @apply bg-surface text-ink enabled:hover:bg-raised;
+    border-color: var(--edge);
+  }
+
+  .button-danger {
+    --edge: color-mix(in oklab, var(--color-bad) 45%, var(--color-surface));
+    @apply bg-surface text-bad enabled:hover:bg-bad/10;
+    border-color: var(--edge);
+  }
+
+  .button-ghost {
+    @apply text-muted hover:bg-raised hover:text-ink disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  /* The night sky of the login, with stars as pixels. */
+  .loot-rain {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 100%, oklch(0.5 0.17 300 / 0.55), transparent 60%),
+      conic-gradient(from 270deg at 3px 3px, oklch(0.8 0.08 300 / 0.35) 90deg, transparent 0) 0 0 /
+        97px 83px,
+      conic-gradient(from 270deg at 2px 2px, oklch(0.8 0.08 300 / 0.25) 90deg, transparent 0) 31px
+        47px / 61px 71px,
+      oklch(0.26 0.075 300);
+  }
+
+  .loot-chest {
+    position: absolute;
+    bottom: 6%;
+    left: 50%;
+    z-index: 1;
+    width: min(34%, 11rem);
+    translate: -50%;
+    filter: drop-shadow(0 0 2.5rem oklch(0.85 0.15 88 / 0.25));
+  }
+
+  .loot {
+    position: absolute;
+    top: -20%;
+    left: var(--x);
+    width: clamp(2rem, 9%, 3.5rem);
+    animation: loot-fall 14s linear var(--delay) infinite;
+  }
+
+  .loot-0 {
+    --x: 30%;
+    --delay: -1.5s;
+  }
+  .loot-1 {
+    --x: 12%;
+    --delay: -5s;
+  }
+  .loot-2 {
+    --x: 72%;
+    --delay: -8.5s;
+  }
+  .loot-3 {
+    --x: 58%;
+    --delay: -12s;
+  }
+
+  /* It ends behind the chest. */
+  @keyframes loot-fall {
+    to {
+      top: 80%;
+      left: 45%;
+    }
+  }
+
+  .segments {
+    @apply inline-flex gap-0.5 rounded-md bg-raised p-0.5;
+
+    button {
+      @apply inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-xs font-semibold text-muted transition-colors duration-150 hover:text-ink pointer-coarse:h-10 pointer-coarse:min-w-10;
+
+      &[aria-pressed='true'] {
+        @apply bg-surface text-ink shadow-sm;
+      }
+    }
+  }
+
+  .link {
+    @apply font-medium text-brand underline underline-offset-4 hover:text-ink;
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-md bg-raised px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted;
+  }
+
+  /* Sections of a page: links with aria-current. */
+  .tabs {
+    @apply flex overflow-x-auto border-b border-line;
+
+    a {
+      @apply inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 hover:text-ink max-sm:px-2 pointer-coarse:h-11;
+      outline-offset: -2px;
+
+      &[aria-current] {
+        @apply border-brand text-ink;
+      }
+    }
+  }
+
+  /* A <dl> panel of key figures: a <div> each, with <dt> and <dd>. The gaps are its lines. */
+  .stats {
+    @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4;
+
+    > div {
+      @apply bg-surface p-4;
+    }
+
+    dt {
+      @apply text-xs text-muted;
+    }
+
+    dd {
+      @apply mt-0.5 text-xl leading-7 font-semibold tabular-nums;
+    }
+  }
+
+  .data-table {
+    @apply w-full text-left text-sm tabular-nums;
+
+    th {
+      @apply border-y border-line bg-canvas px-4 py-2 text-xs font-medium whitespace-nowrap text-muted;
+    }
+
+    td {
+      @apply px-4 py-2.5;
+    }
+
+    tbody tr + tr {
+      @apply border-t border-line;
+    }
+
+    @media (width >= 48rem) {
+      .number {
+        @apply text-right;
+      }
+
+      tbody tr {
+        @apply transition-colors duration-150 hover:bg-raised/50;
+      }
+    }
+
+    /* On phones every row becomes a list of labelled values, see data-label in the templates. */
+    @media (width < 48rem) {
+      &,
+      tbody,
+      tr {
+        @apply block;
+      }
+
+      thead {
+        @apply sr-only;
+      }
+
+      tr {
+        @apply py-2;
+      }
+
+      td {
+        @apply flex items-center gap-3 py-1;
+      }
+
+      td[data-label]::before {
+        content: attr(data-label);
+        @apply w-24 shrink-0 text-xs text-muted;
+      }
+    }
+  }
+}

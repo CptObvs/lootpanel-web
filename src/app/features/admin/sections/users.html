@@ -1,0 +1,61 @@
+@if (users.error() || codes.error(); as error) {
+  <app-error-view [message]="error" />
+}
+<section class="panel">
+  <div class="flex items-center gap-2 p-4">
+    <h2 class="panel-title mr-auto">{{ t().admin.tabs.users }}</h2>
+    <app-button variant="secondary" (click)="creatingUser.set(true)">{{
+      t().admin.newUser
+    }}</app-button>
+  </div>
+  @if (users.value(); as list) {
+    <app-user-list [users]="list" (action)="run($event)" />
+  } @else {
+    <app-loading-view />
+  }
+</section>
+
+<section class="panel">
+  <div class="flex flex-wrap items-center gap-2 p-4">
+    <h2 class="panel-title mr-auto">{{ t().admin.invites }}</h2>
+    <select
+      [formField]="expiresInHours"
+      class="field w-auto pr-8"
+      [attr.aria-label]="t().codes.validFor"
+      [title]="t().codes.validFor"
+    >
+      @for (opt of expiryOptions(); track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+    <app-button variant="secondary" [loading]="generatingCode()" (click)="generateCode()">{{
+      t().codes.create
+    }}</app-button>
+  </div>
+  @if (codes.value(); as list) {
+    <app-code-list [codes]="list" (deleteCode)="deleteCode($event)" />
+  } @else {
+    <app-loading-view />
+  }
+</section>
+
+@if (creatingUser()) {
+  <app-new-user-dialog
+    (created)="creatingUser.set(false); createUser($event)"
+    (close)="creatingUser.set(false)"
+  />
+}
+@if (limitsOf(); as user) {
+  <app-user-limits-dialog
+    [user]="user"
+    (saved)="limitsOf.set(null); updateLimits(user, $event)"
+    (close)="limitsOf.set(null)"
+  />
+}
+@if (newPassword(); as created) {
+  <app-new-password-dialog
+    [username]="created.username"
+    [password]="created.password"
+    (close)="newPassword.set(null)"
+  />
+}

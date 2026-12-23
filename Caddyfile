@@ -1,0 +1,37 @@
+# Serves the web app and forwards /api to the backend.
+# SITE_ADDRESS is a domain (HTTPS with automatic certificates) or a port like :80.
+{
+	admin off
+	servers {
+		# Keep the visitor's address when another web server on this machine is in front.
+		trusted_proxies static 127.0.0.1/32 ::1/128
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	header -Server
+
+	handle /api/* {
+		reverse_proxy {$API_ADDRESS:127.0.0.1:8000} {
+			# Console output has to arrive line by line.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+
+		header {
+			Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options nosniff
+			Referrer-Policy no-referrer
+			Cache-Control "no-cache"
+		}
+		# File names contain a hash of their content.
+		@assets path_regexp -[A-Z0-9]{8}\.(js|css)$
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+	}
+}

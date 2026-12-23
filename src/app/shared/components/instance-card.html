@@ -1,0 +1,50 @@
+<div class="relative flex items-start gap-3.5">
+  <app-bot-slot class="size-14" [type]="instance().miner_type" [mood]="mood()" />
+  <div class="min-w-0 flex-1">
+    <h2 class="truncate text-base leading-6 font-semibold">
+      <a
+        [routerLink]="['/instances', instance().id]"
+        class="underline-offset-4 after:absolute after:inset-0 hover:underline"
+        >{{ name() }}</a
+      >
+    </h2>
+    <p class="truncate text-sm text-muted">
+      @if (ownerName(); as owner) {
+        <span class="font-medium text-ink">{{ owner }}</span>
+        @if (name() !== info().label) {
+          ·
+        }
+      }
+      @if (name() !== info().label) {
+        {{ info().label }}
+      }
+    </p>
+    <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <app-status-badge [instance]="instance()" />
+      <app-uptime-timer [startedAt]="instance().last_started_at" [isRunning]="isRunning()" />
+    </div>
+  </div>
+  <app-icon name="chevron-right" class="mt-1 text-muted" />
+</div>
+
+<app-instance-notices [instance]="instance()" />
+<app-instance-setup [instance]="instance()" />
+@if (info().hasStreamers) {
+  <app-points-summary [instance]="instance()" />
+}
+@if (info().hasDrops) {
+  <app-drops-summary [instance]="instance()" />
+}
+@if (instance().stores.length > 0) {
+  <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="t().games.stores">
+    @for (store of instance().stores; track store) {
+      <li class="tag gap-1.5">
+        <app-store-icon [store]="store" class="size-3.5" />{{ storeName(store) }}
+      </li>
+    }
+  </ul>
+}
+
+<div class="mt-auto flex justify-end border-t border-line pt-3">
+  <app-instance-actions [instance]="instance()" [deletable]="false" />
+</div>

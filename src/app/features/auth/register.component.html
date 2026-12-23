@@ -1,0 +1,51 @@
+<app-auth-page [error]="error()">
+  <form [formRoot]="form" class="space-y-4">
+    <div>
+      <label for="username" class="field-label">{{ t().auth.username }}</label>
+      <input
+        id="username"
+        type="text"
+        [formField]="form.username"
+        [attr.aria-invalid]="isWrong(form.username)"
+        autocomplete="username"
+        class="field"
+      />
+    </div>
+    <div>
+      <label for="password" class="field-label">{{ t().auth.password }}</label>
+      <input
+        id="password"
+        type="password"
+        [formField]="form.password"
+        [attr.aria-invalid]="isWrong(form.password)"
+        autocomplete="new-password"
+        aria-describedby="password-rule"
+        class="field"
+      />
+      <p
+        id="password-rule"
+        class="mt-1 text-xs"
+        [class]="isWrong(form.password) ? 'text-bad' : 'text-muted'"
+      >
+        {{ passwordRule() }}
+      </p>
+    </div>
+    <div>
+      <label for="registration-code" class="field-label">{{ t().auth.inviteCode }}</label>
+      <input
+        id="registration-code"
+        type="text"
+        [formField]="form.registrationCode"
+        [attr.aria-invalid]="isWrong(form.registrationCode)"
+        class="field"
+      />
+    </div>
+    <app-button type="submit" [fullWidth]="true" [loading]="form().submitting()">{{
+      t().auth.register
+    }}</app-button>
+  </form>
+  <p class="text-sm text-muted">
+    {{ t().auth.hasAccount }}
+    <a routerLink="/login" class="link">{{ t().auth.login }}</a>
+  </p>
+</app-auth-page>

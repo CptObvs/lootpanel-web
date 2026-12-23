@@ -1,0 +1,38 @@
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>{{ t().admin.ip }}</th>
+      <th>{{ t().admin.country }}</th>
+      <th>{{ t().admin.firstSeen }}</th>
+      <th>{{ t().admin.lastSeen }}</th>
+      <th>{{ t().admin.requests }}</th>
+      <th>
+        <span class="sr-only">{{ t().common.actions }}</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (entry of connectedIPs(); track entry.ip_address) {
+      <tr>
+        <td class="font-mono break-all">{{ entry.ip_address }}</td>
+        <td [attr.data-label]="t().admin.country"><app-empty-value [value]="entry.country" /></td>
+        <td [attr.data-label]="t().admin.firstSeen" class="text-muted">
+          {{ formatDateTime(entry.first_seen) }}
+        </td>
+        <td [attr.data-label]="t().admin.lastSeen" class="text-muted">
+          {{ formatDateTime(entry.last_seen) }}
+        </td>
+        <td [attr.data-label]="t().admin.requests">{{ entry.request_count }}</td>
+        <td class="md:text-right">
+          <app-button variant="danger" (click)="banIP.emit(entry.ip_address)">{{
+            t().admin.ban
+          }}</app-button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6" class="text-muted">{{ t().admin.noVisitors }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

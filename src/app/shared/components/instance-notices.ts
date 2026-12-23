@@ -1,0 +1,62 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { t, translateServerMessage } from '../i18n/i18n';
+import { InstanceList } from '../instance-list';
+import { botTypeInfo, type Instance } from '../miner-types';
+import { Button } from './button';
+import { Icon } from './icon';
+
+/** What the user should know about an instance's status, if there is anything. */
+@Component({
+  selector: 'app-instance-notices',
+  imports: [Button, Icon, RouterLink],
+  host: { class: 'flex flex-col gap-2 text-sm empty:hidden' },
+  template: `
+    @if (removed()) {
+      <p class="text-warn">{{ t().bot.removed }}</p>
+    }
+    @if (instance().status === 'starting' && !instance().last_started_at) {
+      <p class="text-muted" role="status">{{ t().bot.firstStart }}</p>
+    }
+    @if (instance().crashing) {
+      <p class="flex items-start gap-1.5 text-bad" role="alert">
+        <app-icon name="alert" class="mt-0.5" />
+        <span
+          >{{ t().bot.crashing }}
+          <a [routerLink]="['/instances', instance().id]" class="link">{{
+            t().bot.showConsole
+          }}</a></span
+        >
+      </p>
+    }
+    @if (instance().status === 'stopped' && instance().last_error; as lastError) {
+      <p class="flex items-start gap-1.5 text-bad" role="alert">
+        <app-icon name="alert" class="mt-0.5" />
+        <span class="min-w-0 break-words">{{ translate(lastError) }}</span>
+      </p>
+    }
+    @if (
+      instance().status === 'running' &&
+      (instance().restart_required || instance().update_available)
+    ) {
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2" role="status">
+        <span class="text-warn">{{
+          instance().restart_required ? t().bot.changesPending : t().bot.updatePending
+        }}</span>
+        <app-button
+          variant="secondary"
+          [disabled]="list.isBusy(instance().id)"
+          (click)="list.control(instance().id, 'restart')"
+          >{{ t().bot.restart }}</app-button
+        >
+      </div>
+    }
+  `,
+})
+export class InstanceNotices {
+  protected readonly t = t;
+  protected readonly translate = translateServerMessage;
+  protected readonly list = inject(InstanceList);
+  readonly instance = input.required<Instance>();
+  protected readonly removed = computed(() => botTypeInfo(this.instance().miner_type).removed);
+}

@@ -1,0 +1,106 @@
+@if (updates.error()) {
+  <app-error-view [message]="updates.error()" />
+}
+@if (updates.value(); as status) {
+  <section class="panel p-4">
+    <h2 class="panel-title">LootPanel</h2>
+    <p class="mb-3 text-xs text-muted" role="status">
+      @if (checks.searchingUpdates()) {
+        {{ t().updates.checking }}
+      } @else if (status.checked_at) {
+        {{ t().updates.checkedAt(formatDateTime(status.checked_at)) }}
+      } @else {
+        {{ t().updates.notChecked }}
+      }
+    </p>
+    <div class="space-y-3">
+      @for (component of status.components; track component.name) {
+        <div class="text-sm">
+          <p class="flex flex-wrap gap-x-3">
+            <span class="w-24 font-medium">{{ component.name }}</span>
+            @if (component.error) {
+              <span class="min-w-0 break-words text-bad">{{ translate(component.error) }}</span>
+            } @else if (component.commit === null) {
+              <span class="text-muted">{{ t().updates.unknownVersion }}</span>
+            } @else if (component.new_commits.length > 0) {
+              <span class="text-warn">{{ t().updates.changes(component.new_commits.length) }}</span>
+            } @else if (status.checked_at) {
+              <span class="text-good">{{ t().updates.upToDate }}</span>
+            }
+            @if (component.commit) {
+              <code class="text-xs leading-6 text-muted">{{ shortCommit(component.commit) }}</code>
+            }
+          </p>
+          @if (component.new_commits.length > 0) {
+            <ul class="mt-1 max-h-60 space-y-1 overflow-y-auto">
+              @for (commit of component.new_commits; track commit.sha) {
+                <li class="flex flex-wrap items-baseline gap-x-3">
+                  <span class="w-24 text-xs whitespace-nowrap text-muted tabular-nums">{{
+                    formatDate(commit.committed_at)
+                  }}</span>
+                  <a
+                    [href]="commit.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="min-w-0 flex-1 basis-60 break-words underline decoration-line-strong underline-offset-4 hover:text-brand"
+                    >{{ commit.message }}</a
+                  >
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+    <app-installation class="mt-4 border-t border-line pt-4" [hasUpdate]="hasNewCommits()" />
+  </section>
+
+  <section class="panel">
+    <div class="flex min-h-17 flex-wrap items-center gap-2 p-4">
+      <h2 class="panel-title mr-auto">{{ t().updates.images }}</h2>
+      @if (outdatedBots() > 0) {
+        <app-button variant="secondary" [loading]="restarting()" (click)="restartBots()">{{
+          t().updates.restartBots(outdatedBots())
+        }}</app-button>
+      }
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ t().admin.bot }}</th>
+          <th>{{ t().updates.image }}</th>
+          <th>{{ t().updates.built }}</th>
+          <th>{{ t().updates.status }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (image of status.images; track image.miner_type) {
+          <tr>
+            <td class="font-medium">{{ botTypeInfo(image.miner_type).label }}</td>
+            <td [attr.data-label]="t().updates.image">
+              <code class="min-w-0 text-xs break-all text-muted">{{ image.image }}</code>
+            </td>
+            <td [attr.data-label]="t().updates.built">
+              {{ image.built_at ? formatDate(image.built_at) : '—' }}
+            </td>
+            <td [attr.data-label]="t().updates.status">
+              @if (image.error) {
+                <span class="min-w-0 break-words text-bad">{{ translate(image.error) }}</span>
+              } @else if (image.outdated_bots > 0) {
+                <span class="text-warn">{{ t().updates.outdated(image.outdated_bots) }}</span>
+              } @else if (image.built_at && !status.checked_at) {
+                <span class="text-muted">{{ t().updates.notChecked }}</span>
+              } @else if (image.built_at) {
+                <span class="text-good">{{ t().updates.upToDate }}</span>
+              } @else {
+                <span class="text-muted">{{ t().updates.notDownloaded }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+} @else if (!updates.error()) {
+  <app-loading-view />
+}

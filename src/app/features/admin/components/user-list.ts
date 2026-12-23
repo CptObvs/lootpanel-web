@@ -1,0 +1,52 @@
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+import { AuthService } from '../../../core/auth/auth.service';
+import type { User } from '../../../shared/admin.service';
+import { formatDate } from '../../../shared/dates';
+import { t } from '../../../shared/i18n/i18n';
+import { InstanceList } from '../../../shared/instance-list';
+import { countBots } from '../bot-counts';
+import { ActionMenu } from './action-menu';
+
+export type UserAction = 'limits' | 'password' | 'role' | 'blocked' | 'delete';
+
+@Component({
+  selector: 'app-user-list',
+  templateUrl: './user-list.html',
+  imports: [ActionMenu, FormField],
+})
+export class UserList {
+  protected readonly t = t;
+  protected readonly formatDate = formatDate;
+  private readonly currentUser = inject(AuthService).currentUser;
+  private readonly list = inject(InstanceList);
+  readonly users = input.required<User[]>();
+  readonly action = output<{ action: UserAction; user: User }>();
+
+  protected readonly filter = form(signal(''));
+  protected readonly visibleUsers = computed(() => {
+    const query = this.filter().value().trim().toLowerCase();
+    return this.users().filter((user) => user.username.toLowerCase().includes(query));
+  });
+  /** Null while the bots are unknown. */
+  protected readonly botCounts = computed(() =>
+    this.list.loading() || this.list.error() ? null : countBots(this.list.instances()),
+  );
+
+  protected actionsFor(user: User): { id: UserAction; label: string; danger?: boolean }[] {
+    const texts = t().admin;
+    const role = {
+      id: 'role',
+      label: user.role === 'admin' ? texts.makeUser : texts.makeAdmin,
+    } as const;
+    // Your own password is changed in the settings.
+    if (user.id === this.currentUser()?.id) return [role];
+    return [
+      ...(user.role === 'admin' ? [] : [{ id: 'limits', label: texts.changeLimits } as const]),
+      { id: 'password', label: texts.resetPassword },
+      role,
+      { id: 'blocked', label: user.blocked ? texts.unban : texts.ban },
+      { id: 'delete', label: t().common.delete, danger: true },
+    ];
+  }
+}

@@ -1,0 +1,74 @@
+<app-page-header [title]="t().twitch.title" [description]="description()">
+  <app-button variant="ghost" [label]="t().common.refresh" (click)="list.reload()"
+    ><app-icon name="refresh"
+  /></app-button>
+  @if (miners().length > 0) {
+    <app-button [disabled]="!!list.limitReached()" (click)="openCreate()"
+      ><app-icon name="plus" />{{ t().twitch.new }}</app-button
+    >
+  }
+</app-page-header>
+
+@if (list.limitReached(); as reason) {
+  <p class="mb-3 text-sm text-muted">{{ reason }}</p>
+}
+
+@if (list.loading()) {
+  <app-loading-view />
+} @else if (list.error()) {
+  <app-error-view [message]="list.error()" />
+} @else if (miners().length === 0) {
+  <div class="grid gap-5 md:grid-cols-2">
+    @for (type of types; track type) {
+      <app-bot-offer [type]="type" [disabled]="!!list.limitReached()" (chosen)="openCreate(type)" />
+    }
+  </div>
+} @else {
+  @if (showFilter()) {
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <input
+        type="search"
+        [attr.aria-label]="t().twitch.filter"
+        [placeholder]="t().twitch.filter"
+        class="field max-w-72 min-w-40 flex-1"
+        [formField]="filter.text"
+      />
+      <select
+        [attr.aria-label]="t().twitch.filterStatus"
+        class="field w-auto"
+        [formField]="filter.status"
+      >
+        <option value="all">{{ t().twitch.allStatuses }}</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ t().status[status] }}</option>
+        }
+      </select>
+    </div>
+  }
+  <div class="grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
+    @for (miner of visibleMiners(); track miner.id) {
+      <app-instance-card [instance]="miner" />
+    } @empty {
+      <p class="text-sm text-muted">{{ t().twitch.noMatch }}</p>
+    }
+    @for (type of missingTypes(); track type) {
+      <button
+        type="button"
+        class="flex min-h-20 items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong p-4 text-sm font-semibold text-muted transition-colors duration-150 hover:bg-raised hover:text-ink"
+        (click)="openCreate(type)"
+      >
+        <app-icon name="plus" />{{ info(type).label }}
+      </button>
+    }
+  </div>
+}
+
+@if (createType(); as type) {
+  <app-create-instance-dialog
+    [type]="type"
+    [loading]="list.creating()"
+    [error]="list.createError()"
+    (close)="createType.set(null)"
+    (created)="create($event)"
+  />
+}
