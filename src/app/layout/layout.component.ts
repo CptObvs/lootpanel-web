@@ -1,10 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { APP_NAME } from '../shared/app-name';
 import { needsAttention } from '../shared/attention';
+import { CodesService } from '../shared/codes.service';
 import { Button } from '../shared/components/button';
 import { Icon } from '../shared/components/icon';
+import { InviteCodes } from '../shared/components/invite-codes';
 import { Preferences } from '../shared/components/preferences';
 import { Sprite } from '../shared/components/sprite';
 import { t } from '../shared/i18n/i18n';
@@ -16,13 +18,24 @@ import { ADMIN_PATH, NAVIGATION } from './navigation';
 
 @Component({
   selector: 'app-layout',
-  imports: [Button, Icon, Preferences, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
+  imports: [
+    Button,
+    Icon,
+    InviteCodes,
+    Preferences,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    Sprite,
+  ],
   providers: [InstanceList],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
   protected readonly auth = inject(AuthService);
   protected readonly toast = inject(ToastService);
+  protected readonly codes = inject(CodesService);
+  protected readonly invites = signal(false);
   private readonly updates = inject(UpdatesService);
   private readonly list = inject(InstanceList);
 

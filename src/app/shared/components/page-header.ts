@@ -7,12 +7,12 @@ import { Component, input } from '@angular/core';
   template: `
     <div class="min-w-0">
       <h1 class="text-2xl leading-8 font-bold tracking-tight">{{ title() }}</h1>
-      <p class="text-sm text-muted">{{ description() }}</p>
+      <p class="text-sm text-muted empty:hidden">{{ description() }}</p>
     </div>
     <div class="flex shrink-0 items-center gap-1 empty:hidden"><ng-content /></div>
   `,
 })
 export class PageHeader {
   readonly title = input.required<string>();
-  readonly description = input.required<string>();
+  readonly description = input('');
 }

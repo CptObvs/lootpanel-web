@@ -1,7 +1,7 @@
 /** All texts of the app. The type of the other languages, too, so none can miss a text. */
 export const en = {
   language: 'English',
-  tagline: 'Loot while you sleep.',
+  tagline: 'Channel points, drops and games',
   common: {
     showLess: 'Show less',
     save: 'Save',
@@ -14,7 +14,6 @@ export const en = {
     never: 'Never',
     none: 'None',
     actions: 'Actions',
-    refresh: 'Refresh',
     optional: 'optional',
   },
   nav: {
@@ -155,6 +154,8 @@ export const en = {
     finish: 'Skip the rest, start the bot',
     openingTitle: 'One moment …',
     openingText: 'The very first time, the bot is downloaded, which takes a few minutes.',
+    missing: (stores: string) => `Not logged in yet: ${stores}`,
+    manage: 'Logins',
     chooseTitle: 'Choose a store',
     chooseText: 'Its login page opens here. While you log in, the bot does not claim anything.',
     logIn: 'Log in',
@@ -305,9 +306,6 @@ export const en = {
     turnOff: 'Turn off',
     discordOn: 'Discord messages are on',
     discordOff: 'Discord messages are off',
-    invite: 'Invite friends',
-    inviteText: 'Each code works once.',
-    noInvites: 'Ask an admin for invites.',
     password: 'Change password',
     currentPassword: 'Current password',
     newPassword: 'New password',
@@ -322,7 +320,9 @@ export const en = {
     validFor: 'Valid for',
     hours: (hours: number) => (hours === 1 ? '1 hour' : `${hours} hours`),
     days: (days: number) => `${days} days`,
+    invite: 'Invite',
     create: 'Create code',
+    createShort: 'Create',
     created: 'Code created',
     deleted: 'Code deleted',
     copyLink: 'Copy link',
@@ -333,7 +333,6 @@ export const en = {
     usedBy: 'Used by',
     expires: 'Expires',
     used: 'Used',
-    usedByName: (name: string | null) => (name ? `Used by ${name}` : 'Used'),
     valid: 'Valid',
     expired: 'Expired',
     deletedUser: 'Deleted user',
@@ -440,6 +439,7 @@ export const en = {
     banText: (hours: number) => `This address cannot open LootPanel for ${hours} hours.`,
   },
   updates: {
+    check: 'Check for updates',
     checking: 'Checking…',
     checkedAt: (date: string) => `Checked ${date}`,
     notChecked: 'Not checked yet',
@@ -462,7 +462,7 @@ export const en = {
     installing: 'Installing…',
     panelRestarts: 'LootPanel restarts…',
     installFailed: 'The update failed. The log shows why.',
-    installByHand: 'Run this on the server. Bots keep running.',
+    installByHand: 'Run this on the server, in the folder of LootPanel. Bots keep running.',
     log: 'Log',
   },
   checks: {
@@ -470,9 +470,8 @@ export const en = {
     run: 'Check everything',
     running: 'Checking…',
     checkedAt: (date: string) => `Checked ${date}`,
-    allGood: 'All good!',
-    problems: (count: number) =>
-      count === 1 ? '1 thing to look at' : `${count} things to look at`,
+    allGood: 'Everything is fine',
+    problems: (count: number) => (count === 1 ? '1 problem' : `${count} problems`),
     passed: (count: number) => (count === 1 ? '1 check passed' : `${count} checks passed`),
     open: 'Open',
     names: {

@@ -1,7 +1,4 @@
 <app-page-header [title]="t().twitch.title" [description]="description()">
-  <app-button variant="ghost" [label]="t().common.refresh" (click)="list.reload()"
-    ><app-icon name="refresh"
-  /></app-button>
   @if (miners().length > 0) {
     <app-button [disabled]="!!list.limitReached()" (click)="openCreate()"
       ><app-icon name="plus" />{{ t().twitch.new }}</app-button

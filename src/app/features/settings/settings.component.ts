@@ -2,13 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { apply, form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { AuthService } from '../../core/auth/auth.service';
 import { newPasswordSchema, passwordRule } from '../../core/auth/password-rules';
+import { CodesService } from '../../shared/codes.service';
 import { Button } from '../../shared/components/button';
 import { ErrorView } from '../../shared/components/error-view';
 import { Icon } from '../../shared/components/icon';
+import { InviteCodes } from '../../shared/components/invite-codes';
 import { Preferences } from '../../shared/components/preferences';
 import { t } from '../../shared/i18n/i18n';
 import { PageHeader } from '../../shared/components/page-header';
-import { InviteCodes } from './components/invite-codes';
 import { NotificationSettings } from './components/notification-settings';
 
 const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' };
@@ -31,6 +32,7 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: ''
 export class SettingsComponent {
   protected readonly t = t;
   protected readonly auth = inject(AuthService);
+  protected readonly codes = inject(CodesService);
   protected readonly passwordFields = computed(
     () =>
       [

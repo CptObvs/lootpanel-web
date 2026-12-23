@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../shared/admin.service';
 import { formatBytes } from '../../../shared/bytes';
+import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
 import { Icon, type IconName } from '../../../shared/components/icon';
 import { LoadingView } from '../../../shared/components/loading-view';
@@ -34,7 +35,7 @@ const LEVEL_STYLE: Record<Check['level'], { icon: IconName; color: string }> = {
 /** What the admin has to take care of, then key figures of the server. */
 @Component({
   selector: 'app-overview',
-  imports: [ErrorView, Icon, LoadingView, RouterLink, Sprite],
+  imports: [Button, ErrorView, Icon, LoadingView, RouterLink, Sprite],
   host: { class: 'block space-y-5' },
   templateUrl: './overview.html',
 })
@@ -42,6 +43,7 @@ export class Overview {
   protected readonly t = t;
   private readonly adminService = inject(AdminService);
   protected readonly checks = inject(ServerChecks);
+  protected readonly formatDateTime = formatDateTime;
   protected readonly checkText = checkText;
   protected readonly links = CHECK_LINKS;
   protected readonly styles = LEVEL_STYLE;

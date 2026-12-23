@@ -8,8 +8,13 @@
     <h2 class="panel-title mb-3">{{ t().preferences.title }}</h2>
     <app-preferences />
   </section>
+  @if (codes.canInvite()) {
+    <section class="panel p-4 sm:p-5 md:hidden">
+      <h2 class="panel-title mb-3">{{ t().codes.invite }}</h2>
+      <app-invite-codes />
+    </section>
+  }
   <app-notification-settings class="panel block p-4 sm:p-5" />
-  <app-invite-codes class="panel block p-4 sm:p-5" />
 
   <section class="panel p-4 sm:p-5">
     <h2 class="panel-title mb-3">{{ t().settings.password }}</h2>

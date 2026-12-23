@@ -7,9 +7,28 @@
       <app-loading-view />
     }
   } @else {
+    <div class="flex flex-wrap items-center gap-4 p-4">
+      @if (failed().length === 0) {
+        <app-sprite class="size-12 shrink-0" name="chest" />
+      }
+      <div class="mr-auto">
+        <h2 class="panel-title">
+          {{ failed().length > 0 ? t().checks.problems(failed().length) : t().checks.allGood }}
+        </h2>
+        <p class="text-xs text-muted" role="status">
+          {{
+            checks.isRunning()
+              ? t().checks.running
+              : t().checks.checkedAt(formatDateTime(checks.results.value()!.checkedAt))
+          }}
+        </p>
+      </div>
+      <app-button variant="secondary" [loading]="checks.isRunning()" (click)="checks.run()">{{
+        t().checks.run
+      }}</app-button>
+    </div>
     @if (failed().length > 0) {
-      <h2 class="panel-title px-4 pt-4 pb-1">{{ t().checks.problems(failed().length) }}</h2>
-      <ul class="divide-y divide-line">
+      <ul class="divide-y divide-line border-t border-line">
         @for (check of failed(); track check.id) {
           <li class="flex items-start gap-3 px-4 py-3 text-sm">
             <app-icon
@@ -27,11 +46,6 @@
           </li>
         }
       </ul>
-    } @else {
-      <div class="flex items-center gap-4 p-4">
-        <app-sprite class="size-14 shrink-0" name="chest" />
-        <p class="text-lg font-semibold">{{ t().checks.allGood }}</p>
-      </div>
     }
     @if (passed().length > 0) {
       <details class="group border-t border-line">

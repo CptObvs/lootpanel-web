@@ -2,7 +2,7 @@ import type { Messages } from './i18n';
 
 export const de: Messages = {
   language: 'Deutsch',
-  tagline: 'Loot sammeln, während du schläfst.',
+  tagline: 'Kanalpunkte, Drops und Spiele',
   common: {
     showLess: 'Weniger anzeigen',
     save: 'Speichern',
@@ -15,7 +15,6 @@ export const de: Messages = {
     never: 'Nie',
     none: 'Keine',
     actions: 'Aktionen',
-    refresh: 'Neu laden',
     optional: 'optional',
   },
   nav: {
@@ -25,7 +24,8 @@ export const de: Messages = {
     settings: 'Einstellungen',
     admin: 'Admin',
     logout: 'Abmelden',
-    needAttention: (count) => (count === 1 ? '1 Bot braucht dich' : `${count} Bots brauchen dich`),
+    needAttention: (count) =>
+      count === 1 ? '1 Bot wartet auf dich' : `${count} Bots warten auf dich`,
     updates: (count) => (count === 1 ? '1 Update' : `${count} Updates`),
   },
   preferences: {
@@ -158,6 +158,8 @@ export const de: Messages = {
     finish: 'Rest überspringen, Bot starten',
     openingTitle: 'Einen Moment …',
     openingText: 'Beim allerersten Mal wird der Bot heruntergeladen, das dauert ein paar Minuten.',
+    missing: (stores) => `Noch nicht eingeloggt: ${stores}`,
+    manage: 'Logins',
     chooseTitle: 'Wähle einen Store',
     chooseText:
       'Seine Login-Seite öffnet sich hier. Solange du dich einloggst, holt der Bot nichts ab.',
@@ -309,9 +311,6 @@ export const de: Messages = {
     turnOff: 'Ausschalten',
     discordOn: 'Discord-Nachrichten sind an',
     discordOff: 'Discord-Nachrichten sind aus',
-    invite: 'Freunde einladen',
-    inviteText: 'Jeder Code gilt einmal.',
-    noInvites: 'Frag einen Admin nach Einladungen.',
     password: 'Passwort ändern',
     currentPassword: 'Aktuelles Passwort',
     newPassword: 'Neues Passwort',
@@ -326,7 +325,9 @@ export const de: Messages = {
     validFor: 'Gültig für',
     hours: (hours) => (hours === 1 ? '1 Stunde' : `${hours} Stunden`),
     days: (days) => `${days} Tage`,
+    invite: 'Einladen',
     create: 'Code erstellen',
+    createShort: 'Erstellen',
     created: 'Code erstellt',
     deleted: 'Code gelöscht',
     copyLink: 'Link kopieren',
@@ -337,7 +338,6 @@ export const de: Messages = {
     usedBy: 'Benutzt von',
     expires: 'Läuft ab',
     used: 'Benutzt',
-    usedByName: (name) => (name ? `Benutzt von ${name}` : 'Benutzt'),
     valid: 'Gültig',
     expired: 'Abgelaufen',
     deletedUser: 'Gelöschter Nutzer',
@@ -444,6 +444,7 @@ export const de: Messages = {
     banText: (hours) => `Diese Adresse kann LootPanel ${hours} Stunden lang nicht öffnen.`,
   },
   updates: {
+    check: 'Nach Updates suchen',
     checking: 'Sucht…',
     checkedAt: (date) => `Geprüft: ${date}`,
     notChecked: 'Noch nicht geprüft',
@@ -466,7 +467,7 @@ export const de: Messages = {
     installing: 'Wird installiert…',
     panelRestarts: 'LootPanel startet neu…',
     installFailed: 'Das Update ist fehlgeschlagen. Den Grund zeigt das Log.',
-    installByHand: 'Auf dem Server ausführen. Bots laufen weiter.',
+    installByHand: 'Auf dem Server im Ordner von LootPanel ausführen. Bots laufen weiter.',
     log: 'Log',
   },
   checks: {
@@ -474,8 +475,8 @@ export const de: Messages = {
     run: 'Alles prüfen',
     running: 'Prüft…',
     checkedAt: (date) => `Geprüft: ${date}`,
-    allGood: 'Alles gut!',
-    problems: (count) => (count === 1 ? '1 Sache braucht dich' : `${count} Sachen brauchen dich`),
+    allGood: 'Alles in Ordnung',
+    problems: (count) => (count === 1 ? '1 Problem' : `${count} Probleme`),
     passed: (count) => (count === 1 ? '1 Prüfung bestanden' : `${count} Prüfungen bestanden`),
     open: 'Öffnen',
     names: {
@@ -574,6 +575,8 @@ export const de: Messages = {
     copy: 'Kopieren ging nicht. Bitte markiere den Text selbst.',
   },
   server: {
+    'Web app': 'Weboberfläche',
+    'GitHub refused the request (403)': 'GitHub lehnt gerade ab. Versuch es später noch einmal.',
     'No login is open': 'Es ist gerade kein Login offen.',
     'store: is not selected for this bot': 'Dieser Store ist für den Bot nicht ausgewählt.',
     "The bot's container was removed": 'Der Container des Bots wurde entfernt.',

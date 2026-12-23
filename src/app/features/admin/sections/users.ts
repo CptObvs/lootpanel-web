@@ -45,7 +45,7 @@ export class UsersSection {
   private readonly confirmation = inject(Confirmation);
 
   protected readonly users = lastingResource({ loader: () => this.adminService.listUsers() });
-  protected readonly codes = lastingResource({ loader: () => this.codesService.list() });
+  protected readonly codes = this.codesService.codes;
 
   protected readonly creatingUser = signal(false);
   protected readonly limitsOf = signal<User | null>(null);
@@ -83,12 +83,11 @@ export class UsersSection {
         this.codesService.generate(Number(this.expiresInHours().value())),
       ),
       t().codes.created,
-      this.codes.reload,
     );
   }
 
   protected deleteCode(id: string): void {
-    this.confirmation.report(this.codesService.delete(id), t().codes.deleted, this.codes.reload);
+    this.confirmation.report(this.codesService.delete(id), t().codes.deleted);
   }
 
   private askToResetPassword({ id, username }: User): void {

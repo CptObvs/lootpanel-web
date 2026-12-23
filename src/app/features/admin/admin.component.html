@@ -1,18 +1,4 @@
-<app-page-header
-  class="mb-4"
-  [title]="t().admin.title"
-  [description]="
-    checks.isRunning()
-      ? t().checks.running
-      : checks.results.value()
-        ? t().checks.checkedAt(formatDateTime(checks.results.value()!.checkedAt))
-        : ''
-  "
->
-  <app-button [loading]="checks.isRunning()" (click)="checks.run()">{{
-    t().checks.run
-  }}</app-button>
-</app-page-header>
+<app-page-header class="mb-4" [title]="t().admin.title" />
 
 <nav class="tabs mb-5" [attr.aria-label]="t().admin.sections">
   @for (id of tabs; track id) {

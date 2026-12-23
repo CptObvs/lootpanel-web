@@ -54,15 +54,20 @@ import { Icon } from './icon';
           }
         </ol>
       }
-      @if (instance().ui_url || canLogIn() || showsHide()) {
+      @if (missingLogins(); as names) {
+        <p class="text-sm">{{ t().storeLogin.missing(names) }}</p>
+      }
+      @if (instance().ui_url || showsLogin() || showsHide()) {
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          @if (canLogIn()) {
-            <a
-              [routerLink]="['/instances', instance().id, 'login']"
-              class="button"
-              [class]="mustOpenWebUi() ? 'button-primary' : 'button-secondary'"
-              >{{ info().uiLabel }}</a
-            >
+          @if (info().hasStoreLogins) {
+            @if (showsLogin()) {
+              <a
+                [routerLink]="['/instances', instance().id, 'login']"
+                class="button"
+                [class]="mustOpenWebUi() ? 'button-primary' : 'button-secondary'"
+                >{{ info().uiLabel }}</a
+              >
+            }
           } @else if (instance().ui_url; as uiUrl) {
             <app-button
               [variant]="mustOpenWebUi() ? 'primary' : 'secondary'"
@@ -74,7 +79,7 @@ import { Icon } from './icon';
           @if (showsHide()) {
             <app-button
               variant="ghost"
-              [class.-ml-3]="!instance().ui_url && !canLogIn()"
+              [class.-ml-3]="!instance().ui_url && !showsLogin()"
               (click)="finishFirstSteps()"
               >{{ t().bot.hideSteps }}</app-button
             >
@@ -105,6 +110,19 @@ export class InstanceSetup {
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   /** Even while the bot is stopped. */
   protected readonly canLogIn = computed(() => this.info().hasStoreLogins && !this.info().removed);
+  /** Stores that will not be claimed, as far as the bot has told. Empty while something else explains it. */
+  protected readonly missingLogins = computed(() => {
+    const { stores, store_logins, last_started_at } = this.instance();
+    if (!this.canLogIn() || !last_started_at || this.waitingStore() || this.showsSteps()) return '';
+    const fine = store_logins.filter(({ state }) => state !== 'missed').map(({ store }) => store);
+    return stores
+      .filter((store) => !fine.includes(store))
+      .map(storeName)
+      .join(', ');
+  });
+  protected readonly showsLogin = computed(
+    () => this.canLogIn() && (this.mustOpenWebUi() || this.showsSteps() || !!this.missingLogins()),
+  );
   protected readonly steps = computed(() =>
     this.neverStarted() && !this.canLogIn()
       ? [t().bot.pressStart, ...this.info().firstSteps]

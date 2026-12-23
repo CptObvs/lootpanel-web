@@ -1,8 +1,10 @@
-import { computed, Service } from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
 import { api } from '../api/client';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
+import { AuthService } from '../core/auth/auth.service';
 import { t } from './i18n/i18n';
+import { lastingResource } from './lasting-resource';
 
 export type Code = components['schemas']['InviteCodeResponse'];
 
@@ -30,15 +32,23 @@ export function sortCodes(codes: Code[]): Code[] {
 /** Invite codes. Users see their own, admins see all. */
 @Service()
 export class CodesService {
-  list() {
-    return request(api.GET('/codes'));
+  private readonly auth = inject(AuthService);
+  readonly canInvite = computed(
+    () => this.auth.can('unlimited') || this.auth.currentUser()?.max_invite_codes !== 0,
+  );
+  /** One list for the sidebar and the pages. Loaded again for every account. */
+  readonly codes = lastingResource({
+    params: () => this.auth.currentUser()?.id,
+    loader: () => request(api.GET('/codes')),
+  });
+
+  async generate(expiresInHours: number): Promise<void> {
+    await request(api.POST('/codes/generate', { body: { expires_in_hours: expiresInHours } }));
+    this.codes.reload();
   }
 
-  generate(expiresInHours: number) {
-    return request(api.POST('/codes/generate', { body: { expires_in_hours: expiresInHours } }));
-  }
-
-  delete(id: string) {
-    return request(api.DELETE('/codes/{id}', { params: { path: { id } } }));
+  async delete(id: string): Promise<void> {
+    await request(api.DELETE('/codes/{id}', { params: { path: { id } } }));
+    this.codes.reload();
   }
 }

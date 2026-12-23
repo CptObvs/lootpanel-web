@@ -3,21 +3,28 @@
 }
 @if (updates.value(); as status) {
   <section class="panel p-4">
-    <h2 class="panel-title">LootPanel</h2>
-    <p class="mb-3 text-xs text-muted" role="status">
-      @if (checks.searchingUpdates()) {
-        {{ t().updates.checking }}
-      } @else if (status.checked_at) {
-        {{ t().updates.checkedAt(formatDateTime(status.checked_at)) }}
-      } @else {
-        {{ t().updates.notChecked }}
-      }
-    </p>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="panel-title">LootPanel</h2>
+        <p class="text-xs text-muted" role="status">
+          @if (checks.searchingUpdates()) {
+            {{ t().updates.checking }}
+          } @else if (status.checked_at) {
+            {{ t().updates.checkedAt(formatDateTime(status.checked_at)) }}
+          } @else {
+            {{ t().updates.notChecked }}
+          }
+        </p>
+      </div>
+      <app-button variant="secondary" [loading]="checks.isRunning()" (click)="checks.run()">{{
+        t().updates.check
+      }}</app-button>
+    </div>
     <div class="space-y-3">
       @for (component of status.components; track component.name) {
         <div class="text-sm">
           <p class="flex flex-wrap gap-x-3">
-            <span class="w-24 font-medium">{{ component.name }}</span>
+            <span class="w-28 font-medium">{{ translate(component.name) }}</span>
             @if (component.error) {
               <span class="min-w-0 break-words text-bad">{{ translate(component.error) }}</span>
             } @else if (component.commit === null) {
@@ -35,7 +42,7 @@
             <ul class="mt-1 max-h-60 space-y-1 overflow-y-auto">
               @for (commit of component.new_commits; track commit.sha) {
                 <li class="flex flex-wrap items-baseline gap-x-3">
-                  <span class="w-24 text-xs whitespace-nowrap text-muted tabular-nums">{{
+                  <span class="w-28 text-xs whitespace-nowrap text-muted tabular-nums">{{
                     formatDate(commit.committed_at)
                   }}</span>
                   <a
@@ -56,7 +63,7 @@
   </section>
 
   <section class="panel">
-    <div class="flex min-h-17 flex-wrap items-center gap-2 p-4">
+    <div class="flex flex-wrap items-center gap-2 p-4">
       <h2 class="panel-title mr-auto">{{ t().updates.images }}</h2>
       @if (outdatedBots() > 0) {
         <app-button variant="secondary" [loading]="restarting()" (click)="restartBots()">{{

@@ -94,7 +94,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
                 <!-- Instead of the other columns -->
                 <span
                   class="ml-auto text-right font-normal whitespace-nowrap md:hidden"
-                  [class]="canMove() ? 'pr-20' : 'pr-10'"
+                  [class]="canMove() ? 'pr-24' : 'pr-11'"
                 >
                   {{ streamer.points === null ? '–' : formatNumber(streamer.points) }}
                   <span class="block text-xs text-muted"
@@ -112,7 +112,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
                 {{ formatChange(streamer.last_seven_days) }}
               </td>
               <td
-                class="w-px whitespace-nowrap max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:w-auto md:py-0.5"
+                class="w-px whitespace-nowrap max-md:absolute max-md:inset-y-0 max-md:gap-0 max-md:right-0 max-md:w-auto md:py-0.5"
               >
                 @if (canMove()) {
                   <app-button

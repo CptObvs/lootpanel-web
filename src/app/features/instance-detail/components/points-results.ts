@@ -21,13 +21,18 @@ import { StreamerList } from './streamer-list';
 
     <app-streamer-list [instance]="instance()" [streamers]="streamers()" />
 
-    <div class="grid gap-6" [class.lg:grid-cols-[1fr_15rem]]="earned().length > 0">
-      <app-bar-chart
-        class="panel p-4"
-        [title]="t().results.pointsPerDay"
-        [bars]="days()"
-        [format]="formatChange"
-      />
+    <div
+      class="grid gap-6 empty:hidden"
+      [class.lg:grid-cols-[1fr_15rem]]="hasChart() && earned().length > 0"
+    >
+      @if (hasChart()) {
+        <app-bar-chart
+          class="panel p-4"
+          [title]="t().results.pointsPerDay"
+          [bars]="days()"
+          [format]="formatChange"
+        />
+      }
       @if (earned().length > 0) {
         <section class="panel p-4">
           <h2 class="panel-title">{{ t().results.earned }}</h2>
@@ -65,6 +70,7 @@ export class PointsResults {
       value: change,
     })),
   );
+  protected readonly hasChart = computed(() => this.days().some(({ value }) => value !== 0));
   protected readonly earned = computed(() => this.points.value()?.earned ?? []);
   protected readonly figures = computed(() => {
     const streamers = this.streamers();

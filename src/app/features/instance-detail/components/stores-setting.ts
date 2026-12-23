@@ -1,4 +1,6 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 import { StorePicker } from '../../../shared/components/store-picker';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
@@ -7,10 +9,17 @@ import type { FreeGames, GameStore, Instance } from '../../../shared/miner-types
 /** The stores of a bot, with the accounts that are logged in there. */
 @Component({
   selector: 'app-stores-setting',
-  imports: [StorePicker],
+  imports: [RouterLink, StorePicker],
   host: { class: 'block' },
   template: `
-    <h2 class="panel-title mb-3">{{ t().games.stores }}</h2>
+    <div class="mb-3 flex items-baseline justify-between gap-3">
+      <h2 class="panel-title">{{ t().games.stores }}</h2>
+      @if (isOwner()) {
+        <a [routerLink]="['/instances', instance().id, 'login']" class="link text-sm">{{
+          t().storeLogin.manage
+        }}</a>
+      }
+    </div>
     <app-store-picker
       [(selected)]="selected"
       (selectedChange)="save($event)"
@@ -27,6 +36,10 @@ export class StoresSetting {
   readonly instance = input.required<Instance>();
   readonly accounts = input.required<FreeGames['accounts']>();
   protected readonly t = t;
+  private readonly auth = inject(AuthService);
+  protected readonly isOwner = computed(
+    () => this.auth.currentUser()?.id === this.instance().user_id,
+  );
 
   /** Falls back to the saved stores when saving fails, because the instance is loaded again. */
   protected readonly selected = linkedSignal(() => this.instance().stores);
