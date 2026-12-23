@@ -16,10 +16,7 @@ import { countByMonth } from '../../../shared/periods';
       <app-game-figures [games]="games()" />
       <app-bar-chart class="panel p-4" [title]="t().games.perMonth" [bars]="months()" />
     }
-    <section>
-      <h2 class="panel-title mb-3">{{ t().games.loot }}</h2>
-      <app-game-list [games]="games()" [error]="error()" (changed)="changed.emit()" />
-    </section>
+    <app-game-list [games]="games()" [error]="error()" (changed)="changed.emit()" />
   `,
 })
 export class GamesResults {

@@ -172,6 +172,46 @@
         }
       }
     },
+    "/instances/{id}/login": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "openLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/OpenLoginRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/login/confirm": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "confirmLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/codes/generate": {
       "post": {
         "tags": ["Invite codes"],
@@ -1084,6 +1124,9 @@
             "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
           },
           "stores": { "type": "array", "items": { "$ref": "#/components/schemas/GameStore" } },
+          "login_store": {
+            "anyOf": [{ "$ref": "#/components/schemas/GameStore" }, { "type": "null" }]
+          },
           "store_logins": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/StoreLogin" }
@@ -1108,6 +1151,7 @@
           "last_error",
           "last_started_at",
           "last_stopped_at",
+          "login_store",
           "miner_type",
           "name",
           "points_settings",
@@ -1172,6 +1216,10 @@
       "StreamerPriority": {
         "type": "string",
         "enum": ["list_order", "fewest_points", "most_points"]
+      },
+      "OpenLoginRequest": {
+        "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },
+        "required": ["store"]
       },
       "GenerateCodeRequest": {
         "properties": {

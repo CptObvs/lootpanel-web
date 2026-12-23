@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
-import type { FreeGames, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
+import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
 type Points = components['schemas']['PointsResponse'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
@@ -60,6 +60,16 @@ export class InstancesService {
   /** Returns at once. The outcome, e.g. running, arrives as an event. */
   control(id: string, action: InstanceAction): Promise<Instance> {
     return request(api.POST(`/instances/{id}/${action}`, path(id)));
+  }
+
+  /** Open the login page of a store in the bot's browser, instead of the bot. */
+  openLogin(id: string, store: GameStore): Promise<Instance> {
+    return request(api.POST('/instances/{id}/login', { ...path(id), body: { store } }));
+  }
+
+  /** The user has logged in to the store that is open. */
+  confirmLogin(id: string): Promise<Instance> {
+    return request(api.POST('/instances/{id}/login/confirm', path(id)));
   }
 
   /** Allow this browser to open the instance's web UI, which cannot send the token. */

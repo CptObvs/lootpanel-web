@@ -54,9 +54,9 @@ import { Icon } from './icon';
           }
         </ol>
       }
-      @if (instance().ui_url || showsHide()) {
+      @if (instance().ui_url || canLogIn() || showsHide()) {
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          @if (instance().ui_url && info().hasStoreLogins) {
+          @if (canLogIn()) {
             <a
               [routerLink]="['/instances', instance().id, 'login']"
               class="button"
@@ -74,7 +74,7 @@ import { Icon } from './icon';
           @if (showsHide()) {
             <app-button
               variant="ghost"
-              [class.-ml-3]="!instance().ui_url"
+              [class.-ml-3]="!instance().ui_url && !canLogIn()"
               (click)="finishFirstSteps()"
               >{{ t().bot.hideSteps }}</app-button
             >
@@ -103,8 +103,12 @@ export class InstanceSetup {
     () => this.auth.currentUser()?.id === this.instance().user_id,
   );
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
+  /** Even while the bot is stopped. */
+  protected readonly canLogIn = computed(() => this.info().hasStoreLogins && !this.info().removed);
   protected readonly steps = computed(() =>
-    this.neverStarted() ? [t().bot.pressStart, ...this.info().firstSteps] : this.info().firstSteps,
+    this.neverStarted() && !this.canLogIn()
+      ? [t().bot.pressStart, ...this.info().firstSteps]
+      : this.info().firstSteps,
   );
   private readonly storageKey = computed(() => `first-steps-done:${this.instance().id}`);
   private readonly firstStepsDone = linkedSignal(

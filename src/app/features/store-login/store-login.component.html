@@ -24,42 +24,70 @@
                 <app-store-icon class="size-5" [store]="store" />
                 {{ t().storeLogin.nowTitle(storeName(store)) }}
               </p>
-              <p class="mt-1 text-sm">{{ t().storeLogin.nowText }}</p>
+              <p class="mt-1 text-sm">
+                {{ instance.login_store ? t().storeLogin.nowText : t().storeLogin.botText }}
+              </p>
               @if (store === 'steam') {
                 <p class="mt-1 text-sm">{{ t().storeLogin.steamHint }}</p>
               }
+              @if (instance.login_store) {
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <app-button
+                    [loading]="list.isBusy(instance.id)"
+                    (click)="list.confirmLogin(instance.id, next())"
+                    >{{ t().storeLogin.confirm }}</app-button
+                  >
+                  <app-button
+                    variant="ghost"
+                    [disabled]="list.isBusy(instance.id)"
+                    (click)="list.control(instance.id, 'restart')"
+                    >{{ t().storeLogin.finish }}</app-button
+                  >
+                </div>
+              }
             }
-            @case ('preparing') {
-              <p class="font-semibold">{{ t().storeLogin.preparing }}</p>
-              <p class="mt-1 text-sm text-muted">{{ t().storeLogin.preparingText }}</p>
+            @case ('opening') {
+              <p class="flex items-center gap-2 font-semibold">
+                <app-loading-spinner />{{ t().storeLogin.openingTitle }}
+              </p>
+              @if (!instance.last_stopped_at) {
+                <p class="mt-1 text-sm text-muted">{{ t().storeLogin.openingText }}</p>
+              }
+            }
+            @case ('choose') {
+              @let store = next()!;
+              <p class="font-semibold">{{ t().storeLogin.chooseTitle }}</p>
+              <p class="mt-1 text-sm text-muted">{{ t().storeLogin.chooseText }}</p>
+              <app-button
+                class="mt-3 block"
+                [loading]="list.isBusy(instance.id)"
+                (click)="list.openLogin(instance.id, store)"
+                >{{ t().storeLogin.logInTo(storeName(store)) }}</app-button
+              >
             }
             @case ('done') {
               <p class="flex items-center gap-2 font-semibold">
                 <app-icon name="check" class="text-good" />{{ t().storeLogin.doneTitle }}
               </p>
-              <p class="mt-1 text-sm text-muted">{{ t().storeLogin.doneText }}</p>
-            }
-            @default {
-              @let isStopped = phase() === 'stopped';
-              <p class="font-semibold">
-                {{ isStopped ? t().storeLogin.stoppedTitle : t().storeLogin.missedTitle }}
-              </p>
-              <p class="mt-1 text-sm text-muted">
-                {{ isStopped ? t().storeLogin.stoppedText : t().storeLogin.missedText }}
-              </p>
-              <app-button
-                class="mt-3 block"
-                [loading]="list.isBusy(instance.id)"
-                (click)="list.control(instance.id, isStopped ? 'start' : 'restart')"
-                >{{ isStopped ? t().bot.start : t().bot.restart }}</app-button
-              >
+              @if (instance.status === 'stopped') {
+                <p class="mt-1 text-sm text-muted">{{ t().storeLogin.doneStoppedText }}</p>
+                <app-button
+                  class="mt-3 block"
+                  [loading]="list.isBusy(instance.id)"
+                  (click)="list.control(instance.id, 'start')"
+                  >{{ t().bot.start }}</app-button
+                >
+              } @else {
+                <p class="mt-1 text-sm text-muted">{{ t().storeLogin.doneText }}</p>
+              }
             }
           }
         </div>
 
+        <app-instance-notices [instance]="instance" />
         @if (error(); as message) {
           <app-error-view [message]="message" />
-        } @else if (showsBrowser() && frameUrl(); as url) {
+        } @else if (phase() === 'waiting' && frameUrl(); as url) {
           <!-- The bot's screen has 1280 × 720 pixels -->
           <iframe
             class="aspect-video w-full rounded-lg border border-line bg-black"
@@ -87,20 +115,26 @@
               <app-store-icon class="mt-0.5 size-5 shrink-0" [store]="entry.store" />
               <div class="min-w-0 flex-1">
                 <p class="font-semibold">{{ storeName(entry.store) }}</p>
-                <p
-                  [class.text-good]="entry.state === 'signed_in'"
-                  [class.text-warn]="entry.state === 'waiting'"
-                  [class.text-bad]="entry.state === 'missed'"
-                  [class.text-muted]="!entry.state || entry.state === 'not_needed'"
-                >
-                  {{ entry.state ? t().storeLogin.states[entry.state] : t().storeLogin.next }}
-                </p>
-                @if (entry.state === 'not_needed') {
-                  <p class="mt-0.5 text-xs text-muted">{{ t().storeLogin.notNeededHint }}</p>
+                @if (entry.state; as state) {
+                  <p
+                    [class.text-good]="state === 'signed_in'"
+                    [class.text-warn]="state === 'waiting'"
+                    [class.text-bad]="state === 'missed'"
+                    [class.text-muted]="state === 'not_needed'"
+                  >
+                    {{ t().storeLogin.states[state] }}
+                  </p>
                 }
               </div>
-              @if (entry.state === 'signed_in') {
-                <app-icon name="check" class="mt-0.5 text-good" />
+              @if (entry.state !== 'waiting') {
+                <app-button
+                  [variant]="entry.state === 'signed_in' ? 'ghost' : 'secondary'"
+                  [disabled]="transitional() || list.isBusy(instance.id)"
+                  (click)="list.openLogin(instance.id, entry.store)"
+                  >{{
+                    entry.state === 'signed_in' ? t().storeLogin.logInAgain : t().storeLogin.logIn
+                  }}</app-button
+                >
               }
             </li>
           }

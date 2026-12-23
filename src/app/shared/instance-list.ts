@@ -6,7 +6,7 @@ import { AuthService } from '../core/auth/auth.service';
 import { AdminService } from './admin.service';
 import { type InstanceAction, type InstanceEvent, InstancesService } from './instances.service';
 import { trackLoading } from './loading';
-import type { Instance, InstanceCreate, InstanceUpdate } from './miner-types';
+import type { GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 import { ToastService } from './toast.service';
 
 /**
@@ -96,6 +96,24 @@ export class InstanceList {
 
   control(id: string, action: InstanceAction): void {
     this.run(id, () => this.instancesService.control(id, action), this.replaceUnlessChanged(id));
+  }
+
+  openLogin(id: string, store: GameStore): void {
+    this.run(id, () => this.instancesService.openLogin(id, store), this.replaceUnlessChanged(id));
+  }
+
+  /** Go on with the next store after a login, and without one with the bot itself. */
+  confirmLogin(id: string, next: GameStore | undefined): void {
+    this.run(
+      id,
+      async () => {
+        await this.instancesService.confirmLogin(id);
+        return next
+          ? this.instancesService.openLogin(id, next)
+          : this.instancesService.control(id, 'restart');
+      },
+      this.replaceUnlessChanged(id),
+    );
   }
 
   update(id: string, changes: InstanceUpdate, onSuccess: () => void = () => {}): void {

@@ -6,6 +6,7 @@ const bot = (changes: Partial<Instance>) =>
     status: 'running',
     last_error: null,
     activation_code: null,
+    login_store: null,
     store_logins: [],
     ...changes,
   }) as Instance;
@@ -20,6 +21,7 @@ describe('summarize', () => {
     expect(summarize([bot({ store_logins: [{ store: 'gog', state: 'waiting' }] })])).toBe(
       '1 of 1 running · 1 bot needs you',
     );
+    expect(summarize([bot({ login_store: 'steam' })])).toBe('1 of 1 running · 1 bot needs you');
     expect(summarize([bot({ crashing: true })])).toBe('1 of 1 running · 1 bot needs you');
   });
 });

@@ -56,7 +56,6 @@ import { DEFAULT_STORES } from '../../shared/stores';
 
       @if (own().length > 0) {
         <section class="mt-8">
-          <h2 class="panel-title mb-3">{{ t().games.loot }}</h2>
           @if (loot.games().length > 0) {
             <app-game-figures class="mb-5" [games]="loot.games()" />
           }

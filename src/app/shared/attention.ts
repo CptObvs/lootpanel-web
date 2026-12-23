@@ -5,9 +5,9 @@ import type { GameStore, Instance } from './miner-types';
 export const isBroken = ({ status, last_error, crashing }: Instance): boolean =>
   crashing || (status === 'stopped' && last_error !== null);
 
-/** The store that the bot has opened in its browser for the user to log in. */
-export const waitingStore = ({ store_logins }: Instance): GameStore | undefined =>
-  store_logins.find(({ state }) => state === 'waiting')?.store;
+/** The store that is open in the bot's browser for the user to log in. */
+export const waitingStore = ({ login_store, store_logins }: Instance): GameStore | undefined =>
+  login_store ?? store_logins.find(({ state }) => state === 'waiting')?.store;
 
 /** The bot cannot go on by itself: it is broken or waits for a login. */
 export const needsAttention = (instance: Instance): boolean =>
