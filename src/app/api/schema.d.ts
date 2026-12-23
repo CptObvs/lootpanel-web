@@ -292,22 +292,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/admin/updates/installation': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getInstallation'];
-    put?: never;
-    post: operations['install'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/admin/updates/check': {
     parameters: {
       query?: never;
@@ -1192,12 +1176,6 @@ export interface components {
       components: components['schemas']['ComponentStatus'][];
       images: components['schemas']['ImageStatus'][];
     };
-    InstallationResponse: {
-      state: components['schemas']['InstallationState'];
-      log: string[];
-    };
-    /** @enum {string} */
-    InstallationState: 'unavailable' | 'ready' | 'requested' | 'running' | 'succeeded' | 'failed';
     SystemResponse: {
       /** Format: int64 */
       disk_free_bytes: number;
@@ -1761,44 +1739,6 @@ export interface operations {
     };
   };
   restartOutdatedBots: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Accepted */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  getInstallation: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['InstallationResponse'];
-        };
-      };
-    };
-  };
-  install: {
     parameters: {
       query?: never;
       header?: never;

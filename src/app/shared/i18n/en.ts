@@ -493,16 +493,7 @@ export const en = {
     status: 'Status',
     notDownloaded: 'Downloaded at the first start',
     outdated: (count: number) => (count === 1 ? '1 bot is outdated' : `${count} bots are outdated`),
-    install: 'Install update',
-    reinstall: 'Install again',
-    installTitle: 'Install the newest version?',
-    installText:
-      'Takes a few minutes, LootPanel is gone for a moment. Bots keep running. A backup is made first.',
-    installing: 'Installing…',
-    panelRestarts: 'LootPanel restarts…',
-    installFailed: 'The update failed. The log shows why.',
     installByHand: 'Run this on the server, in the folder of LootPanel. Bots keep running.',
-    log: 'Log',
   },
   checks: {
     title: 'Checks',

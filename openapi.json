@@ -388,27 +388,6 @@
         "responses": { "202": { "description": "Accepted" } }
       }
     },
-    "/admin/updates/installation": {
-      "get": {
-        "tags": ["Admin"],
-        "operationId": "getInstallation",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/InstallationResponse" }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": ["Admin"],
-        "operationId": "install",
-        "responses": { "202": { "description": "Accepted" } }
-      }
-    },
     "/admin/updates/check": {
       "post": {
         "tags": ["Admin"],
@@ -1594,17 +1573,6 @@
           "images": { "type": "array", "items": { "$ref": "#/components/schemas/ImageStatus" } }
         },
         "required": ["checked_at", "checking", "components", "images"]
-      },
-      "InstallationResponse": {
-        "properties": {
-          "state": { "$ref": "#/components/schemas/InstallationState" },
-          "log": { "type": "array", "items": { "type": "string" } }
-        },
-        "required": ["log", "state"]
-      },
-      "InstallationState": {
-        "type": "string",
-        "enum": ["unavailable", "ready", "requested", "running", "succeeded", "failed"]
       },
       "SystemResponse": {
         "properties": {

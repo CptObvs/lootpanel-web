@@ -30,13 +30,4 @@ export class UpdatesService {
   restartBots(): Promise<unknown> {
     return request(api.POST('/admin/updates/restart-bots'));
   }
-
-  installation() {
-    return request(api.GET('/admin/updates/installation'));
-  }
-
-  /** Saves the database and lets the server install the newest version. */
-  install(): Promise<unknown> {
-    return request(api.POST('/admin/updates/installation'));
-  }
 }

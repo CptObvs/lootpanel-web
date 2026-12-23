@@ -56,10 +56,11 @@ Regeln für Code und Design stehen in [AGENTS.md](AGENTS.md).
 
 Der Container enthält [Caddy](https://caddyserver.com): Er liefert die App aus, leitet `/api` ans Backend weiter und holt bei gesetzter Domain selbst ein HTTPS-Zertifikat.
 
-| Variable       | Standard         | Bedeutung                                        |
-| -------------- | ---------------- | ------------------------------------------------ |
-| `SITE_ADDRESS` | `:80`            | Domain (`miner.example.com`) oder Port (`:8080`) |
-| `API_ADDRESS`  | `127.0.0.1:8000` | Adresse des Backends                             |
+| Variable          | Standard         | Bedeutung                                                   |
+| ----------------- | ---------------- | ----------------------------------------------------------- |
+| `SITE_ADDRESS`    | `:80`            | Domain (`miner.example.com`) oder Port (`:8080`)            |
+| `API_ADDRESS`     | `127.0.0.1:8000` | Adresse des Backends                                        |
+| `TRUSTED_PROXIES` | leer             | Adressen weiterer Webserver davor, mit Leerzeichen getrennt |
 
 Die App erwartet die API immer unter `/api` auf derselben Domain.
 

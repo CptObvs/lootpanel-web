@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Button } from '../../../shared/components/button';
+import { CopyableCode } from '../../../shared/components/copyable-code';
 import { ErrorView } from '../../../shared/components/error-view';
 import { LoadingView } from '../../../shared/components/loading-view';
 import { formatDate, formatDateTime } from '../../../shared/dates';
@@ -9,7 +10,6 @@ import { trackLoading } from '../../../shared/loading';
 import { botTypeInfo } from '../../../shared/miner-types';
 import { ToastService } from '../../../shared/toast.service';
 import { UpdatesService } from '../../../shared/updates.service';
-import { Installation } from '../components/installation';
 import { ServerChecks } from '../server-checks';
 
 const SHORT_COMMIT_LENGTH = 7;
@@ -17,7 +17,7 @@ const SHORT_COMMIT_LENGTH = 7;
 /** Updates of the panel and of the bots' images. */
 @Component({
   selector: 'app-updates',
-  imports: [Button, ErrorView, Installation, LoadingView],
+  imports: [Button, CopyableCode, ErrorView, LoadingView],
   host: { class: 'block space-y-5' },
   templateUrl: './updates.html',
 })
@@ -40,6 +40,7 @@ export class UpdatesSection {
       false,
   );
 
+  protected readonly updateCommand = 'sudo docker compose pull && sudo docker compose up -d';
   protected readonly botTypeInfo = botTypeInfo;
   protected readonly formatDate = formatDate;
   protected readonly formatDateTime = formatDateTime;

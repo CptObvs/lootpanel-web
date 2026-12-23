@@ -59,7 +59,12 @@
         </div>
       }
     </div>
-    <app-installation class="mt-4 border-t border-line pt-4" [hasUpdate]="hasNewCommits()" />
+    @if (hasNewCommits()) {
+      <div class="mt-4 border-t border-line pt-4 text-sm">
+        <p class="mb-2">{{ t().updates.installByHand }}</p>
+        <app-copyable-code class="flex-wrap" [text]="updateCommand" />
+      </div>
+    }
   </section>
 
   <section class="panel">

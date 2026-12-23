@@ -3,8 +3,10 @@
 {
 	admin off
 	servers {
-		# Keep the visitor's address when another web server on this machine is in front.
-		trusted_proxies static 127.0.0.1/32 ::1/128
+		# Keep the visitor's address when another web server is in front: on this machine, or in TRUSTED_PROXIES.
+		trusted_proxies static 127.0.0.1/32 ::1/128 {$TRUSTED_PROXIES}
+		# Take the address that this server has added, not one that the visitor made up.
+		trusted_proxies_strict
 	}
 }
 
@@ -16,6 +18,8 @@
 		reverse_proxy {$API_ADDRESS:127.0.0.1:8000} {
 			# Console output has to arrive line by line.
 			flush_interval -1
+			# The backend only trusts Caddy, so it gets the one address that counts.
+			header_up X-Forwarded-For {client_ip}
 		}
 	}
 
