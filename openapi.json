@@ -20,6 +20,29 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/instances/{id}/kick/token": {
+      "put": {
+        "tags": ["Kick"],
+        "operationId": "setKickToken",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/KickTokenRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/admin/settings": {
       "get": {
         "tags": ["Admin"],
@@ -1012,79 +1035,16 @@
         "properties": { "code": { "type": "string" }, "redeemed": { "type": "boolean" } },
         "required": ["code", "redeemed"]
       },
-      "SettingsDto": {
+      "KickTokenRequest": {
         "properties": {
-          "max_bots_per_user": {
-            "type": "integer",
-            "format": "int32",
-            "maximum": 100,
-            "minimum": 0
-          },
-          "bot_memory_megabytes": {
-            "anyOf": [
-              { "type": "integer", "format": "int32", "maximum": 65536, "minimum": 512 },
-              { "type": "null" }
-            ]
-          },
-          "games_interval_hours": {
-            "type": "integer",
-            "format": "int32",
-            "maximum": 168,
-            "minimum": 1
-          },
-          "restart_outdated_bots": { "type": "boolean" },
-          "backups_to_keep": { "type": "integer", "format": "int32", "maximum": 365, "minimum": 1 },
-          "country_lookup": { "type": "boolean" }
-        },
-        "required": [
-          "backups_to_keep",
-          "bot_memory_megabytes",
-          "country_lookup",
-          "games_interval_hours",
-          "max_bots_per_user",
-          "restart_outdated_bots"
-        ]
-      },
-      "DiscordWebhookRequest": {
-        "properties": {
-          "url": {
+          "token": {
             "type": "string",
-            "pattern": "https://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/api/webhooks/\\d+/[\\w-]+"
+            "maxLength": 2000,
+            "minLength": 20,
+            "pattern": "([A-Za-z0-9._~|+/=-]|%[0-9A-Fa-f]{2})+"
           }
         },
-        "required": ["url"]
-      },
-      "CreateInstanceRequest": {
-        "properties": {
-          "miner_type": { "type": "string" },
-          "name": { "type": "string", "maxLength": 40, "minLength": 0 },
-          "twitch_username": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" },
-          "streamers": {
-            "type": "array",
-            "items": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" }
-          },
-          "stores": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/GameStore" },
-            "maxItems": 2147483647,
-            "minItems": 1
-          }
-        },
-        "required": ["miner_type"]
-      },
-      "GameStore": {
-        "type": "string",
-        "enum": [
-          "epic",
-          "prime",
-          "gog",
-          "steam",
-          "microsoft",
-          "ubisoft",
-          "itchio",
-          "indiegala",
-          "fanatical"
-        ]
+        "required": ["token"]
       },
       "BetStrategy": {
         "type": "string",
@@ -1119,6 +1079,20 @@
           "microsoft_dlcs",
           "steam_dlcs",
           "steam_search"
+        ]
+      },
+      "GameStore": {
+        "type": "string",
+        "enum": [
+          "epic",
+          "prime",
+          "gog",
+          "steam",
+          "microsoft",
+          "ubisoft",
+          "itchio",
+          "indiegala",
+          "fanatical"
         ]
       },
       "InstanceResponse": {
@@ -1205,9 +1179,10 @@
           "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "expires_at": {
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
-          }
+          },
+          "token_failed": { "type": "boolean" }
         },
-        "required": ["code", "expires_at", "signed_in", "url"]
+        "required": ["code", "expires_at", "signed_in", "token_failed", "url"]
       },
       "LoginState": { "type": "string", "enum": ["waiting", "signed_in", "missed", "not_needed"] },
       "PointsSettings": {
@@ -1254,6 +1229,66 @@
       "StreamerPriority": {
         "type": "string",
         "enum": ["list_order", "fewest_points", "most_points"]
+      },
+      "SettingsDto": {
+        "properties": {
+          "max_bots_per_user": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0
+          },
+          "bot_memory_megabytes": {
+            "anyOf": [
+              { "type": "integer", "format": "int32", "maximum": 65536, "minimum": 512 },
+              { "type": "null" }
+            ]
+          },
+          "games_interval_hours": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 168,
+            "minimum": 1
+          },
+          "restart_outdated_bots": { "type": "boolean" },
+          "backups_to_keep": { "type": "integer", "format": "int32", "maximum": 365, "minimum": 1 },
+          "country_lookup": { "type": "boolean" }
+        },
+        "required": [
+          "backups_to_keep",
+          "bot_memory_megabytes",
+          "country_lookup",
+          "games_interval_hours",
+          "max_bots_per_user",
+          "restart_outdated_bots"
+        ]
+      },
+      "DiscordWebhookRequest": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "https://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/api/webhooks/\\d+/[\\w-]+"
+          }
+        },
+        "required": ["url"]
+      },
+      "CreateInstanceRequest": {
+        "properties": {
+          "miner_type": { "type": "string" },
+          "name": { "type": "string", "maxLength": 40, "minLength": 0 },
+          "twitch_username": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" },
+          "streamers": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "[A-Za-z0-9_]{1,25}" }
+          },
+          "stores": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GameStore" },
+            "maxItems": 2147483647,
+            "minItems": 1
+          }
+        },
+        "required": ["miner_type"]
       },
       "OpenLoginRequest": {
         "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },

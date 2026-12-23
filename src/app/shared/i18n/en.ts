@@ -237,12 +237,22 @@ export const en = {
   },
   kick: {
     login: 'Log in to Kick',
-    loginHint: 'You need your phone with the Kick app for this.',
+    loginHint: 'With the Kick app: it has to be installed and logged in on your phone.',
     loginOfOwner: 'Waiting for the owner’s Kick login',
     getCode: 'Show code',
     qrCode: 'QR code with the link to the login',
     scan: 'Scan the QR code with your phone and confirm this code in the Kick app:',
     onThisPhone: 'Open the Kick app on this device',
+    withToken: 'Log in without a phone',
+    token: 'Token of Kick',
+    tokenSteps: [
+      'Log in to kick.com on your computer.',
+      'Press F12 there and open “Application” (Firefox: “Storage”).',
+      'Under “Cookies”, copy the value of session_token and paste it here.',
+    ],
+    tokenHint:
+      'The token is as secret as your password. It ends when you log out of Kick in that browser.',
+    tokenFailed: 'Kick does not confirm your token. If this goes on, copy it again.',
     games: 'Games',
     allGames: 'Collects the drops of all games.',
     inOrder: 'Only collects these, the top one first.',

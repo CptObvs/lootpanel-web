@@ -20,6 +20,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/kick/token': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['setKickToken'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/settings': {
     parameters: {
       query?: never;
@@ -876,38 +892,9 @@ export interface components {
       code: string;
       redeemed: boolean;
     };
-    SettingsDto: {
-      /** Format: int32 */
-      max_bots_per_user: number;
-      bot_memory_megabytes: number | null;
-      /** Format: int32 */
-      games_interval_hours: number;
-      restart_outdated_bots: boolean;
-      /** Format: int32 */
-      backups_to_keep: number;
-      country_lookup: boolean;
+    KickTokenRequest: {
+      token: string;
     };
-    DiscordWebhookRequest: {
-      url: string;
-    };
-    CreateInstanceRequest: {
-      miner_type: string;
-      name?: string;
-      twitch_username?: string;
-      streamers?: string[];
-      stores?: components['schemas']['GameStore'][];
-    };
-    /** @enum {string} */
-    GameStore:
-      | 'epic'
-      | 'prime'
-      | 'gog'
-      | 'steam'
-      | 'microsoft'
-      | 'ubisoft'
-      | 'itchio'
-      | 'indiegala'
-      | 'fanatical';
     /** @enum {string} */
     BetStrategy: 'smart' | 'most_voted' | 'high_odds' | 'top_bettor';
     ClaimSettings: {
@@ -923,6 +910,17 @@ export interface components {
       login_minutes: number;
       login_messages: boolean;
     };
+    /** @enum {string} */
+    GameStore:
+      | 'epic'
+      | 'prime'
+      | 'gog'
+      | 'steam'
+      | 'microsoft'
+      | 'ubisoft'
+      | 'itchio'
+      | 'indiegala'
+      | 'fanatical';
     InstanceResponse: {
       id: string;
       user_id: string;
@@ -958,6 +956,7 @@ export interface components {
       url: string | null;
       code: string | null;
       expires_at: string | null;
+      token_failed: boolean;
     };
     /** @enum {string} */
     LoginState: 'waiting' | 'signed_in' | 'missed' | 'not_needed';
@@ -981,6 +980,27 @@ export interface components {
     };
     /** @enum {string} */
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
+    SettingsDto: {
+      /** Format: int32 */
+      max_bots_per_user: number;
+      bot_memory_megabytes: number | null;
+      /** Format: int32 */
+      games_interval_hours: number;
+      restart_outdated_bots: boolean;
+      /** Format: int32 */
+      backups_to_keep: number;
+      country_lookup: boolean;
+    };
+    DiscordWebhookRequest: {
+      url: string;
+    };
+    CreateInstanceRequest: {
+      miner_type: string;
+      name?: string;
+      twitch_username?: string;
+      streamers?: string[];
+      stores?: components['schemas']['GameStore'][];
+    };
     OpenLoginRequest: {
       store: components['schemas']['GameStore'];
     };
@@ -1286,6 +1306,32 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  setKickToken: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['KickTokenRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceResponse'];
+        };
       };
     };
   };

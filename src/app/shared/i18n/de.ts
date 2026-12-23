@@ -242,12 +242,22 @@ export const de: Messages = {
   },
   kick: {
     login: 'Bei Kick einloggen',
-    loginHint: 'Du brauchst dafür dein Handy mit der Kick-App.',
+    loginHint: 'Mit der Kick-App: Sie muss auf deinem Handy installiert und eingeloggt sein.',
     loginOfOwner: 'Wartet auf den Kick-Login des Besitzers',
     getCode: 'Code anzeigen',
     qrCode: 'QR-Code mit dem Link zum Login',
     scan: 'Scanne den QR-Code mit dem Handy und bestätige in der Kick-App diesen Code:',
     onThisPhone: 'Kick-App auf diesem Gerät öffnen',
+    withToken: 'Ohne Handy einloggen',
+    token: 'Token von Kick',
+    tokenSteps: [
+      'Logge dich am PC auf kick.com ein.',
+      'Drücke dort F12 und öffne „Anwendung“ (Firefox: „Web-Speicher“).',
+      'Kopiere unter „Cookies“ den Wert von session_token und füge ihn hier ein.',
+    ],
+    tokenHint:
+      'Das Token ist so geheim wie dein Passwort. Meldest du dich in diesem Browser bei Kick ab, gilt es nicht mehr.',
+    tokenFailed: 'Kick bestätigt dein Token nicht. Bleibt das so, kopiere es neu.',
     games: 'Spiele',
     allGames: 'Sammelt Drops von allen Spielen.',
     inOrder: 'Sammelt nur diese, das oberste zuerst.',
@@ -638,6 +648,8 @@ export const de: Messages = {
     'GitHub does not know the installed version': 'GitHub kennt die installierte Version nicht.',
     'GitHub could not be reached': 'GitHub ist nicht erreichbar.',
     'User not found': 'Diesen Nutzer gibt es nicht mehr.',
+    'token: is not a session token of Kick':
+      'Das ist kein Token von Kick. Kopiere den ganzen Wert von session_token.',
     'Instance not found': 'Diesen Bot gibt es nicht mehr.',
     'Code not found': 'Diesen Code gibt es nicht mehr.',
     'Used codes cannot be deleted': 'Benutzte Codes lassen sich nicht löschen.',

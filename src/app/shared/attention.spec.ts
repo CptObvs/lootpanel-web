@@ -23,7 +23,13 @@ describe('summarize', () => {
       '1 of 1 running · 1 bot needs you',
     );
     expect(summarize([bot({ login_store: 'steam' })])).toBe('1 of 1 running · 1 bot needs you');
-    const kick_login = { signed_in: false, url: null, code: null, expires_at: null };
+    const kick_login = {
+      signed_in: false,
+      url: null,
+      code: null,
+      expires_at: null,
+      token_failed: false,
+    };
     expect(summarize([bot({ kick_login })])).toBe('1 of 1 running · 1 bot needs you');
     expect(summarize([bot({ crashing: true })])).toBe('1 of 1 running · 1 bot needs you');
   });

@@ -94,6 +94,10 @@ export class InstancesService {
     return request(api.POST('/instances/{id}/kick/login', path(id)));
   }
 
+  setKickToken(id: string, token: string): Promise<Instance> {
+    return request(api.PUT('/instances/{id}/kick/token', { ...path(id), body: { token } }));
+  }
+
   kickGames(id: string): Promise<string[]> {
     return request(api.GET('/instances/{id}/kick/games', path(id)));
   }

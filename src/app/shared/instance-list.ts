@@ -111,6 +111,14 @@ export class InstanceList {
     this.run(id, () => this.instancesService.startKickLogin(id), this.replaceUnlessChanged(id));
   }
 
+  setKickToken(id: string, token: string): void {
+    this.run(
+      id,
+      () => this.instancesService.setKickToken(id, token),
+      this.replaceUnlessChanged(id),
+    );
+  }
+
   /** Go on with the next store after a login, and without one with the bot itself. */
   confirmLogin(id: string, next: GameStore | undefined): void {
     this.run(
