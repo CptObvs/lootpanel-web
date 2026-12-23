@@ -23,6 +23,7 @@ import { ClaimSettingsForm } from './components/claim-settings';
 import { DropsResults } from './components/drops-results';
 import { GamesResults } from './components/games-results';
 import { InstanceTitle } from './components/instance-title';
+import { KickGames } from './components/kick-games';
 import { PointsResults } from './components/points-results';
 import { PointsSettingsForm } from './components/points-settings';
 import { StoresSetting } from './components/stores-setting';
@@ -43,6 +44,7 @@ import { StoresSetting } from './components/stores-setting';
     InstanceSetup,
     InstanceTitle,
     InstanceUsage,
+    KickGames,
     LoadingView,
     PointsResults,
     PointsSettingsForm,
@@ -70,7 +72,7 @@ export class InstanceDetailComponent {
   protected readonly isClaimer = computed(() => this.info().page === '/games-claimer');
   protected readonly hasSettings = computed(() => {
     const instance = this.instance();
-    return !!instance?.points_settings || !!instance?.claim_settings;
+    return !!instance?.points_settings || !!instance?.claim_settings || !!this.info().hasKickGames;
   });
   protected readonly loot = injectFreeGames(computed(() => (this.isClaimer() ? [this.id()] : [])));
   protected readonly name = computed(() => {

@@ -10,11 +10,12 @@ import { storeName } from '../stores';
 import { ToastService } from '../toast.service';
 import { Button } from './button';
 import { Icon } from './icon';
+import { KickLogin } from './kick-login';
 
 /** What the user has to do after creating or starting the bot, mostly to log it in. */
 @Component({
   selector: 'app-instance-setup',
-  imports: [Button, Icon, RouterLink],
+  imports: [Button, Icon, KickLogin, RouterLink],
   host: { class: 'flex flex-col items-start gap-3 empty:hidden' },
   template: `
     @if (instance().activation_code; as code) {
@@ -32,6 +33,15 @@ import { Icon } from './icon';
           <p>{{ t().bot.twitchLoginOfOwner }}</p>
         }
       </div>
+    }
+    @if (instance().kick_login; as login) {
+      @if (!login.signed_in) {
+        @if (isOwner()) {
+          <app-kick-login [instance]="instance()" [login]="login" />
+        } @else {
+          <p class="text-sm">{{ t().kick.loginOfOwner }}</p>
+        }
+      }
     }
     @if (isOwner()) {
       @if (waitingStore(); as store) {
@@ -141,9 +151,9 @@ export class InstanceSetup {
   );
 
   protected readonly showsSteps = computed(() => {
-    const { status, activation_code, crashing } = this.instance();
+    const { status, activation_code, kick_login, crashing } = this.instance();
     const { removed, firstSteps } = this.info();
-    if (removed || activation_code || crashing) return false;
+    if (removed || activation_code || kick_login || crashing) return false;
     if (this.neverStarted()) return true;
     return status === 'running' && firstSteps.length > 0 && this.showsFirstSteps();
   });

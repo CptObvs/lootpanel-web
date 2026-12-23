@@ -1,0 +1,102 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { Button } from '../../../shared/components/button';
+import { Icon } from '../../../shared/components/icon';
+import { t } from '../../../shared/i18n/i18n';
+import { InstanceList } from '../../../shared/instance-list';
+import type { Instance } from '../../../shared/miner-types';
+import { injectKickGames } from '../../../shared/results';
+
+const MAX_LENGTH = 100;
+
+/** The games whose drops a Kick miner collects, in their order. Every change is saved at once. */
+@Component({
+  selector: 'app-kick-games',
+  imports: [Button, Icon],
+  host: { class: 'block' },
+  template: `
+    <h2 class="panel-title">{{ t().kick.games }}</h2>
+    <p class="mb-3 text-xs text-muted">
+      {{ games().length > 0 ? t().kick.inOrder : t().kick.allGames }}
+    </p>
+    @if (games().length > 0) {
+      <ol class="mb-3 divide-y divide-line rounded-lg border border-line text-sm">
+        @for (game of games(); track game) {
+          <li class="flex items-center gap-2 pl-3">
+            <span class="w-4 shrink-0 text-muted tabular-nums">{{ $index + 1 }}</span>
+            <span class="min-w-0 flex-1 py-2 break-words">{{ game }}</span>
+            @if (!$first) {
+              <app-button
+                variant="ghost"
+                [label]="t().twitch.moveToTop(game)"
+                [disabled]="saving()"
+                (click)="moveToTop(game)"
+                ><app-icon name="to-top"
+              /></app-button>
+            }
+            <app-button
+              variant="ghost"
+              [label]="t().twitch.remove(game)"
+              [disabled]="saving()"
+              (click)="remove(game)"
+              ><app-icon name="close"
+            /></app-button>
+          </li>
+        }
+      </ol>
+    }
+    <form class="flex gap-2" (submit)="$event.preventDefault(); add(field)">
+      <input
+        #field
+        type="text"
+        class="field min-w-0 flex-1"
+        list="kick-games"
+        autocomplete="off"
+        [maxLength]="maxLength"
+        [attr.aria-label]="t().kick.addGame"
+        [placeholder]="t().kick.addGame"
+      />
+      <datalist id="kick-games">
+        @for (game of suggestions(); track game) {
+          <option [value]="game"></option>
+        }
+      </datalist>
+      <app-button type="submit" variant="secondary" [disabled]="saving()">{{
+        t().twitch.add
+      }}</app-button>
+    </form>
+    @if (suggestions().length > 0) {
+      <p class="mt-2 text-xs text-muted">{{ t().kick.suggestions(suggestions().length) }}</p>
+    }
+  `,
+})
+export class KickGames {
+  protected readonly t = t;
+  protected readonly maxLength = MAX_LENGTH;
+  private readonly list = inject(InstanceList);
+  readonly instance = input.required<Instance>();
+  protected readonly games = computed(() => this.instance().games);
+  protected readonly saving = computed(() => this.list.isBusy(this.instance().id));
+  private readonly known = injectKickGames(computed(() => this.instance().id));
+  protected readonly suggestions = computed(() =>
+    (this.known.value() ?? []).filter((game) => !this.games().includes(game)),
+  );
+
+  protected add(field: HTMLInputElement): void {
+    const game = field.value.trim();
+    if (!game || this.saving()) return;
+    this.save([...this.games(), game]);
+    field.value = '';
+  }
+
+  protected remove(game: string): void {
+    this.save(this.games().filter((other) => other !== game));
+  }
+
+  protected moveToTop(game: string): void {
+    this.save([game, ...this.games().filter((other) => other !== game)]);
+  }
+
+  private save(games: string[]): void {
+    this.list.update(this.instance().id, { games });
+  }
+}

@@ -15,7 +15,7 @@
 } @else if (list.error()) {
   <app-error-view [message]="list.error()" />
 } @else if (miners().length === 0) {
-  <div class="grid gap-5 md:grid-cols-2">
+  <div class="grid gap-5 md:grid-cols-3">
     @for (type of types; track type) {
       <app-bot-offer [type]="type" [disabled]="!!list.limitReached()" (chosen)="openCreate(type)" />
     }

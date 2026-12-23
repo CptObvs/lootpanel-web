@@ -33,6 +33,10 @@ export const pointsByDay = (points: Points | undefined): Bar[] =>
 export const injectDrops = (id: Signal<string>) =>
   injectResults(id, (service, bot) => service.drops(bot));
 
+/** Games that have drops on Kick now. */
+export const injectKickGames = (id: Signal<string>) =>
+  injectResults(id, (service, bot) => service.kickGames(bot));
+
 /** The games and store accounts of some bots. */
 export function injectFreeGames(instanceIds: Signal<string[]>) {
   // As text, because a new array with the same ids is no reason to load again.

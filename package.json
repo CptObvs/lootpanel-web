@@ -33,7 +33,8 @@
     "@angular/platform-browser": "^22.3.4",
     "@angular/router": "^22.3.4",
     "openapi-fetch": "^0.17.0",
-    "rxjs": "~7.8.0"
+    "rxjs": "~7.8.0",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",

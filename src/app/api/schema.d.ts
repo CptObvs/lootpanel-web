@@ -164,6 +164,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/kick/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['startKickLogin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/codes/generate': {
     parameters: {
       query?: never;
@@ -564,6 +580,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/kick/games': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getKickGames'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/games': {
     parameters: {
       query?: never;
@@ -919,7 +951,9 @@ export interface components {
       twitch_username: string | null;
       activation_code: string | null;
       activation_url: string | null;
+      kick_login: components['schemas']['KickLogin'] | null;
       streamers: string[];
+      games: string[];
       points_settings: components['schemas']['PointsSettings'] | null;
       claim_settings: components['schemas']['ClaimSettings'] | null;
       shortest_interval_hours: number | null;
@@ -935,6 +969,12 @@ export interface components {
     };
     /** @enum {string} */
     InstanceStatus: 'stopped' | 'starting' | 'running' | 'stopping';
+    KickLogin: {
+      signed_in: boolean;
+      url: string | null;
+      code: string | null;
+      expires_at: string | null;
+    };
     /** @enum {string} */
     LoginState: 'waiting' | 'signed_in' | 'missed' | 'not_needed';
     PointsSettings: {
@@ -1026,6 +1066,7 @@ export interface components {
       name?: string;
       streamers?: string[];
       stores?: components['schemas']['GameStore'][];
+      games?: string[];
       points_settings?: components['schemas']['PointsSettings'];
       claim_settings?: components['schemas']['ClaimSettings'];
     };
@@ -1511,6 +1552,28 @@ export interface operations {
     };
   };
   confirmLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  startKickLogin: {
     parameters: {
       query?: never;
       header?: never;
@@ -2202,6 +2265,28 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  getKickGames: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': string[];
+        };
       };
     };
   };

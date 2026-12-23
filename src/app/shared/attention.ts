@@ -9,9 +9,15 @@ export const isBroken = ({ status, last_error, crashing }: Instance): boolean =>
 export const waitingStore = ({ login_store, store_logins }: Instance): GameStore | undefined =>
   login_store ?? store_logins.find(({ state }) => state === 'waiting')?.store;
 
+/** The Kick miner runs, but nobody has logged it in. */
+export const waitsForKick = ({ kick_login }: Instance): boolean => kick_login?.signed_in === false;
+
 /** The bot cannot go on by itself: it is broken or waits for a login. */
 export const needsAttention = (instance: Instance): boolean =>
-  instance.activation_code !== null || !!waitingStore(instance) || isBroken(instance);
+  instance.activation_code !== null ||
+  waitsForKick(instance) ||
+  !!waitingStore(instance) ||
+  isBroken(instance);
 
 /** E.g. "1 of 3 running · 1 bot needs you". */
 export function summarize(instances: Instance[]): string {

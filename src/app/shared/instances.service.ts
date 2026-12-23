@@ -89,6 +89,15 @@ export class InstancesService {
     return request(api.GET('/instances/{id}/drops', path(id)));
   }
 
+  /** Get a link and a code that log the bot in to Kick. */
+  startKickLogin(id: string): Promise<Instance> {
+    return request(api.POST('/instances/{id}/kick/login', path(id)));
+  }
+
+  kickGames(id: string): Promise<string[]> {
+    return request(api.GET('/instances/{id}/kick/games', path(id)));
+  }
+
   freeGames(id: string): Promise<FreeGames> {
     return request(api.GET('/instances/{id}/games', path(id)));
   }

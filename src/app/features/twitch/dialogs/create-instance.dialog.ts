@@ -28,15 +28,21 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
       <form class="space-y-4" [formRoot]="form">
         <h2 id="create-title" class="panel-title text-lg">{{ t().twitch.new }}</h2>
 
-        <div class="grid grid-cols-2 gap-3" role="radiogroup" [attr.aria-label]="t().twitch.kind">
+        <div
+          class="grid gap-3 sm:grid-cols-3"
+          role="radiogroup"
+          [attr.aria-label]="t().twitch.kind"
+        >
           @for (option of types; track option) {
             <label
-              class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-line p-3 text-center transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+              class="flex cursor-pointer items-center gap-3 rounded-lg border border-line p-3 sm:flex-col sm:gap-2 sm:text-center transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
             >
               <input type="radio" class="sr-only" [value]="option" [formField]="form.minerType" />
-              <app-bot-slot class="size-16" [type]="option" />
-              <span class="font-semibold">{{ info(option).label }}</span>
-              <span class="text-xs text-muted">{{ info(option).description }}</span>
+              <app-bot-slot class="size-12 shrink-0 sm:size-16" [type]="option" />
+              <span>
+                <span class="block font-semibold">{{ info(option).label }}</span>
+                <span class="mt-0.5 block text-xs text-muted">{{ info(option).description }}</span>
+              </span>
             </label>
           }
         </div>

@@ -63,6 +63,9 @@
           [settings]="settings"
         />
       }
+      @if (type.hasKickGames) {
+        <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
+      }
       @if (instance.claim_settings; as settings) {
         <app-stores-setting
           class="panel p-4 sm:p-5"

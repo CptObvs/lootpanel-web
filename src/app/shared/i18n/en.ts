@@ -18,7 +18,7 @@ export const en = {
   },
   nav: {
     label: 'Main navigation',
-    twitch: 'Twitch',
+    twitch: 'Twitch & Kick',
     games: 'Games Claimer',
     settings: 'Settings',
     admin: 'Admin',
@@ -46,7 +46,7 @@ export const en = {
   bots: {
     TwitchPointsMiner: {
       label: 'Channel Points',
-      description: 'Watches your streamers. Collects drops along the way.',
+      description: 'Watches your streamers on Twitch. Collects drops along the way.',
       firstSteps: ['A Twitch code appears here in about a minute.'],
       uiLabel: '',
       uiHint: '',
@@ -56,6 +56,13 @@ export const en = {
       description: 'Only collects drops and finds the streams for them itself.',
       firstSteps: ['Log in to Twitch', 'Pick your games'],
       uiLabel: 'Open miner',
+      uiHint: '',
+    },
+    KickDropsMiner: {
+      label: 'Kick Drops',
+      description: 'Collects drops on Kick and finds the streams for them itself.',
+      firstSteps: ['The Kick login appears here in a few seconds.'],
+      uiLabel: '',
       uiHint: '',
     },
     GamesClaimer: {
@@ -110,7 +117,7 @@ export const en = {
     lastStopped: 'Stopped',
   },
   twitch: {
-    title: 'Twitch',
+    title: 'Twitch & Kick',
     subtitle: 'What do you want to collect?',
     new: 'New bot',
     kind: 'What should it collect?',
@@ -227,6 +234,23 @@ export const en = {
       prediction: 'Predictions',
       other: 'Other',
     },
+  },
+  kick: {
+    login: 'Log in to Kick',
+    loginHint: 'You need your phone with the Kick app for this.',
+    loginOfOwner: 'Waiting for the owner’s Kick login',
+    getCode: 'Show code',
+    qrCode: 'QR code with the link to the login',
+    scan: 'Scan the QR code with your phone and confirm this code in the Kick app:',
+    onThisPhone: 'Open the Kick app on this device',
+    games: 'Games',
+    allGames: 'Collects the drops of all games.',
+    inOrder: 'Only collects these, the top one first.',
+    addGame: 'Add a game',
+    suggestions: (count: number) =>
+      count === 1
+        ? '1 more game has drops now. Click the field to see it.'
+        : `${count} more games have drops now. Click the field to see them.`,
   },
   drops: {
     title: 'Drops',

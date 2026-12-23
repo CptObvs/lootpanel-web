@@ -12,6 +12,7 @@ export type PointsSettings = components['schemas']['PointsSettings'];
 export type ClaimSettings = components['schemas']['ClaimSettings'];
 /** A game with the bot that found it. */
 export type FoundGame = FreeGame & { instance_id: string };
+export type KickLogin = components['schemas']['KickLogin'];
 export type LoginState = components['schemas']['LoginState'];
 export type FreeGames = components['schemas']['FreeGamesResponse'];
 
@@ -29,6 +30,8 @@ interface BotTypeStyle {
   /** It collects the channel points of streamers. */
   hasStreamers?: boolean;
   hasDrops?: boolean;
+  /** The user can choose the games on Kick. */
+  hasKickGames?: boolean;
   /** The user logs in to several stores, one after the other, with the help of a page of its own. */
   hasStoreLogins?: boolean;
 }
@@ -48,6 +51,14 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     sprite: 'parachute',
     tint: 'violet',
     hasDrops: true,
+  },
+  KickDropsMiner: {
+    page: '/twitch',
+    homepage: 'https://github.com/jamezrin/lurkloot',
+    sprite: 'kickParachute',
+    tint: 'mint',
+    hasDrops: true,
+    hasKickGames: true,
   },
   GamesClaimer: {
     page: '/games-claimer',

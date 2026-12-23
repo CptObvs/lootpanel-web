@@ -212,6 +212,23 @@
         }
       }
     },
+    "/instances/{id}/kick/login": {
+      "post": {
+        "tags": ["Kick"],
+        "operationId": "startKickLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/codes/generate": {
       "post": {
         "tags": ["Invite codes"],
@@ -723,6 +740,23 @@
         "responses": { "200": { "description": "OK" } }
       }
     },
+    "/instances/{id}/kick/games": {
+      "get": {
+        "tags": ["Kick"],
+        "operationId": "getKickGames",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "type": "array", "items": { "type": "string" } } }
+            }
+          }
+        }
+      }
+    },
     "/instances/{id}/games": {
       "get": {
         "tags": ["Results"],
@@ -1121,7 +1155,11 @@
           "twitch_username": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "activation_code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "activation_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "kick_login": {
+            "anyOf": [{ "$ref": "#/components/schemas/KickLogin" }, { "type": "null" }]
+          },
           "streamers": { "type": "array", "items": { "type": "string" } },
+          "games": { "type": "array", "items": { "type": "string" } },
           "points_settings": {
             "anyOf": [{ "$ref": "#/components/schemas/PointsSettings" }, { "type": "null" }]
           },
@@ -1155,7 +1193,9 @@
           "claim_settings",
           "crashing",
           "created_at",
+          "games",
           "id",
+          "kick_login",
           "last_error",
           "last_started_at",
           "last_stopped_at",
@@ -1178,6 +1218,17 @@
       "InstanceStatus": {
         "type": "string",
         "enum": ["stopped", "starting", "running", "stopping"]
+      },
+      "KickLogin": {
+        "properties": {
+          "signed_in": { "type": "boolean" },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "expires_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          }
+        },
+        "required": ["code", "expires_at", "signed_in", "url"]
       },
       "LoginState": { "type": "string", "enum": ["waiting", "signed_in", "missed", "not_needed"] },
       "PointsSettings": {
@@ -1334,6 +1385,12 @@
             "items": { "$ref": "#/components/schemas/GameStore" },
             "maxItems": 2147483647,
             "minItems": 1
+          },
+          "games": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 100, "minLength": 0 },
+            "maxItems": 100,
+            "minItems": 0
           },
           "points_settings": { "$ref": "#/components/schemas/PointsSettings" },
           "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" }

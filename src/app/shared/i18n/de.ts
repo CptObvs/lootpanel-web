@@ -19,7 +19,7 @@ export const de: Messages = {
   },
   nav: {
     label: 'Hauptnavigation',
-    twitch: 'Twitch',
+    twitch: 'Twitch & Kick',
     games: 'Games Claimer',
     settings: 'Einstellungen',
     admin: 'Admin',
@@ -48,7 +48,7 @@ export const de: Messages = {
   bots: {
     TwitchPointsMiner: {
       label: 'Kanalpunkte',
-      description: 'Schaut deinen Streamern zu. Drops nimmt er nebenbei mit.',
+      description: 'Schaut deinen Streamern auf Twitch zu. Drops nimmt er nebenbei mit.',
       firstSteps: ['In etwa einer Minute erscheint hier ein Twitch-Code.'],
       uiLabel: '',
       uiHint: '',
@@ -58,6 +58,13 @@ export const de: Messages = {
       description: 'Sammelt nur Drops und sucht die Streams dafür selbst.',
       firstSteps: ['Bei Twitch einloggen', 'Spiele aussuchen'],
       uiLabel: 'Miner öffnen',
+      uiHint: '',
+    },
+    KickDropsMiner: {
+      label: 'Kick Drops',
+      description: 'Sammelt Drops auf Kick und sucht die Streams dafür selbst.',
+      firstSteps: ['In ein paar Sekunden erscheint hier der Kick-Login.'],
+      uiLabel: '',
       uiHint: '',
     },
     GamesClaimer: {
@@ -114,7 +121,7 @@ export const de: Messages = {
     lastStopped: 'Gestoppt',
   },
   twitch: {
-    title: 'Twitch',
+    title: 'Twitch & Kick',
     subtitle: 'Was möchtest du sammeln?',
     new: 'Neuer Bot',
     kind: 'Was soll er sammeln?',
@@ -232,6 +239,23 @@ export const de: Messages = {
       prediction: 'Predictions',
       other: 'Sonstiges',
     },
+  },
+  kick: {
+    login: 'Bei Kick einloggen',
+    loginHint: 'Du brauchst dafür dein Handy mit der Kick-App.',
+    loginOfOwner: 'Wartet auf den Kick-Login des Besitzers',
+    getCode: 'Code anzeigen',
+    qrCode: 'QR-Code mit dem Link zum Login',
+    scan: 'Scanne den QR-Code mit dem Handy und bestätige in der Kick-App diesen Code:',
+    onThisPhone: 'Kick-App auf diesem Gerät öffnen',
+    games: 'Spiele',
+    allGames: 'Sammelt Drops von allen Spielen.',
+    inOrder: 'Sammelt nur diese, das oberste zuerst.',
+    addGame: 'Spiel hinzufügen',
+    suggestions: (count: number) =>
+      count === 1
+        ? 'Gerade hat 1 weiteres Spiel Drops. Klick ins Feld, um es zu sehen.'
+        : `Gerade haben ${count} weitere Spiele Drops. Klick ins Feld, um sie zu sehen.`,
   },
   drops: {
     title: 'Drops',
@@ -633,6 +657,9 @@ export const de: Messages = {
       'Discord hat die Nachricht abgelehnt. Gibt es den Webhook noch?',
     'A bot of this user is just starting or stopping. Try again in a moment.':
       'Ein Bot startet oder stoppt gerade. Probier es gleich noch mal.',
+    'The bot could not start the login. The console may show why.':
+      'Der Bot konnte den Login nicht starten. Vielleicht zeigt die Konsole den Grund.',
+    'The bot did not answer in time': 'Der Bot hat nicht rechtzeitig geantwortet.',
     'The bot is not running': 'Der Bot läuft nicht.',
     'The server was restarted meanwhile. Start the bot again.':
       'Der Server wurde zwischendurch neu gestartet. Starte den Bot noch mal.',
