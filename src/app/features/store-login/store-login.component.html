@@ -97,9 +97,9 @@
           ></iframe>
           <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 text-xs">
             <p class="max-w-prose text-muted">{{ t().storeLogin.help }}</p>
-            <a [href]="browserUrl()" target="_blank" rel="noopener" class="link">{{
-              t().storeLogin.newTab
-            }}</a>
+            <button type="button" class="link" (click)="list.openWebUi(instance.id)">
+              {{ t().storeLogin.newTab }}
+            </button>
           </div>
         }
       </div>

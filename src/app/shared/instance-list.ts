@@ -38,25 +38,31 @@ export class InstanceList {
   });
 
   private readonly reloads = new Subject<void>();
+  /** Bots that have changed since the list was requested: the answer may be older. */
+  private readonly changedIds = new Set<string>();
+  private readonly failedChanges = signal(0);
+  /** Changes when something was not saved, so that forms show the saved values again. */
+  readonly failures = this.failedChanges.asReadonly();
   private readonly busyIds = signal<ReadonlySet<string>>(new Set());
   private readonly userNames = signal<ReadonlyMap<string, string>>(new Map());
 
   constructor() {
     this.reloads
       .pipe(
-        switchMap(() =>
-          from(this.instancesService.list()).pipe(
+        switchMap(() => {
+          this.changedIds.clear();
+          return from(this.instancesService.list()).pipe(
             catchError((error: Error) => {
               this.error.set(error.message);
               this.loading.set(false);
               return EMPTY;
             }),
-          ),
-        ),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe((instances) => {
-        this.all.set(instances);
+        this.all.update((current) => this.withoutOutdated(instances, current));
         this.error.set('');
         this.loading.set(false);
       });
@@ -101,6 +107,24 @@ export class InstanceList {
 
   control(id: string, action: InstanceAction): void {
     this.run(id, () => this.instancesService.control(id, action), this.replaceUnlessChanged(id));
+  }
+
+  /** Open the bot's own web interface in a new tab. */
+  openWebUi(id: string): void {
+    // Pop-up blockers only allow tabs that open directly on a click, i.e. before the request.
+    const tab = window.open('', '_blank');
+    if (!tab) {
+      this.toast.show(t().bot.popupBlocked, 'error');
+      return;
+    }
+    tab.opener = null;
+    this.instancesService.webUiUrl(id).then(
+      (url) => (tab.location.href = url),
+      (error: Error) => {
+        tab.close();
+        this.toast.showError(error);
+      },
+    );
   }
 
   openLogin(id: string, store: GameStore): void {
@@ -179,7 +203,24 @@ export class InstanceList {
     }
   }
 
+  /** The bots of the server's answer, but as events have changed or deleted them meanwhile. */
+  private withoutOutdated(answer: Instance[], current: Instance[]): Instance[] {
+    const newer = new Map(
+      current
+        .filter(({ id }) => this.changedIds.has(id))
+        .map((instance) => [instance.id, instance]),
+    );
+    const known = new Set(answer.map(({ id }) => id));
+    return [
+      ...answer.flatMap((instance) =>
+        this.changedIds.has(instance.id) ? (newer.get(instance.id) ?? []) : instance,
+      ),
+      ...[...newer.values()].filter(({ id }) => !known.has(id)),
+    ];
+  }
+
   private addOrReplace(instance: Instance): void {
+    this.changedIds.add(instance.id);
     this.all.update((list) =>
       list.some(({ id }) => id === instance.id)
         ? list.map((item) => (item.id === instance.id ? instance : item))
@@ -195,6 +236,7 @@ export class InstanceList {
   }
 
   private remove(id: string): void {
+    this.changedIds.add(id);
     this.all.update((list) => list.filter((item) => item.id !== id));
   }
 
@@ -210,6 +252,7 @@ export class InstanceList {
       onSuccess(await action());
     } catch (error) {
       this.toast.showError(error as Error);
+      this.failedChanges.update((count) => count + 1);
       this.reloads.next();
     } finally {
       this.busyIds.update((ids) => new Set([...ids].filter((busy) => busy !== id)));

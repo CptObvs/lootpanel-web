@@ -1,4 +1,4 @@
-import { eventStream$, type ServerEvent } from './event-stream';
+import { eventStream$, IDLE_TIMEOUT_MS, type ServerEvent } from './event-stream';
 
 function collect(
   chunks: string[],
@@ -43,5 +43,33 @@ describe('eventStream$', () => {
 
   it('fails on error responses', async () => {
     expect((await collect([], 502)).error).toBe('Something went wrong (502)');
+  });
+
+  it('fails when the server falls silent', async () => {
+    vi.useFakeTimers();
+    try {
+      let send!: (text: string) => void;
+      let signal!: AbortSignal;
+      const data = new ReadableStream<Uint8Array<ArrayBuffer>>({
+        start: (controller) => {
+          send = (text) => controller.enqueue(new TextEncoder().encode(text));
+        },
+      });
+      let error = '';
+      eventStream$(async (given) => {
+        signal = given;
+        return { data, response: new Response() };
+      }).subscribe({ error: ({ message }: Error) => (error = message) });
+
+      await vi.advanceTimersByTimeAsync(IDLE_TIMEOUT_MS - 1);
+      send(': keepalive\n\n');
+      await vi.advanceTimersByTimeAsync(IDLE_TIMEOUT_MS - 1);
+      expect(error).toBe('');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(error).toBe('Connection lost');
+      expect(signal.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

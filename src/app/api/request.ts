@@ -11,6 +11,16 @@ interface ApiResult<T> {
   response: Response;
 }
 
+/** The API has answered, but with an error. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 /** The readable message of a problem response (RFC 9457). */
 export function errorMessage(error: unknown, { status }: Response): string {
   const detail = (error as Partial<ProblemDetail> | null | undefined)?.detail;
@@ -22,6 +32,6 @@ export async function request<T>(call: Promise<ApiResult<T>>): Promise<T> {
   const { data, error, response } = await call.catch(() => {
     throw new Error(t().errors.unreachable);
   });
-  if (!response.ok) throw new Error(errorMessage(error, response));
+  if (!response.ok) throw new ApiError(errorMessage(error, response), response.status);
   return data as T;
 }

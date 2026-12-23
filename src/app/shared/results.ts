@@ -2,7 +2,7 @@ import { computed, inject, type Signal } from '@angular/core';
 import { InstancesService } from './instances.service';
 import { lastingResource } from './lasting-resource';
 import type { Bar } from './components/bar-chart';
-import type { FoundGame } from './miner-types';
+import type { FoundGame, FreeGames } from './miner-types';
 import { formatDay } from './periods';
 import { pollWhileVisible } from './polling';
 
@@ -41,15 +41,25 @@ export const injectKickGames = (id: Signal<string>) =>
 export function injectFreeGames(instanceIds: Signal<string[]>) {
   // As text, because a new array with the same ids is no reason to load again.
   const ids = computed(() => instanceIds().join());
+  type BotResults = { accounts: FreeGames['accounts']; games: FoundGame[] };
+  /** Shown while a bot's results cannot be loaded, which must not hide those of the others. */
+  const known = new Map<string, BotResults>();
   const resource = injectResults(ids, async (service, joined) => {
     const bots = joined ? joined.split(',') : [];
-    const results = await Promise.all(
+    let failure = '';
+    await Promise.all(
       bots.map(async (bot) => {
-        const { accounts, games } = await service.freeGames(bot);
-        return { accounts, games: games.map((game): FoundGame => ({ ...game, instance_id: bot })) };
+        try {
+          const { accounts, games } = await service.freeGames(bot);
+          known.set(bot, { accounts, games: games.map((game) => ({ ...game, instance_id: bot })) });
+        } catch (error) {
+          failure = (error as Error).message;
+        }
       }),
     );
+    const results = bots.flatMap((bot) => known.get(bot) ?? []);
     return {
+      failure,
       accounts: results.flatMap(({ accounts }) => accounts),
       games: results.flatMap(({ games }) => games),
     };
@@ -57,7 +67,7 @@ export function injectFreeGames(instanceIds: Signal<string[]>) {
   return {
     games: computed(() => resource.value()?.games ?? []),
     accounts: computed(() => resource.value()?.accounts ?? []),
-    error: resource.error,
+    error: computed(() => resource.error() || (resource.value()?.failure ?? '')),
     reload: resource.reload,
   };
 }

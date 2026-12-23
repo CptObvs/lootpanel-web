@@ -141,7 +141,14 @@
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
-        "responses": { "204": { "description": "No Content" } }
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UiSessionResponse" } }
+            }
+          }
+        }
       }
     },
     "/instances/{id}/stop": {
@@ -1106,7 +1113,7 @@
           "status": { "$ref": "#/components/schemas/InstanceStatus" },
           "last_error": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "crashing": { "type": "boolean" },
-          "ui_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "has_web_ui": { "type": "boolean" },
           "twitch_username": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "activation_code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "activation_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
@@ -1149,6 +1156,7 @@
           "crashing",
           "created_at",
           "games",
+          "has_web_ui",
           "id",
           "kick_login",
           "last_error",
@@ -1165,7 +1173,6 @@
           "stores",
           "streamers",
           "twitch_username",
-          "ui_url",
           "update_available",
           "user_id"
         ]
@@ -1296,6 +1303,7 @@
         },
         "required": ["miner_type"]
       },
+      "UiSessionResponse": { "properties": { "url": { "type": "string" } }, "required": ["url"] },
       "OpenLoginRequest": {
         "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },
         "required": ["store"]
@@ -1680,9 +1688,10 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/LeftoverSize" }
           },
+          "set_aside_bytes": { "type": "integer", "format": "int64" },
           "build_cache_bytes": { "type": "integer", "format": "int64" }
         },
-        "required": ["bots", "build_cache_bytes", "images", "leftovers"]
+        "required": ["bots", "build_cache_bytes", "images", "leftovers", "set_aside_bytes"]
       },
       "LogEntry": {
         "properties": {
@@ -1720,6 +1729,7 @@
           "internet",
           "backup",
           "password",
+          "bot_ui",
           "bots",
           "updates"
         ]

@@ -1,13 +1,11 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { API_BASE_URL } from '../../api/config';
 import { AuthService } from '../../core/auth/auth.service';
 import { waitingStore } from '../attention';
 import { t } from '../i18n/i18n';
-import { InstancesService } from '../instances.service';
+import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance } from '../miner-types';
 import { storeName } from '../stores';
-import { ToastService } from '../toast.service';
 import { Button } from './button';
 import { Icon } from './icon';
 import { KickLogin } from './kick-login';
@@ -67,7 +65,7 @@ import { KickLogin } from './kick-login';
       @if (missingLogins(); as names) {
         <p class="text-sm">{{ t().storeLogin.missing(names) }}</p>
       }
-      @if (instance().ui_url || showsLogin() || showsHide()) {
+      @if (instance().has_web_ui || showsLogin() || showsHide()) {
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           @if (info().hasStoreLogins) {
             @if (showsLogin()) {
@@ -78,10 +76,10 @@ import { KickLogin } from './kick-login';
                 >{{ info().uiLabel }}</a
               >
             }
-          } @else if (instance().ui_url; as uiUrl) {
+          } @else if (instance().has_web_ui) {
             <app-button
               [variant]="mustOpenWebUi() ? 'primary' : 'secondary'"
-              (click)="openWebUi(uiUrl)"
+              (click)="list.openWebUi(instance().id)"
             >
               <app-icon name="external" />{{ info().uiLabel }}
             </app-button>
@@ -89,13 +87,13 @@ import { KickLogin } from './kick-login';
           @if (showsHide()) {
             <app-button
               variant="ghost"
-              [class.-ml-3]="!instance().ui_url && !showsLogin()"
+              [class.-ml-3]="!instance().has_web_ui && !showsLogin()"
               (click)="finishFirstSteps()"
               >{{ t().bot.hideSteps }}</app-button
             >
           }
         </div>
-        @if (instance().ui_url && !showsSteps() && info().uiHint; as hint) {
+        @if (instance().has_web_ui && !showsSteps() && info().uiHint; as hint) {
           <p class="text-xs text-muted">{{ hint }}</p>
         }
       }
@@ -104,9 +102,8 @@ import { KickLogin } from './kick-login';
 })
 export class InstanceSetup {
   protected readonly t = t;
-  private readonly instancesService = inject(InstancesService);
+  protected readonly list = inject(InstanceList);
   private readonly auth = inject(AuthService);
-  private readonly toast = inject(ToastService);
 
   readonly instance = input.required<Instance>();
 
@@ -167,22 +164,5 @@ export class InstanceSetup {
   protected finishFirstSteps(): void {
     localStorage.setItem(this.storageKey(), '');
     this.firstStepsDone.set(true);
-  }
-
-  protected openWebUi(uiUrl: string): void {
-    // Pop-up blockers only allow tabs that open directly on a click, i.e. before the request.
-    const tab = window.open('', '_blank');
-    if (!tab) {
-      this.toast.show(t().bot.popupBlocked, 'error');
-      return;
-    }
-    tab.opener = null;
-    this.instancesService.openUiSession(this.instance().id).then(
-      () => (tab.location.href = API_BASE_URL + uiUrl),
-      (error: Error) => {
-        tab.close();
-        this.toast.showError(error);
-      },
-    );
   }
 }

@@ -27,6 +27,8 @@ export function checkText({ id, level, names, value, ...check }: Check): string 
       return value === null ? texts.noBackup : formatDateTime(new Date(value * MILLISECONDS));
     case 'password':
       return level === 'ok' ? texts.passwordChanged : texts.passwordInUse;
+    case 'bot_ui':
+      return level === 'ok' ? texts.botUiFine : texts.botUiMissing;
     case 'bots':
       return level === 'ok' ? texts.botsFine : list;
     case 'updates':

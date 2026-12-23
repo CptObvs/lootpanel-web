@@ -72,9 +72,9 @@ export class InstancesService {
     return request(api.POST('/instances/{id}/login/confirm', path(id)));
   }
 
-  /** Allow this browser to open the instance's web UI, which cannot send the token. */
-  openUiSession(id: string): Promise<unknown> {
-    return request(api.POST('/instances/{id}/ui-session', path(id)));
+  /** Where to open the instance's web UI. The address only works for a minute, as it logs the browser in. */
+  async webUiUrl(id: string): Promise<string> {
+    return (await request(api.POST('/instances/{id}/ui-session', path(id)))).url;
   }
 
   stats(id: string): Promise<InstanceStats> {

@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { ClaimSettings, Instance } from '../../../shared/miner-types';
+import { SavedValue } from '../../../shared/components/saved-value';
 
 const HOURS_PER_DAY = 24;
 const INTERVALS = [6, 12, HOURS_PER_DAY, 48, 72, 168];
@@ -15,6 +16,7 @@ const DEFAULT_TIME = '18:00';
 /** When a bot looks for games and how it asks for logins. Every change is saved at once. */
 @Component({
   selector: 'app-claim-settings',
+  imports: [SavedValue],
   host: { class: 'block space-y-4 text-sm' },
   template: `
     <h2 class="panel-title">{{ t().options.schedule }}</h2>
@@ -25,19 +27,20 @@ const DEFAULT_TIME = '18:00';
           #schedule
           id="schedule"
           class="field"
+          [savedValue]="settings().daily_at ? daily : (chosen() ?? '')"
           [disabled]="saving()"
           (change)="saveSchedule(schedule.value)"
         >
-          <option value="" [selected]="!settings().daily_at && !chosen()">
+          <option value="">
             {{ label(shortest()) }}
           </option>
           @for (hours of longer(); track hours) {
-            <option [value]="hours" [selected]="!settings().daily_at && hours === chosen()">
+            <option [value]="hours">
               {{ label(hours) }}
             </option>
           }
           @if (canBeDaily()) {
-            <option [value]="daily" [selected]="!!settings().daily_at">
+            <option [value]="daily">
               {{ t().options.dailyAt }}
             </option>
           }
@@ -48,7 +51,7 @@ const DEFAULT_TIME = '18:00';
             type="time"
             class="field w-auto"
             [attr.aria-label]="t().options.time"
-            [value]="time"
+            [savedValue]="time"
             [disabled]="saving()"
             (change)="dailyAt.value && save({ daily_at: dailyAt.value })"
           />
@@ -65,7 +68,7 @@ const DEFAULT_TIME = '18:00';
           #box
           type="checkbox"
           class="size-5 shrink-0"
-          [checked]="settings()[name]"
+          [savedValue]="settings()[name]"
           [disabled]="saving()"
           (change)="toggle(name, box.checked)"
         />
@@ -78,11 +81,12 @@ const DEFAULT_TIME = '18:00';
         id="login-minutes"
         class="field"
         aria-describedby="login-minutes-hint"
+        [savedValue]="settings().login_minutes"
         [disabled]="saving()"
         (change)="save({ login_minutes: +loginMinutes.value })"
       >
         @for (minutes of loginMinuteOptions; track minutes) {
-          <option [value]="minutes" [selected]="minutes === settings().login_minutes">
+          <option [value]="minutes">
             {{ t().options.minutes(minutes) }}
           </option>
         }

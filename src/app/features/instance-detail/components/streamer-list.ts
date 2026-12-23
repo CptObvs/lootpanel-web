@@ -15,6 +15,7 @@ import { InstanceList } from '../../../shared/instance-list';
 import type { Instance, PointsSettings, StreamerPoints } from '../../../shared/miner-types';
 import { formatChange, formatNumber } from '../../../shared/numbers';
 import { addTwitchNames, invalidTwitchName, parseTwitchNames } from '../../../shared/twitch-names';
+import { SavedValue } from '../../../shared/components/saved-value';
 
 type Priority = PointsSettings['priority'];
 const PRIORITIES: Priority[] = ['list_order', 'fewest_points', 'most_points'];
@@ -26,7 +27,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
 /** Whom a points miner watches, and in which order. Every change is saved at once. */
 @Component({
   selector: 'app-streamer-list',
-  imports: [Button, FormField, FormRoot, Icon],
+  imports: [Button, FormField, FormRoot, Icon, SavedValue],
   host: { class: 'panel block overflow-hidden' },
   template: `
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4">
@@ -43,11 +44,12 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
             #select
             id="priority"
             class="field w-auto"
+            [savedValue]="priority() ?? 'list_order'"
             [disabled]="saving()"
             (change)="savePriority(select.value)"
           >
             @for (option of priorities; track option) {
-              <option [value]="option" [selected]="option === priority()">
+              <option [value]="option">
                 {{ t().twitch.priorities[option] }}
               </option>
             }

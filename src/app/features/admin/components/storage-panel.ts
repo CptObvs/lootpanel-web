@@ -59,16 +59,23 @@ const sum = (entries: { size_bytes: number }[]) =>
           <span>{{ t().storage.buildCache }}</span>
           <span class="ml-auto tabular-nums">{{ formatBytes(storage.build_cache_bytes) }}</span>
         </li>
+        @if (storage.set_aside_bytes > 0) {
+          <li class="flex min-h-9 items-center gap-3">
+            <span
+              >{{ t().storage.setAside }}
+              <span class="block text-xs text-muted">{{ t().storage.setAsideHint }}</span></span
+            >
+            <span class="ml-auto tabular-nums">{{ formatBytes(storage.set_aside_bytes) }}</span>
+          </li>
+        }
       </ul>
       <app-button
         class="mt-3"
         variant="secondary"
-        [disabled]="freeable() === 0"
+        [disabled]="!canCleanUp()"
         [loading]="cleaning()"
         (click)="askToCleanUp()"
-        >{{
-          freeable() > 0 ? t().storage.cleanUp(formatBytes(freeable())) : t().storage.clean
-        }}</app-button
+        >{{ canCleanUp() ? t().storage.cleanUpAction : t().storage.clean }}</app-button
       >
     } @else if (!usage.error()) {
       <app-loading-view />
@@ -118,9 +125,9 @@ export class StoragePanel {
       },
     ];
   });
-  protected readonly freeable = computed(() => {
+  protected readonly canCleanUp = computed(() => {
     const { leftovers = [], build_cache_bytes = 0 } = this.usage.value() ?? {};
-    return sum(leftovers) + build_cache_bytes;
+    return leftovers.length > 0 || build_cache_bytes > 0;
   });
 
   protected askToCleanUp(): void {

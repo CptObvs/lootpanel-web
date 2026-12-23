@@ -1,7 +1,7 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { api } from '../../api/client';
-import { request } from '../../api/request';
+import { api, HTTP_UNAUTHORIZED } from '../../api/client';
+import { ApiError, request } from '../../api/request';
 import type { components } from '../../api/schema';
 import {
   clearSession,
@@ -64,13 +64,14 @@ export class AuthService {
     return user;
   }
 
+  /** Only the server can say that a token is invalid. While it restarts, everybody stays logged in. */
   async validateToken(): Promise<boolean> {
     if (this.tokenValidated) return true;
     try {
       await this.fetchMe();
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      return !(error instanceof ApiError && error.status === HTTP_UNAUTHORIZED);
     }
   }
 

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { Instance, PointsSettings } from '../../../shared/miner-types';
+import { SavedValue } from '../../../shared/components/saved-value';
 
 const STRATEGIES: PointsSettings['bet_strategy'][] = [
   'smart',
@@ -22,6 +23,7 @@ const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
 /** What a points miner does besides watching. Every change is saved at once. */
 @Component({
   selector: 'app-points-settings',
+  imports: [SavedValue],
   host: { class: 'block' },
   template: `
     <h2 class="panel-title mb-3">{{ t().options.title }}</h2>
@@ -36,7 +38,7 @@ const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
             #box
             type="checkbox"
             class="size-5 shrink-0"
-            [checked]="settings()[name]"
+            [savedValue]="settings()[name]"
             [disabled]="saving()"
             (change)="toggle(name, box.checked)"
           />
@@ -50,11 +52,12 @@ const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
               #strategy
               id="bet-strategy"
               class="field"
+              [savedValue]="settings().bet_strategy"
               [disabled]="saving()"
               (change)="saveStrategy(strategy.value)"
             >
               @for (option of strategies; track option) {
-                <option [value]="option" [selected]="option === settings().bet_strategy">
+                <option [value]="option">
                   {{ t().options.betStrategies[option] }}
                 </option>
               }
@@ -72,7 +75,7 @@ const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
                 [id]="name"
                 [min]="limits[name].min"
                 [max]="limits[name].max"
-                [value]="settings()[name]"
+                [savedValue]="settings()[name]"
                 [disabled]="saving()"
                 [attr.aria-invalid]="isInvalid"
                 [attr.aria-describedby]="isInvalid ? name + '-error' : null"

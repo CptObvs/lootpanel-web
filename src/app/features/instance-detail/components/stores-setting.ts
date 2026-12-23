@@ -5,6 +5,7 @@ import { StorePicker } from '../../../shared/components/store-picker';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { ClaimSettings, FreeGames, GameStore, Instance } from '../../../shared/miner-types';
+import { SavedValue } from '../../../shared/components/saved-value';
 
 const SWITCHES = {
   epic: ['epic_dlcs', 'epic_android', 'epic_ios'],
@@ -16,7 +17,7 @@ type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
 /** The stores of a bot and what to claim there, with the accounts that are logged in there. */
 @Component({
   selector: 'app-stores-setting',
-  imports: [RouterLink, StorePicker],
+  imports: [RouterLink, SavedValue, StorePicker],
   host: { class: 'block' },
   template: `
     <div class="mb-3 flex items-baseline justify-between gap-3">
@@ -43,7 +44,7 @@ type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
                 <input
                   #box
                   type="checkbox"
-                  [checked]="settings()[name]"
+                  [savedValue]="settings()[name]"
                   [disabled]="saving()"
                   (change)="saveOption(name, box.checked)"
                 />
@@ -73,8 +74,11 @@ export class StoresSetting {
     () => this.auth.currentUser()?.id === this.instance().user_id,
   );
 
-  /** Falls back to the saved stores when saving fails, because the instance is loaded again. */
-  protected readonly selected = linkedSignal(() => this.instance().stores);
+  /** Falls back to the saved stores when saving fails. */
+  protected readonly selected = linkedSignal(() => {
+    this.list.failures();
+    return this.instance().stores;
+  });
   protected readonly saving = computed(() => this.list.isBusy(this.instance().id));
   protected readonly accountNames = computed(() =>
     Object.fromEntries(

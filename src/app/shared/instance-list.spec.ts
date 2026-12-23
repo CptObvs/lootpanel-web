@@ -13,6 +13,7 @@ describe('InstanceList', () => {
   const events = new Subject<InstanceEvent>();
   const response = new Subject<Instance>();
   let onServer: Instance[];
+  let answer: () => Promise<Instance[]>;
   let list: InstanceList;
 
   const statuses = () => list.instances().map(({ id, status }) => `${id} ${status}`);
@@ -21,6 +22,7 @@ describe('InstanceList', () => {
 
   beforeEach(async () => {
     onServer = [bot('a', 'stopped')];
+    answer = async () => onServer;
     TestBed.configureTestingModule({
       providers: [
         InstanceList,
@@ -28,7 +30,7 @@ describe('InstanceList', () => {
           provide: InstancesService,
           useValue: {
             events$: () => events,
-            list: async () => onServer,
+            list: () => answer(),
             control: () => firstValueFrom(response),
           },
         },
@@ -68,5 +70,19 @@ describe('InstanceList', () => {
     await settle();
     expect(list.isBusy('a')).toBe(false);
     expect(statuses()).toEqual(['a running']);
+  });
+
+  it('keeps events that arrive while the list is loading', async () => {
+    let send!: (list: Instance[]) => void;
+    answer = () => new Promise((resolve) => (send = resolve));
+    events.next({ type: 'changed', instance: bot('b', 'stopped') });
+    events.next({ type: 'changed', instance: bot('c', 'stopped') });
+    list.reload();
+    events.next({ type: 'changed', instance: bot('a', 'running') });
+    events.next({ type: 'deleted', id: 'b' });
+    events.next({ type: 'changed', instance: bot('d', 'starting') });
+    send([bot('a', 'stopped'), bot('b', 'stopped'), bot('c', 'running')]);
+    await settle();
+    expect(statuses()).toEqual(['a running', 'c running', 'd starting']);
   });
 });

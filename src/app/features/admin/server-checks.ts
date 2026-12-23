@@ -37,7 +37,8 @@ export class ServerChecks {
     effect((onCleanup) => {
       const isSearching = this.searchingUpdates();
       // The search for updates runs in the background.
-      if (this.updates.value()?.checking) {
+      if (this.updates.value()?.checking && !this.updates.isLoading()) {
+        // A failed poll changes nothing but the loading, and the next one is due as well.
         const timer = setTimeout(this.updates.reload, UPDATES_POLL_MS);
         onCleanup(() => clearTimeout(timer));
       }

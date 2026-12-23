@@ -3,7 +3,7 @@ import type { paths } from './schema';
 import { API_BASE_URL } from './config';
 import { clearSession, loadToken, onLogoutElsewhere } from './session';
 
-const HTTP_UNAUTHORIZED = 401;
+export const HTTP_UNAUTHORIZED = 401;
 const AUTH_HEADER = 'Authorization';
 const bearer = (token: string) => `Bearer ${token}`;
 

@@ -59,6 +59,7 @@ Der Container enthält [Caddy](https://caddyserver.com): Er liefert die App aus,
 | Variable          | Standard         | Bedeutung                                                   |
 | ----------------- | ---------------- | ----------------------------------------------------------- |
 | `SITE_ADDRESS`    | `:80`            | Domain (`miner.example.com`) oder Port (`:8080`)            |
+| `BOT_UI_PORT`     | `0`              | Öffentlicher Port nur für die Oberflächen der Bots          |
 | `API_ADDRESS`     | `127.0.0.1:8000` | Adresse des Backends                                        |
 | `TRUSTED_PROXIES` | leer             | Adressen weiterer Webserver davor, mit Leerzeichen getrennt |
 

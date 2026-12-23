@@ -930,7 +930,7 @@ export interface components {
       status: components['schemas']['InstanceStatus'];
       last_error: string | null;
       crashing: boolean;
-      ui_url: string | null;
+      has_web_ui: boolean;
       twitch_username: string | null;
       activation_code: string | null;
       activation_url: string | null;
@@ -1002,6 +1002,9 @@ export interface components {
       twitch_username?: string;
       streamers?: string[];
       stores?: components['schemas']['GameStore'][];
+    };
+    UiSessionResponse: {
+      url: string;
     };
     OpenLoginRequest: {
       store: components['schemas']['GameStore'];
@@ -1239,6 +1242,8 @@ export interface components {
       bots: components['schemas']['BotSize'][];
       leftovers: components['schemas']['LeftoverSize'][];
       /** Format: int64 */
+      set_aside_bytes: number;
+      /** Format: int64 */
       build_cache_bytes: number;
     };
     LogEntry: {
@@ -1267,6 +1272,7 @@ export interface components {
       | 'internet'
       | 'backup'
       | 'password'
+      | 'bot_ui'
       | 'bots'
       | 'updates';
     /** @enum {string} */
@@ -1476,12 +1482,14 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description No Content */
-      204: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': components['schemas']['UiSessionResponse'];
+        };
       };
     };
   };

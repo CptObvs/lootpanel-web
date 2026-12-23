@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { API_BASE_URL } from '../../api/config';
 import { AuthService } from '../../core/auth/auth.service';
 import { waitingStore } from '../../shared/attention';
 import { Button } from '../../shared/components/button';
@@ -16,20 +15,6 @@ import { InstanceList } from '../../shared/instance-list';
 import { STATUS_STYLE } from '../../shared/instance-status';
 import { InstancesService } from '../../shared/instances.service';
 import { storeName } from '../../shared/stores';
-
-const RETRY_MS = 500;
-const MAX_TRIES = 60;
-
-/** The container runs a moment before its browser can be seen. */
-async function waitUntilReachable(url: string, signal: AbortSignal): Promise<void> {
-  for (let tries = 0; tries < MAX_TRIES; tries++) {
-    const response = await fetch(url, { credentials: 'include', signal }).catch(() => null);
-    if (response?.ok) return;
-    signal.throwIfAborted();
-    await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
-  }
-  throw new Error(t().storeLogin.noBrowser);
-}
 
 /** Takes the user through the logins of a games bot: its browser, and next to it what to do. */
 @Component({
@@ -89,27 +74,25 @@ export class StoreLoginComponent {
     return this.next() ? 'choose' : 'done';
   });
 
-  /** Loaded again after each start, because every store has a browser of its own. */
+  /**
+   * Loaded again after each start, because every store has a browser of its own. Text, so that other changes of the
+   * bot do not interrupt the login.
+   */
+  private readonly run = computed(() => {
+    const { has_web_ui, last_started_at } = this.instance() ?? {};
+    return this.isOwner() && this.phase() === 'waiting' && has_web_ui
+      ? (last_started_at ?? '')
+      : undefined;
+  });
   private readonly session = resource({
-    params: () => {
-      const { ui_url, last_started_at } = this.instance() ?? {};
-      return this.isOwner() && this.phase() === 'waiting' && ui_url
-        ? { url: API_BASE_URL + ui_url, last_started_at }
-        : undefined;
-    },
-    loader: async ({ params: { url }, abortSignal }) => {
-      await this.service.openUiSession(this.id());
-      await waitUntilReachable(url, abortSignal);
-      return url;
-    },
+    params: () => this.run(),
+    loader: () => this.service.webUiUrl(this.id()),
   });
   protected readonly error = computed(() => this.session.error()?.message);
-  protected readonly browserUrl = computed(() =>
-    this.session.hasValue() ? this.session.value() : undefined,
-  );
   /** Our own server made this address, and Angular wants that confirmed for frames. */
-  protected readonly frameUrl = computed(() => {
-    const url = this.browserUrl();
-    return url && this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  });
+  protected readonly frameUrl = computed(() =>
+    this.session.hasValue()
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(this.session.value())
+      : undefined,
+  );
 }
