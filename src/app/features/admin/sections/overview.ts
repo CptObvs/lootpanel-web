@@ -32,8 +32,6 @@ const LEVEL_STYLE: Record<Check['level'], { icon: IconName; color: string }> = {
   ok: { icon: 'check', color: 'text-good' },
 };
 
-const FAILED_LEVELS: Check['level'][] = ['error', 'warning', 'unknown'];
-
 /** What the admin has to take care of, then key figures of the server. */
 @Component({
   selector: 'app-overview',
@@ -52,10 +50,8 @@ export class Overview {
 
   private readonly results = computed(() => this.checks.results.value()?.checks ?? []);
   protected readonly passed = computed(() => this.results().filter(({ level }) => level === 'ok'));
-  /** The worst first. */
-  protected readonly failed = computed(() =>
-    FAILED_LEVELS.flatMap((level) => this.results().filter((check) => check.level === level)),
-  );
+  /** The server sends the worst first. */
+  protected readonly failed = computed(() => this.results().filter(({ level }) => level !== 'ok'));
   /** Only the first problem that can be solved in the panel stands out. */
   protected readonly nextId = computed(() => this.failed().find(({ id }) => CHECK_LINKS[id])?.id);
 

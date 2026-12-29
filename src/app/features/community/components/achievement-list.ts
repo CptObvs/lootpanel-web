@@ -26,8 +26,8 @@ import { achievementsOf, TIERS } from '../achievements';
                 item.tier > 0 ? t().community.tiers[tiers[item.tier - 1]] : ''
               }}</span>
             </p>
-            <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-              <div class="h-full rounded-full bg-brand" [style.width.%]="item.percent"></div>
+            <div class="progress mt-1" aria-hidden="true">
+              <div [style.width.%]="item.percent"></div>
             </div>
             <p class="mt-1 text-xs text-muted tabular-nums">
               {{ formatNumber(item.value)

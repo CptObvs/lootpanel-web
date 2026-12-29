@@ -1,9 +1,23 @@
 import { Component, input } from '@angular/core';
+import { type FieldTree, maxLength, pattern, required, schema } from '@angular/forms/signals';
 import { APP_NAME } from '../../shared/app-name';
 import { ErrorView } from '../../shared/components/error-view';
 import { Preferences } from '../../shared/components/preferences';
 import { Sprite } from '../../shared/components/sprite';
 import { t } from '../../shared/i18n/i18n';
+
+/** Same as in the backend. */
+const MAX_NOTE_LENGTH = 300;
+
+/** What a guest writes to the admins. */
+export const noteSchema = schema<string>((path) => {
+  required(path);
+  pattern(path, /\S/);
+  maxLength(path, MAX_NOTE_LENGTH);
+});
+
+export const isWrong = (field: FieldTree<string>): boolean =>
+  field().touched() && field().invalid();
 
 /** Frame of the pages for guests: the loot rains into the chest next to the form. */
 @Component({

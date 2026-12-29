@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
 import { captchaStore, waitingStore } from '../attention';
 import { t } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
@@ -105,7 +104,6 @@ import { KickLogin } from './kick-login';
 export class InstanceSetup {
   protected readonly t = t;
   protected readonly list = inject(InstanceList);
-  private readonly auth = inject(AuthService);
 
   readonly instance = input.required<Instance>();
 
@@ -114,9 +112,7 @@ export class InstanceSetup {
   protected readonly hasCaptcha = computed(() => !!captchaStore(this.instance()));
 
   /** Admins cannot open the web UIs of others: the pages could steal their login. */
-  protected readonly isOwner = computed(
-    () => this.auth.currentUser()?.id === this.instance().user_id,
-  );
+  protected readonly isOwner = computed(() => this.list.isOwn(this.instance()));
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   /** Games claimers have a login page instead. */
   protected readonly opensWebUi = computed(

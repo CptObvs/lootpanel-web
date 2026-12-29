@@ -36,7 +36,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
         <div
           class="grid grid-cols-3 gap-3"
           role="radiogroup"
-          [attr.aria-label]="t().twitch.subtitle"
+          [attr.aria-label]="t().twitch.platform"
         >
           @for (option of platforms; track option) {
             <label class="choice flex-col gap-2 text-center">
@@ -55,18 +55,26 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
 
         <div class="space-y-2">
           @if (types().length > 1) {
-            <div class="space-y-2" role="radiogroup" [attr.aria-label]="t().twitch.kind">
+            <div
+              class="grid grid-cols-2 gap-3"
+              role="radiogroup"
+              [attr.aria-label]="t().twitch.subtitle"
+            >
               @for (option of types(); track option) {
-                <label class="choice gap-3">
+                <label class="choice flex-col gap-2 text-center">
                   <input
                     type="radio"
                     class="sr-only"
                     [value]="option"
                     [formField]="form.minerType"
                   />
-                  <app-sprite class="size-10 shrink-0" [name]="info(option).sprite" />
+                  <span class="flex gap-1">
+                    @for (sprite of info(option).collects; track sprite) {
+                      <app-sprite class="size-10" [name]="sprite" />
+                    }
+                  </span>
                   <span>
-                    <span class="block font-semibold">{{ info(option).label }}</span>
+                    <span class="block font-semibold">{{ info(option).kind }}</span>
                     <span class="block text-xs text-muted">{{ info(option).description }}</span>
                   </span>
                 </label>
@@ -75,13 +83,11 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           } @else {
             <p class="text-muted">{{ chosen().description }}</p>
           }
-          @if (chosen().homepage; as homepage) {
-            <p class="text-xs text-muted">
-              {{ t().twitch.runsOn }}
-              <a [href]="homepage" target="_blank" rel="noopener" class="link">{{
-                homepage.split('/').at(-1)
-              }}</a>
-            </p>
+          @if (overlaps()) {
+            <p class="text-sm text-warn" role="status">{{ t().twitch.overlaps }}</p>
+          }
+          @if (chosen().hasDrops) {
+            <p class="text-muted">{{ t().twitch.gamesLater }}</p>
           }
         </div>
 
@@ -92,9 +98,11 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
               id="twitch-username"
               type="text"
               autocapitalize="none"
+              aria-describedby="login-hint"
               [formField]="form.twitchUsername"
               class="field"
             />
+            <p id="login-hint" class="mt-1 text-xs text-muted">{{ t().twitch.loginLater }}</p>
           </div>
           <div>
             <label for="streamers" class="field-label">{{ t().twitch.whomToWatch }}</label>
@@ -132,6 +140,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
 export class CreateInstanceDialog {
   /** The type that is chosen first. */
   readonly type = input.required<string>();
+  readonly ownTypes = input.required<string[]>();
   readonly loading = input(false);
   readonly error = input('');
   readonly close = output<void>();
@@ -151,6 +160,12 @@ export class CreateInstanceDialog {
   );
   protected readonly chosen = computed(() => botTypeInfo(this.form.minerType().value()));
   protected readonly types = computed(() => typesOf(this.chosen().platform));
+  /** Both types for Twitch claim drops, which few users expect. */
+  protected readonly overlaps = computed(() =>
+    this.types().some(
+      (type) => type !== this.form.minerType().value() && this.ownTypes().includes(type),
+    ),
+  );
   protected readonly stores = signal<GameStore[]>(DEFAULT_STORES);
   protected readonly validationError = linkedSignal({
     source: () => this.form.minerType().value(),

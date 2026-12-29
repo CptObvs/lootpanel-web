@@ -1,6 +1,6 @@
 import { Component, output, signal } from '@angular/core';
-import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
-import { USERNAME } from '../../../core/auth/username';
+import { apply, form, FormField, FormRoot } from '@angular/forms/signals';
+import { usernameSchema } from '../../../core/auth/username';
 import { Button } from '../../../shared/components/button';
 import { Modal } from '../../../shared/components/modal';
 import { t } from '../../../shared/i18n/i18n';
@@ -46,8 +46,7 @@ export class NewUserDialog {
   protected readonly form = form(
     signal({ username: '' }),
     (path) => {
-      required(path.username);
-      pattern(path.username, USERNAME);
+      apply(path.username, usernameSchema);
     },
     { submission: { action: async (field) => this.created.emit(field.username().value()) } },
   );

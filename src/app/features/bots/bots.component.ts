@@ -69,6 +69,8 @@ export class BotsComponent {
   /** The type chosen first in the dialog for a new bot, null while it is closed. */
   protected readonly createType = signal<string | null>(null);
 
+  protected readonly ownTypes = computed(() => this.list.own().map((bot) => bot.miner_type));
+
   protected create(body: InstanceCreate): void {
     this.list.create(body, () => this.createType.set(null));
   }

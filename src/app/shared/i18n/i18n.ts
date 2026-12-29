@@ -1,4 +1,5 @@
-import { computed, signal } from '@angular/core';
+import { computed } from '@angular/core';
+import { storedChoice } from '../stored-choice';
 import { de } from './de';
 import { en } from './en';
 
@@ -8,25 +9,12 @@ const MESSAGES = { de, en } satisfies Record<string, Messages>;
 export type Language = keyof typeof MESSAGES;
 export const LANGUAGES = Object.keys(MESSAGES) as Language[];
 
-const STORAGE_KEY = 'language';
-
-const isLanguage = (value: string | null): value is Language =>
-  value !== null && Object.hasOwn(MESSAGES, value);
-
-function initialLanguage(): Language {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (isLanguage(saved)) return saved;
-  const [preferred] = navigator.language.split('-');
-  return isLanguage(preferred) ? preferred : 'en';
-}
-
-const current = signal(initialLanguage());
-export const language = current.asReadonly();
-
-export function setLanguage(value: Language): void {
-  localStorage.setItem(STORAGE_KEY, value);
-  current.set(value);
-}
+const [preferred] = navigator.language.split('-');
+export const { value: language, set: setLanguage } = storedChoice(
+  'language',
+  LANGUAGES,
+  LANGUAGES.find((option) => option === preferred) ?? 'en',
+);
 
 /** The texts in the chosen language, e.g. `t().common.save`. Everything that reads them updates. */
 export const t = computed<Messages>(() => MESSAGES[language()]);
@@ -36,5 +24,9 @@ export const locale = computed(() =>
   navigator.language.startsWith(language()) ? navigator.language : language(),
 );
 
-/** The server speaks English. Messages without a translation stay as they are. */
-export const translateServerMessage = (message: string): string => t().server[message] ?? message;
+/** The server speaks English. Messages without a translation stay as they are. A "#" stands for a number. */
+export function translateServerMessage(message: string): string {
+  const { server } = t();
+  const [number = ''] = /\d+/.exec(message) ?? [];
+  return server[message] ?? server[message.replace(number, '#')]?.replace('#', number) ?? message;
+}

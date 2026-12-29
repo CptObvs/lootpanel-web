@@ -1,7 +1,9 @@
-import { locale } from './i18n/i18n';
+import { sinceFirstValue } from './bars';
 import type { Bar } from './components/bar-chart';
+import { DAY_MS } from './dates';
+import { locale } from './i18n/i18n';
 
-const DAY_MS = 86_400_000;
+const CHART_MONTHS = 12;
 
 /** How many of these times are in the last days. */
 export function countSince(times: string[], days: number, now = Date.now()): number {
@@ -35,6 +37,10 @@ export function countByMonth(times: string[], months: number, now = new Date()):
     value,
   }));
 }
+
+/** For charts: a bar for each month of the last year, without the empty ones before the first value. */
+export const recentMonths = (times: string[]): Bar[] =>
+  sinceFirstValue(countByMonth(times, CHART_MONTHS));
 
 /** A day without a time, e.g. 2026-01-31. */
 export const formatDay = (day: string): string =>

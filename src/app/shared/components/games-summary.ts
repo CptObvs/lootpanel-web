@@ -1,9 +1,8 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
-import { sinceFirstValue } from '../bars';
 import { filterGames, sortGames } from '../game-selection';
 import { t } from '../i18n/i18n';
 import type { Instance } from '../miner-types';
-import { countByMonth, countSince } from '../periods';
+import { countSince, recentMonths } from '../periods';
 import { injectFreeGames } from '../results';
 import { storeName } from '../stores';
 import { BarChart, hasSeveral } from './bar-chart';
@@ -61,6 +60,6 @@ export class GamesSummary {
   protected readonly claimed = computed(() => filterGames(this.loot.games(), 'claimed'));
   protected readonly latest = computed(() => sortGames(this.claimed(), 'newest').slice(0, LATEST));
   private readonly times = computed(() => this.claimed().flatMap(({ time }) => time ?? []));
-  protected readonly months = computed(() => sinceFirstValue(countByMonth(this.times(), 12)));
+  protected readonly months = computed(() => recentMonths(this.times()));
   protected readonly thisWeek = computed(() => countSince(this.times(), 7));
 }

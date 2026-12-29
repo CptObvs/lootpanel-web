@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { HOUR_MS, MINUTE_MS } from '../dates';
 import { InstanceList } from '../instance-list';
 import type { Instance } from '../miner-types';
 import { TimeLeft } from './time-left';
-
-const HOUR = 3_600_000;
 
 describe('TimeLeft', () => {
   const control = vi.fn();
@@ -12,7 +11,7 @@ describe('TimeLeft', () => {
       providers: [{ provide: InstanceList, useValue: { isBusy: () => false, control } }],
     });
     const fixture = TestBed.createComponent(TimeLeft);
-    const expires_at = hours && new Date(Date.now() + hours * HOUR + 60_000).toISOString();
+    const expires_at = hours && new Date(Date.now() + hours * HOUR_MS + MINUTE_MS).toISOString();
     fixture.componentRef.setInput('instance', {
       id: 'a',
       status,

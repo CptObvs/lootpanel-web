@@ -209,6 +209,15 @@
     fill: var(--logo);
   }
 
+  /* How far something is. The element inside has the width. */
+  .progress {
+    @apply h-1.5 overflow-hidden rounded-full bg-raised;
+
+    > div {
+      @apply h-full rounded-full bg-brand;
+    }
+  }
+
   /* An option of a dialog, with a radio button that only screen readers see. */
   .choice {
     @apply flex cursor-pointer items-center rounded-lg border border-line p-3 transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand;

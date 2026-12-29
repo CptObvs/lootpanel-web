@@ -1,6 +1,5 @@
 /** All texts of the app. The type of the other languages, too, so none can miss a text. */
 export const en = {
-  language: 'English',
   tagline: 'Channel points, drops and games',
   common: {
     showLess: 'Show less',
@@ -60,19 +59,20 @@ export const en = {
   platforms: {
     twitch: { name: 'Twitch', offers: 'Channel points and drops' },
     kick: { name: 'Kick', offers: 'Drops' },
-    games: { name: 'Games', offers: 'Free games from Epic, GOG and more' },
+    games: { name: 'Free games', offers: 'From Epic, GOG and more' },
   },
   bots: {
     TwitchPointsMiner: {
-      label: 'Twitch Points',
-      description: 'Watches your streamers and collects channel points.',
+      label: 'Twitch Points + Drops',
+      kind: 'Points + drops',
+      description: 'From your streamers',
       firstSteps: ['A Twitch code appears here in about a minute.'],
       uiLabel: '',
     },
     TwitchDropsMiner: {
-      label: 'Twitch Drops',
-      description:
-        'Only for drops. Finds the streams itself and moves on when somebody goes offline.',
+      label: 'Twitch Drops only',
+      kind: 'Drops only',
+      description: 'For your games',
       firstSteps: ['Log in to Twitch', 'Pick your games'],
       uiLabel: 'Open miner',
     },
@@ -137,10 +137,12 @@ export const en = {
   },
   twitch: {
     subtitle: 'What do you want to collect?',
-    kind: 'Kind of bot',
-    runsOn: 'Runs on',
+    platform: 'Platform',
+    overlaps: 'You already have a Twitch bot that claims drops. One is usually enough.',
     new: 'New bot',
     twitchName: 'Your Twitch name',
+    loginLater: 'You log in afterwards.',
+    gamesLater: 'You log in and pick games afterwards.',
     streamers: 'Streamers',
     streamersPlaceholder: 'xqc, theburntpeanut, …',
     noStreamers: 'No streamers yet.',
@@ -148,7 +150,7 @@ export const en = {
     add: 'Add',
     remove: (name: string) => `Remove ${name}`,
     moveToTop: (name: string) => `Move ${name} to the top`,
-    whomToWatch: 'Who should it watch?',
+    whomToWatch: 'Which streamers?',
     streamersHint: 'Names or links, most important first.',
     nameOrLink: 'Name or link',
     twoAtOnce: 'Twitch only counts two streams at a time.',

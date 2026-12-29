@@ -1,24 +1,12 @@
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
-import {
-  apply,
-  applyWhen,
-  type FieldTree,
-  form,
-  FormField,
-  FormRoot,
-  maxLength,
-  pattern,
-  required,
-} from '@angular/forms/signals';
+import { apply, applyWhen, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { newPasswordSchema, passwordRule } from '../../core/auth/password-rules';
-import { USERNAME } from '../../core/auth/username';
+import { usernameSchema } from '../../core/auth/username';
 import { Button } from '../../shared/components/button';
-import { AuthPage } from './auth-page';
+import { AuthPage, isWrong, noteSchema } from './auth-page';
 import { t } from '../../shared/i18n/i18n';
-
-const MAX_NOTE_LENGTH = 300;
 
 @Component({
   selector: 'app-register',
@@ -45,8 +33,7 @@ export class RegisterComponent {
       note: '',
     })),
     (path) => {
-      required(path.username);
-      pattern(path.username, USERNAME);
+      apply(path.username, usernameSchema);
       apply(path.password, newPasswordSchema);
       applyWhen(
         path,
@@ -56,17 +43,13 @@ export class RegisterComponent {
       applyWhen(
         path,
         ({ value }) => value().hasNoCode,
-        (request) => {
-          required(request.note);
-          pattern(request.note, /\S/);
-          maxLength(request.note, MAX_NOTE_LENGTH);
-        },
+        (request) => apply(request.note, noteSchema),
       );
     },
     { submission: { action: () => this.register() } },
   );
 
-  protected readonly isWrong = (field: FieldTree<string>) => field().touched() && field().invalid();
+  protected readonly isWrong = isWrong;
 
   private async register(): Promise<void> {
     this.error.set('');

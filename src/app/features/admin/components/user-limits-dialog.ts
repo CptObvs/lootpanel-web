@@ -24,14 +24,24 @@ const MAX_LIMIT = 1000;
             type="number"
             aria-describedby="limit-bots-hint"
             [formField]="form.bots"
+            [attr.aria-invalid]="form.bots().invalid()"
             class="field"
           />
           <p id="limit-bots-hint" class="mt-1 text-xs text-muted">{{ t().admin.botLimitHint }}</p>
         </div>
         <div>
           <label for="limit-invites" class="field-label">{{ t().admin.inviteLimit }}</label>
-          <input id="limit-invites" type="number" [formField]="form.invites" class="field" />
+          <input
+            id="limit-invites"
+            type="number"
+            [formField]="form.invites"
+            [attr.aria-invalid]="form.invites().invalid()"
+            class="field"
+          />
         </div>
+        @if (form().invalid()) {
+          <p class="text-sm text-bad" role="alert">{{ t().rules.range(0, maxLimit) }}</p>
+        }
         <div class="flex justify-end gap-2">
           <app-button variant="secondary" (click)="dialog.close()">{{
             t().common.cancel
@@ -44,6 +54,7 @@ const MAX_LIMIT = 1000;
 })
 export class UserLimitsDialog {
   protected readonly t = t;
+  protected readonly maxLimit = MAX_LIMIT;
   readonly user = input.required<User>();
   readonly saved = output<UserLimits>();
   readonly close = output<void>();

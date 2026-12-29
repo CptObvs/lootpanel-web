@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
 import { InstanceList } from '../instance-list';
 import type { Instance } from '../miner-types';
 import { InstanceSetup } from './instance-setup';
@@ -8,11 +7,7 @@ import { InstanceSetup } from './instance-setup';
 describe('InstanceSetup', () => {
   const show = (store_logins: Instance['store_logins']) => {
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: { currentUser: () => ({ id: 'u' }) } },
-        { provide: InstanceList, useValue: {} },
-      ],
+      providers: [provideRouter([]), { provide: InstanceList, useValue: { isOwn: () => true } }],
     });
     const fixture = TestBed.createComponent(InstanceSetup);
     fixture.componentRef.setInput('instance', {

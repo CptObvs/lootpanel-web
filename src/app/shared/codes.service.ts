@@ -3,21 +3,17 @@ import { api } from '../api/client';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
 import { AuthService } from '../core/auth/auth.service';
-import { t } from './i18n/i18n';
+import { formatHours, HOURS_PER_DAY } from './dates';
 import { lastingResource } from './lasting-resource';
 
 export type Code = components['schemas']['InviteCodeResponse'];
 
-const HOURS_PER_DAY = 24;
 const EXPIRY_HOURS = [1, 6, 12, 24, 48, 7 * HOURS_PER_DAY];
 /** Text, because it is the value of a select. */
 export const DEFAULT_EXPIRY_HOURS = '24';
 
 export const expiryOptions = computed(() =>
-  EXPIRY_HOURS.map((value) => ({
-    value,
-    label: value > HOURS_PER_DAY ? t().codes.days(value / HOURS_PER_DAY) : t().codes.hours(value),
-  })),
+  EXPIRY_HOURS.map((value) => ({ value, label: formatHours(value) })),
 );
 
 /** Opens the registration with the code filled in. */

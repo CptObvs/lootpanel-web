@@ -1,11 +1,10 @@
 {
   "name": "lootpanel-web",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "gen-api": "openapi-typescript openapi.json -o src/app/api/schema.d.ts && prettier --write src/app/api/schema.d.ts",
     "format": "prettier --write \"src/**/*.{ts,html,css,json}\" \"*.{json,mjs}\"",

@@ -44,10 +44,14 @@
 				Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src {host}:{$BOT_UI_PORT:0}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 				X-Content-Type-Options nosniff
 				Referrer-Policy no-referrer
-				Cache-Control "no-cache"
+				# Only where nothing else is set, see @assets.
+				?Cache-Control "no-cache"
 			}
 			# File names contain a hash of their content.
-			@assets path_regexp -[A-Z0-9]{8}\.(js|css)$
+			@assets {
+				path_regexp -[\w-]{8}\.(js|css|woff2)$
+				file
+			}
 			header @assets Cache-Control "public, max-age=31536000, immutable"
 		}
 	}

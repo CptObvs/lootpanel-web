@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { type FieldTree, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Button } from '../../shared/components/button';
-import { AuthPage } from './auth-page';
+import { AuthPage, isWrong } from './auth-page';
 import { t } from '../../shared/i18n/i18n';
 
 @Component({
@@ -26,7 +26,7 @@ export class LoginComponent {
     { submission: { action: () => this.login() } },
   );
 
-  protected readonly isWrong = (field: FieldTree<string>) => field().touched() && field().invalid();
+  protected readonly isWrong = isWrong;
 
   private async login(): Promise<void> {
     this.error.set('');

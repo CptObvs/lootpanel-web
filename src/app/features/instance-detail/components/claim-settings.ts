@@ -1,10 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { formatHours, HOURS_PER_DAY } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { ClaimSettings, Instance } from '../../../shared/miner-types';
 import { SavedValue } from '../../../shared/components/saved-value';
 
-const HOURS_PER_DAY = 24;
 const INTERVALS = [6, 12, HOURS_PER_DAY, 48, 72, 168];
 const SWITCHES = ['search_on_start', 'login_messages'] as const;
 const LOGIN_MINUTES = [5, 15, 30, 60, 120];
@@ -70,6 +70,7 @@ const DEFAULT_TIME = '18:00';
           #box
           type="checkbox"
           class="switch"
+          role="switch"
           [savedValue]="settings()[name]"
           [disabled]="saving()"
           (change)="toggle(name, box.checked)"
@@ -114,10 +115,7 @@ export class ClaimSettingsForm {
   protected readonly canBeDaily = computed(() => this.shortest() <= HOURS_PER_DAY);
 
   protected label(hours: number): string {
-    const isWholeDays = hours > HOURS_PER_DAY && hours % HOURS_PER_DAY === 0;
-    return t().options.every(
-      isWholeDays ? t().codes.days(hours / HOURS_PER_DAY) : t().codes.hours(hours),
-    );
+    return t().options.every(formatHours(hours));
   }
 
   protected saveSchedule(value: string): void {

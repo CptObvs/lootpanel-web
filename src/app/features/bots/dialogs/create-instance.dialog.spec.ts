@@ -6,12 +6,13 @@ import { CreateInstanceDialog } from './create-instance.dialog';
 describe('CreateInstanceDialog', () => {
   const created: InstanceCreate[] = [];
 
-  async function open(type: string) {
+  async function open(type: string, ownTypes: string[] = []) {
     // jsdom cannot open dialogs.
     HTMLDialogElement.prototype.showModal = () => {};
     created.length = 0;
     const fixture = TestBed.createComponent(CreateInstanceDialog);
     fixture.componentRef.setInput('type', type);
+    fixture.componentRef.setInput('ownTypes', ownTypes);
     fixture.componentInstance.created.subscribe((body) => created.push(body));
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
@@ -38,6 +39,13 @@ describe('CreateInstanceDialog', () => {
     await submit();
     expect(created).toEqual([]);
     expect(page.querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('tells users that one Twitch bot already claims drops', async () => {
+    const hint = async (ownTypes: string[]) =>
+      (await open('TwitchDropsMiner', ownTypes)).page.querySelector('[role=status]');
+    expect(await hint(['TwitchPointsMiner'])).not.toBeNull();
+    expect(await hint(['TwitchDropsMiner', 'KickDropsMiner'])).toBeNull();
   });
 
   it('needs a Twitch name to collect points, but nothing for drops', async () => {

@@ -1,7 +1,6 @@
 import type { Messages } from './i18n';
 
 export const de: Messages = {
-  language: 'Deutsch',
   tagline: 'Kanalpunkte, Drops und Spiele',
   common: {
     showLess: 'Weniger anzeigen',
@@ -61,18 +60,20 @@ export const de: Messages = {
   platforms: {
     twitch: { name: 'Twitch', offers: 'Kanalpunkte und Drops' },
     kick: { name: 'Kick', offers: 'Drops' },
-    games: { name: 'Games', offers: 'Gratis-Spiele von Epic, GOG und mehr' },
+    games: { name: 'Gratis-Spiele', offers: 'Von Epic, GOG und mehr' },
   },
   bots: {
     TwitchPointsMiner: {
-      label: 'Twitch Punkte',
-      description: 'Schaut deinen Streamern zu und sammelt Kanalpunkte.',
+      label: 'Twitch Punkte + Drops',
+      kind: 'Punkte + Drops',
+      description: 'Von deinen Streamern',
       firstSteps: ['In etwa einer Minute erscheint hier ein Twitch-Code.'],
       uiLabel: '',
     },
     TwitchDropsMiner: {
-      label: 'Twitch Drops',
-      description: 'Sammelt Drops und findet passende Streams selbst.',
+      label: 'Twitch nur Drops',
+      kind: 'Nur Drops',
+      description: 'Für deine Spiele',
       firstSteps: ['Bei Twitch einloggen', 'Spiele aussuchen'],
       uiLabel: 'Miner öffnen',
     },
@@ -136,10 +137,12 @@ export const de: Messages = {
   },
   twitch: {
     subtitle: 'Was möchtest du sammeln?',
-    kind: 'Bot-Typ',
-    runsOn: 'Läuft mit',
+    platform: 'Plattform',
+    overlaps: 'Du hast schon einen Twitch-Bot, der Drops holt. Meistens reicht einer.',
     new: 'Neuer Bot',
     twitchName: 'Dein Twitch-Name',
+    loginLater: 'Einloggen kommt danach.',
+    gamesLater: 'Einloggen und Spiele aussuchen kommt danach.',
     streamers: 'Streamer',
     streamersPlaceholder: 'papaplatte, montanablack88, …',
     noStreamers: 'Noch keine Streamer.',
@@ -147,7 +150,7 @@ export const de: Messages = {
     add: 'Hinzufügen',
     remove: (name) => `${name} entfernen`,
     moveToTop: (name) => `${name} ganz nach oben`,
-    whomToWatch: 'Wem soll er zuschauen?',
+    whomToWatch: 'Welche Streamer?',
     streamersHint: 'Namen oder Links, die wichtigsten zuerst.',
     nameOrLink: 'Name oder Link',
     twoAtOnce: 'Twitch zählt nur zwei Streams gleichzeitig.',
@@ -725,8 +728,10 @@ export const de: Messages = {
     copy: 'Kopieren hat nicht geklappt.',
   },
   server: {
+    'Invite code limit reached (#). Delete unused codes or ask an admin to increase your limit.':
+      'Deine Einladungen sind verbraucht (#). Lösche unbenutzte Codes oder bitte einen Admin um mehr.',
     'Web app': 'Weboberfläche',
-    'GitHub refused the request (403)': 'GitHub lehnt gerade ab. Versuch es später noch einmal.',
+    'GitHub refused the request (#)': 'GitHub lehnt gerade ab. Versuch es später noch einmal.',
     'The bot did not respond any more': 'Der Bot hat nicht mehr reagiert.',
     'No browser could be reached': 'Kein Browser war erreichbar.',
     'No login is open': 'Es ist gerade kein Login offen.',
@@ -787,8 +792,8 @@ export const de: Messages = {
     'The bot did not answer in time': 'Der Bot hat nicht rechtzeitig geantwortet.',
     'The bot is not running': 'Der Bot läuft nicht.',
     'The server was restarted meanwhile.': 'Der Server wurde zwischendurch neu gestartet.',
-    'The server was restarted meanwhile. Start the bot again.':
-      'Der Server wurde zwischendurch neu gestartet. Starte den Bot noch mal.',
+    'The bot was deleted': 'Dieser Bot wurde gelöscht.',
+    'The bot stopped with exit code #': 'Der Bot wurde mit Exit-Code # beendet.',
     'The bot crashed too often and was stopped. The console shows why.':
       'Der Bot ist zu oft abgestürzt und wurde gestoppt. Den Grund zeigt die Konsole.',
   },

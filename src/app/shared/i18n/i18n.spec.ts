@@ -14,5 +14,8 @@ describe('i18n', () => {
     setLanguage('de');
     expect(translateServerMessage('This is the last admin')).toBe('Das ist der letzte Admin.');
     expect(translateServerMessage('Something new')).toBe('Something new');
+    expect(translateServerMessage('The bot stopped with exit code 137')).toBe(
+      'Der Bot wurde mit Exit-Code 137 beendet.',
+    );
   });
 });

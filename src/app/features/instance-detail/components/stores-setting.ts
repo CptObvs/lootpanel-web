@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
 import { StorePicker } from '../../../shared/components/store-picker';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
@@ -47,6 +46,7 @@ type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
                 #box
                 type="checkbox"
                 class="switch"
+                role="switch"
                 [savedValue]="settings()[name]"
                 [disabled]="saving()"
                 (change)="saveOption(name, box.checked)"
@@ -70,10 +70,7 @@ export class StoresSetting {
   readonly settings = input.required<ClaimSettings>();
   readonly accounts = input.required<FreeGames['accounts']>();
   protected readonly t = t;
-  private readonly auth = inject(AuthService);
-  protected readonly isOwner = computed(
-    () => this.auth.currentUser()?.id === this.instance().user_id,
-  );
+  protected readonly isOwner = computed(() => this.list.isOwn(this.instance()));
 
   /** Falls back to the saved stores when saving fails. */
   protected readonly selected = linkedSignal(() => {

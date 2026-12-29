@@ -10,6 +10,9 @@ import { TableSort, timeOf } from '../../../shared/table-sort';
 import { countBots } from '../bot-counts';
 import { ActionMenu } from './action-menu';
 
+/** With more users than this they can be searched. */
+const MAX_WITHOUT_SEARCH = 5;
+
 export type UserAction = 'limits' | 'password' | 'role' | 'blocked' | 'delete';
 
 @Component({
@@ -27,17 +30,19 @@ export class UserList {
   readonly users = input.required<User[]>();
   readonly action = output<{ action: UserAction; user: User }>();
 
+  protected readonly isUnlimited = ({ permissions }: User) => permissions.includes('unlimited');
   protected readonly sort = new TableSort<User>({
     username: (user) => user.username,
     role: (user) => t().admin.roles[user.role],
     bots: (user) => this.botCounts()?.get(user.id)?.total ?? 0,
-    invites: (user) => (user.role === 'admin' ? Infinity : user.max_invite_codes),
+    invites: (user) => (this.isUnlimited(user) ? Infinity : user.max_invite_codes),
     lastSeen: (user) => timeOf(user.last_seen_at),
     created: (user) => timeOf(user.created_at),
   });
   protected readonly filter = form(signal(''));
+  protected readonly showsSearch = computed(() => this.users().length > MAX_WITHOUT_SEARCH);
   protected readonly visibleUsers = computed(() => {
-    const query = this.filter().value().trim().toLowerCase();
+    const query = this.showsSearch() ? this.filter().value().trim().toLowerCase() : '';
     return this.sort.apply(
       this.users().filter((user) => user.username.toLowerCase().includes(query)),
     );
@@ -56,7 +61,7 @@ export class UserList {
     // Your own password is changed in the settings.
     if (user.id === this.currentUser()?.id) return [role];
     return [
-      ...(user.role === 'admin' ? [] : [{ id: 'limits', label: texts.changeLimits } as const]),
+      ...(this.isUnlimited(user) ? [] : [{ id: 'limits', label: texts.changeLimits } as const]),
       { id: 'password', label: texts.resetPassword },
       role,
       { id: 'blocked', label: user.blocked ? texts.unban : texts.ban },

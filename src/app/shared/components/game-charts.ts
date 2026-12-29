@@ -1,15 +1,12 @@
 import { Component, computed, input } from '@angular/core';
-import { sinceFirstValue } from '../bars';
 import { filterGames } from '../game-selection';
 import { t } from '../i18n/i18n';
 import type { FreeGame } from '../miner-types';
-import { countBy, countByMonth } from '../periods';
+import { countBy, recentMonths } from '../periods';
 import { storeName } from '../stores';
 import { BarChart } from './bar-chart';
 import { GameFigures } from './game-figures';
 import { Ranking } from './ranking';
-
-const MONTHS = 12;
 
 /** Found games in numbers: how many, when and where. */
 @Component({
@@ -31,12 +28,7 @@ export class GameCharts {
   readonly games = input.required<FreeGame[]>();
   protected readonly claimed = computed(() => filterGames(this.games(), 'claimed'));
   protected readonly months = computed(() =>
-    sinceFirstValue(
-      countByMonth(
-        this.claimed().flatMap(({ time }) => time ?? []),
-        MONTHS,
-      ),
-    ),
+    recentMonths(this.claimed().flatMap(({ time }) => time ?? [])),
   );
   protected readonly stores = computed(() =>
     countBy(this.claimed().map(({ store }) => store)).map(([store, value]) => ({

@@ -1,12 +1,15 @@
 # <img src="public/logo.svg" width="32" alt=""> LootPanel Web
 
+_The web app of [LootPanel](https://github.com/CptObvs/lootpanel), a self-hosted panel for Twitch points, drops and free games. To use it, follow the [installation](https://github.com/CptObvs/lootpanel#install)._
+
 Die Weboberfläche von **[LootPanel](https://github.com/CptObvs/lootpanel)**: Angular mit Signals und Tailwind, auf Deutsch und Englisch, hell und dunkel, auch fürs Handy.
 
-|                     Hell                      |                    Dunkel                     |
-| :-------------------------------------------: | :-------------------------------------------: |
-| ![Heller Modus](docs/media/points-light.webp) | ![Dunkler Modus](docs/media/points-dark.webp) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/bots-dark.webp">
+  <img src="docs/media/bots-light.webp" alt="Übersicht der Bots">
+</picture>
 
-**Du willst LootPanel nur benutzen?** Dann brauchst du dieses Repo nicht. Die [Installation](https://github.com/CptObvs/lootpanel#installation) bringt die Weboberfläche mit.
+**Du willst LootPanel nur benutzen?** Dann brauchst du dieses Repo nicht. Die [Installation](https://github.com/CptObvs/lootpanel/blob/main/README.de.md#installation) bringt die Weboberfläche mit.
 
 ## Loslegen
 

@@ -2,7 +2,7 @@ import { Component, inject, output, signal } from '@angular/core';
 import { Button } from '../../../shared/components/button';
 import { Sprite } from '../../../shared/components/sprite';
 import { t } from '../../../shared/i18n/i18n';
-import { type Chest, InstancesService } from '../../../shared/instances.service';
+import { InstancesService } from '../../../shared/instances.service';
 import { lastingResource } from '../../../shared/lasting-resource';
 import { trackLoading } from '../../../shared/loading';
 import { pollWhileVisible } from '../../../shared/polling';
@@ -40,7 +40,7 @@ export class DailyChest {
   protected readonly t = t;
   private readonly api = inject(InstancesService);
   private readonly toast = inject(ToastService);
-  readonly opened = output<Chest>();
+  readonly opened = output();
   protected readonly chest = lastingResource({ loader: () => this.api.chest() });
   protected readonly opening = signal(false);
 
@@ -50,9 +50,9 @@ export class DailyChest {
 
   protected open(): void {
     if (this.opening()) return;
-    trackLoading(this.opening, this.api.openChest()).then((chest) => {
+    trackLoading(this.opening, this.api.openChest()).then(() => {
       this.chest.reload();
-      this.opened.emit(chest);
+      this.opened.emit();
     }, this.toast.showError);
   }
 }

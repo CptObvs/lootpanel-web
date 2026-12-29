@@ -22,7 +22,7 @@
   </div>
   @if (users.value(); as list) {
     <app-user-list [users]="list" (action)="run($event)" />
-  } @else {
+  } @else if (!users.error()) {
     <app-loading-view />
   }
 </section>
@@ -46,7 +46,7 @@
   </div>
   @if (codes.value(); as list) {
     <app-code-list [codes]="list" (deleteCode)="deleteCode($event)" />
-  } @else {
+  } @else if (!codes.error()) {
     <app-loading-view />
   }
 </section>

@@ -46,6 +46,7 @@ type BetNumber = keyof typeof BET_NUMBERS;
             #box
             type="checkbox"
             class="switch"
+            role="switch"
             [savedValue]="settings()[name]"
             [disabled]="saving()"
             (change)="toggle(name, box.checked)"

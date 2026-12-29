@@ -1,21 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  type FieldTree,
-  form,
-  FormField,
-  FormRoot,
-  maxLength,
-  pattern,
-  required,
-} from '@angular/forms/signals';
+import { apply, form, FormField, FormRoot } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { USERNAME } from '../../core/auth/username';
+import { usernameSchema } from '../../core/auth/username';
 import { Button } from '../../shared/components/button';
 import { t } from '../../shared/i18n/i18n';
-import { AuthPage } from './auth-page';
-
-const MAX_NOTE_LENGTH = 300;
+import { AuthPage, isWrong, noteSchema } from './auth-page';
 
 /** Asks the admins for a new password. */
 @Component({
@@ -32,16 +22,13 @@ export class ForgotPasswordComponent {
   protected readonly form = form(
     signal({ username: '', note: '' }),
     (path) => {
-      required(path.username);
-      pattern(path.username, USERNAME);
-      required(path.note);
-      pattern(path.note, /\S/);
-      maxLength(path.note, MAX_NOTE_LENGTH);
+      apply(path.username, usernameSchema);
+      apply(path.note, noteSchema);
     },
     { submission: { action: () => this.send() } },
   );
 
-  protected readonly isWrong = (field: FieldTree<string>) => field().touched() && field().invalid();
+  protected readonly isWrong = isWrong;
 
   private async send(): Promise<void> {
     this.error.set('');

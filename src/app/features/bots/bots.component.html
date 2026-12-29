@@ -80,6 +80,7 @@
 @if (createType(); as type) {
   <app-create-instance-dialog
     [type]="type"
+    [ownTypes]="ownTypes()"
     [loading]="list.creating()"
     [error]="list.createError()"
     (close)="createType.set(null)"

@@ -1,11 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { injectNow } from '../clock';
-import { formatDuration } from '../dates';
+import { DAY_MS, formatDuration } from '../dates';
 import { t } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import type { Instance } from '../miner-types';
 
-const SOON_MS = 3 * 86_400_000;
+const SOON_MS = 3 * DAY_MS;
 
 /** When a running bot stops by itself, and a button that gives it the full time again. */
 @Component({

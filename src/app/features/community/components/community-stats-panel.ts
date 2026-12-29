@@ -38,11 +38,8 @@ import { addUp } from '../community-stats';
           >{{ formatNumber(stats().games) }} / {{ formatNumber(stats().goal) }}</span
         >
       </p>
-      <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-        <div
-          class="h-full rounded-full bg-brand"
-          [style.width.%]="(stats().games / stats().goal) * 100"
-        ></div>
+      <div class="progress mt-2" aria-hidden="true">
+        <div [style.width.%]="(stats().games / stats().goal) * 100"></div>
       </div>
     </div>
   `,

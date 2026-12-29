@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { t } from '../i18n/i18n';
 import { injectNow } from '../clock';
-import { formatDuration } from '../dates';
+import { formatDuration, HOUR_MS } from '../dates';
 
-const URGENT_BELOW_MS = 3_600_000;
+const URGENT_BELOW_MS = HOUR_MS;
 
 @Component({
   selector: 'app-expiry-timer',
@@ -16,7 +16,6 @@ const URGENT_BELOW_MS = 3_600_000;
   `,
 })
 export class ExpiryTimer {
-  protected readonly t = t;
   readonly expiresAt = input.required<string>();
 
   private readonly now = injectNow();

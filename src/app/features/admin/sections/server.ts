@@ -48,7 +48,7 @@ const BAN_HOURS = 24;
           [connectedIPs]="list"
           (banIP)="askToBan($event)"
         />
-      } @else {
+      } @else if (!visitors.error()) {
         <app-loading-view />
       }
     </app-folded-panel>

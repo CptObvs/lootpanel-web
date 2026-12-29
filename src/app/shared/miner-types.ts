@@ -30,6 +30,8 @@ interface BotTypeStyle {
   tint: Tint;
   /** It collects the channel points of streamers. */
   hasStreamers?: boolean;
+  /** Pictures of what it collects, to tell it from other bots of the same platform. */
+  collects?: SpriteName[];
   hasDrops?: boolean;
   /** The user can choose the games on Kick. */
   hasKickGames?: boolean;
@@ -45,6 +47,7 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     sprite: 'coin',
     tint: 'twitch',
     hasStreamers: true,
+    collects: ['coin', 'parachute'],
   },
   TwitchDropsMiner: {
     homepage: 'https://github.com/rangermix/TwitchDropsMiner',
@@ -52,6 +55,7 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     sprite: 'parachute',
     tint: 'twitch',
     hasDrops: true,
+    collects: ['parachute'],
   },
   KickDropsMiner: {
     homepage: 'https://github.com/jamezrin/lurkloot',
@@ -72,6 +76,8 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
 
 export interface BotTypeInfo extends BotTypeStyle {
   label: string;
+  /** What it collects, next to other bots of the same platform. */
+  kind?: string;
   /** What the bot does for the user, in one sentence. */
   description: string;
   /** What the user has to do after the first start. */

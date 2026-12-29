@@ -1,4 +1,4 @@
-@if (users().length > 5) {
+@if (showsSearch()) {
   <div class="px-4 pb-4">
     <input
       type="search"
@@ -43,7 +43,7 @@
           {{ counts ? t().admin.botsOfLimit(bots.running, bots.total, user.max_bots) : '—' }}
         </td>
         <td [attr.data-label]="t().admin.inviteLimit">
-          @if (user.role === 'admin') {
+          @if (isUnlimited(user)) {
             <span class="text-muted">{{ t().admin.unlimited }}</span>
           } @else {
             {{ user.max_invite_codes }}

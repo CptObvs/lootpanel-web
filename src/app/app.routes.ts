@@ -37,11 +37,6 @@ export const routes: Routes = [
         data: named(() => t().nav.bots),
         loadComponent: () => import('./features/bots/bots.component').then((m) => m.BotsComponent),
       },
-      // Addresses of earlier versions
-      { path: 'twitch', redirectTo: 'bots' },
-      { path: 'games-claimer', redirectTo: 'bots' },
-      { path: 'dashboard', redirectTo: 'bots' },
-      { path: 'leaderboard', redirectTo: 'community' },
       {
         path: 'instances/:id',
         data: named(() => 'Bot'),

@@ -1,5 +1,4 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { sinceFirstValue } from '../../../shared/bars';
 import { BarChart } from '../../../shared/components/bar-chart';
 import { Button } from '../../../shared/components/button';
 import { KeyFigures } from '../../../shared/components/key-figures';
@@ -9,7 +8,7 @@ import { formatDate } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance } from '../../../shared/miner-types';
 import { formatNumber } from '../../../shared/numbers';
-import { countBy, countByMonth, countSince } from '../../../shared/periods';
+import { countBy, countSince, recentMonths } from '../../../shared/periods';
 import { injectDrops } from '../../../shared/results';
 import { SortHeader } from '../../../shared/components/sort-header';
 import { TableSort, timeOf } from '../../../shared/table-sort';
@@ -92,7 +91,7 @@ export class DropsResults {
     return this.showsAll() ? sorted : sorted.slice(0, INITIAL_COUNT);
   });
   private readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
-  protected readonly months = computed(() => sinceFirstValue(countByMonth(this.times(), 12)));
+  protected readonly months = computed(() => recentMonths(this.times()));
   protected readonly games = computed(() =>
     countBy(this.all().map(({ game }) => game)).map(([label, value]) => ({ label, value })),
   );

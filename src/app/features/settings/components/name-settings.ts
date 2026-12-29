@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
+import { apply, form, FormField, FormRoot } from '@angular/forms/signals';
 import { AuthService } from '../../../core/auth/auth.service';
-import { USERNAME } from '../../../core/auth/username';
+import { usernameSchema } from '../../../core/auth/username';
 import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
 import { t } from '../../../shared/i18n/i18n';
@@ -45,8 +45,7 @@ export class NameSettings {
   protected readonly form = form(
     signal({ username: this.auth.currentUser()?.username ?? '' }),
     (path) => {
-      required(path.username);
-      pattern(path.username, USERNAME);
+      apply(path.username, usernameSchema);
     },
     { submission: { action: () => this.save() } },
   );

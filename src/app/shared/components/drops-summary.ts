@@ -1,8 +1,7 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
-import { sinceFirstValue } from '../bars';
 import { t } from '../i18n/i18n';
 import type { Instance } from '../miner-types';
-import { countByMonth, countSince } from '../periods';
+import { countSince, recentMonths } from '../periods';
 import { injectDrops } from '../results';
 import { BarChart, hasSeveral } from './bar-chart';
 import { CardFigure } from './card-figure';
@@ -52,6 +51,6 @@ export class DropsSummary {
   private readonly times = computed(
     () => this.drops.value()?.map(({ claimed_at }) => claimed_at) ?? [],
   );
-  protected readonly months = computed(() => sinceFirstValue(countByMonth(this.times(), 12)));
+  protected readonly months = computed(() => recentMonths(this.times()));
   protected readonly thisWeek = computed(() => countSince(this.times(), 7));
 }
