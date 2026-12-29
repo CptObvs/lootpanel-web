@@ -73,7 +73,8 @@ export const en = {
     starting: 'Starting…',
     stopping: 'Stopping…',
     crashing: 'Crashing',
-    waiting: 'Waiting for drops',
+    retrying: 'Restarting soon',
+    waiting: 'Watching for drops',
   },
   bot: {
     start: 'Start',
@@ -94,6 +95,7 @@ export const en = {
     removed: 'This kind of bot no longer exists. You can only delete it.',
     firstStart: 'The first start takes a few minutes.',
     crashing: 'It keeps crashing.',
+    retriesAt: (time: string) => `It starts again by itself at ${time}.`,
     showConsole: 'Open console',
     changesPending: 'Changes apply after a restart',
     updatePending: 'Update ready',
@@ -254,7 +256,7 @@ export const en = {
     inOrder: 'Only collects these, the top one first.',
     addGame: 'Add a game',
     dropsOnly: 'Only run while there are drops',
-    dropsOnlyHint: 'It then starts and stops by itself.',
+    dropsOnlyHint: 'LootPanel watches Kick, and starts and stops the bot in time.',
     suggestions: (count: number) =>
       count === 1 ? '1 more game has drops now.' : `${count} more games have drops now.`,
   },
@@ -615,6 +617,14 @@ export const en = {
       label: 'Countries of visitors',
       hint: 'Sends their IP addresses to ipwho.is.',
     },
+  },
+  push: {
+    title: 'Notifications on this device',
+    text: 'When a login is due, a bot fails or there are new games. Even while LootPanel is closed.',
+    blocked: 'Your browser blocks notifications of this page. Allow them in its settings.',
+    failed: 'Your browser could not turn on notifications.',
+    unsupported:
+      'Not possible in this browser. On an iPhone, first add LootPanel to the home screen and open it there.',
   },
   leaderboard: {
     description: 'What the bots of all users have collected.',

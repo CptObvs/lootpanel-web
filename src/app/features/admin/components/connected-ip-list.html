@@ -1,18 +1,18 @@
 <table class="data-table">
   <thead>
     <tr>
-      <th>{{ t().admin.ip }}</th>
-      <th>{{ t().admin.country }}</th>
-      <th>{{ t().admin.firstSeen }}</th>
-      <th>{{ t().admin.lastSeen }}</th>
-      <th>{{ t().admin.requests }}</th>
+      <th appSort="ip" [sort]="sort" text>{{ t().admin.ip }}</th>
+      <th appSort="country" [sort]="sort" text>{{ t().admin.country }}</th>
+      <th appSort="firstSeen" [sort]="sort">{{ t().admin.firstSeen }}</th>
+      <th appSort="lastSeen" [sort]="sort">{{ t().admin.lastSeen }}</th>
+      <th appSort="requests" [sort]="sort">{{ t().admin.requests }}</th>
       <th>
         <span class="sr-only">{{ t().common.actions }}</span>
       </th>
     </tr>
   </thead>
   <tbody>
-    @for (entry of connectedIPs(); track entry.ip_address) {
+    @for (entry of sort.apply(connectedIPs()); track entry.ip_address) {
       <tr>
         <td class="font-mono break-all">{{ entry.ip_address }}</td>
         <td [attr.data-label]="t().admin.country"><app-empty-value [value]="entry.country" /></td>

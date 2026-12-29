@@ -372,6 +372,19 @@
       @apply border-y border-line bg-canvas px-4 py-2 text-xs font-medium whitespace-nowrap text-muted;
     }
 
+    .sortable button {
+      @apply -mx-2 inline-flex h-6 items-center gap-1 rounded px-2 transition-colors duration-150 hover:text-ink;
+    }
+
+    /* The arrow goes to the left there, so that the head ends where its numbers end. */
+    .sortable.number button {
+      @apply flex-row-reverse;
+    }
+
+    .sortable[aria-sort] {
+      @apply text-ink;
+    }
+
     td {
       @apply px-4 py-2.5;
     }
@@ -398,8 +411,30 @@
         @apply block;
       }
 
-      thead {
+      thead:not(:has(.sortable)) {
         @apply sr-only;
+      }
+
+      /* Only what sorts the rows is left of the head, in one line. */
+      thead {
+        @apply block overflow-x-auto border-y border-line bg-canvas;
+        scrollbar-width: none;
+
+        tr {
+          @apply flex gap-1 px-2 py-1;
+        }
+
+        th {
+          @apply border-0 bg-transparent p-0;
+        }
+
+        th:not(.sortable) {
+          @apply sr-only;
+        }
+
+        .sortable button {
+          @apply mx-0 h-9;
+        }
       }
 
       tr {

@@ -52,6 +52,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/account/push/subscription': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['subscribeToPush'];
+    post?: never;
+    delete: operations['unsubscribeFromPush'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/account/discord-webhook': {
     parameters: {
       query?: never;
@@ -446,6 +462,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['restoreBackup'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/push/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['testPush'];
     delete?: never;
     options?: never;
     head?: never;
@@ -868,6 +900,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/account/push/key': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getPushKey'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/codes/{id}': {
     parameters: {
       query?: never;
@@ -987,6 +1035,7 @@ export interface components {
       games: string[];
       drops_only: boolean | null;
       waits_for_drops: boolean;
+      retry_at: string | null;
       points_settings: components['schemas']['PointsSettings'] | null;
       claim_settings: components['schemas']['ClaimSettings'] | null;
       shortest_interval_hours: number | null;
@@ -1044,6 +1093,14 @@ export interface components {
       /** Format: int32 */
       backups_to_keep: number;
       country_lookup: boolean;
+    };
+    /** @enum {string} */
+    PushLanguage: 'de' | 'en';
+    PushSubscriptionRequest: {
+      endpoint: string;
+      public_key: string;
+      auth: string;
+      language: components['schemas']['PushLanguage'];
     };
     DiscordWebhookRequest: {
       url: string;
@@ -1359,6 +1416,12 @@ export interface components {
       value: number | null;
       error: string | null;
     };
+    PushKeyResponse: {
+      public_key: string;
+    };
+    PushEndpointRequest: {
+      endpoint: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -1459,6 +1522,50 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SettingsDto'];
         };
+      };
+    };
+  };
+  subscribeToPush: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PushSubscriptionRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  unsubscribeFromPush: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PushEndpointRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -2109,6 +2216,24 @@ export interface operations {
       };
     };
   };
+  testPush: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   testDiscordWebhook: {
     parameters: {
       query?: never;
@@ -2707,6 +2832,26 @@ export interface operations {
         };
         content: {
           'application/octet-stream': string;
+        };
+      };
+    };
+  };
+  getPushKey: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PushKeyResponse'];
         };
       };
     };

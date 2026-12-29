@@ -27,6 +27,7 @@ describe('InstanceDetailComponent', () => {
         miner_type: 'old',
         status: 'stopped',
         last_error: null,
+        retry_at: null,
         stores: [],
         store_logins: [],
         ...changes,

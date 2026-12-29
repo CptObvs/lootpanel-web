@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = async () => {
   // Validate token only once per session (on first navigation after reload)
   const isValid = await auth.validateToken();
   if (!isValid) {
-    auth.logout();
+    auth.endSession();
     return router.createUrlTree(['/login']);
   }
 

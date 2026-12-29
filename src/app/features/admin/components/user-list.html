@@ -12,11 +12,11 @@
 <table class="data-table">
   <thead>
     <tr>
-      <th>{{ t().admin.username }}</th>
-      <th>{{ t().admin.role }}</th>
-      <th>{{ t().admin.bots }}</th>
-      <th>{{ t().admin.inviteLimit }}</th>
-      <th>{{ t().admin.created }}</th>
+      <th appSort="username" [sort]="sort" text>{{ t().admin.username }}</th>
+      <th appSort="role" [sort]="sort" text>{{ t().admin.role }}</th>
+      <th appSort="bots" [sort]="sort">{{ t().admin.bots }}</th>
+      <th appSort="invites" [sort]="sort">{{ t().admin.inviteLimit }}</th>
+      <th appSort="created" [sort]="sort">{{ t().admin.created }}</th>
       <th>
         <span class="sr-only">{{ t().common.actions }}</span>
       </th>

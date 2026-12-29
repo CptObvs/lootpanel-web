@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatTime } from '../dates';
 import { t, translateServerMessage } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance } from '../miner-types';
@@ -29,9 +30,18 @@ import { Icon } from './icon';
       </p>
     }
     @if (instance().status === 'stopped' && instance().last_error; as lastError) {
-      <p class="flex items-start gap-1.5 text-bad" role="alert">
+      <p
+        class="flex items-start gap-1.5"
+        [class]="instance().retry_at ? 'text-warn' : 'text-bad'"
+        role="alert"
+      >
         <app-icon name="alert" class="mt-0.5" />
-        <span class="min-w-0 break-words">{{ translate(lastError) }}</span>
+        <span class="min-w-0 break-words"
+          >{{ translate(lastError) }}
+          @if (instance().retry_at; as time) {
+            {{ t().bot.retriesAt(formatTime(time)) }}
+          }
+        </span>
       </p>
     }
     @if (
@@ -56,6 +66,7 @@ import { Icon } from './icon';
 })
 export class InstanceNotices {
   protected readonly t = t;
+  protected readonly formatTime = formatTime;
   protected readonly translate = translateServerMessage;
   protected readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();

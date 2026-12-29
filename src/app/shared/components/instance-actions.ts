@@ -36,7 +36,7 @@ import { Icon } from './icon';
         >{{ t().bot.stop }}</app-button
       >
     } @else {
-      @if (instance().waits_for_drops) {
+      @if (startsByItself()) {
         <app-button
           variant="secondary"
           [disabled]="busy()"
@@ -44,14 +44,15 @@ import { Icon } from './icon';
           >{{ t().bot.stop }}</app-button
         >
       }
-      <app-button
-        [variant]="
-          prominent() && !startsLater() && !instance().waits_for_drops ? 'primary' : 'secondary'
-        "
-        [disabled]="busy()"
-        (click)="list.control(instance().id, 'start')"
-        >{{ t().bot.start }}</app-button
-      >
+      <!-- While it watches for drops, there is nothing to do for the bot itself. -->
+      @if (!instance().waits_for_drops) {
+        <app-button
+          [variant]="prominent() && !startsLater() && !startsByItself() ? 'primary' : 'secondary'"
+          [disabled]="busy()"
+          (click)="list.control(instance().id, 'start')"
+          >{{ t().bot.start }}</app-button
+        >
+      }
     }
     @if (deletable() || removed()) {
       <app-button
@@ -90,6 +91,9 @@ export class InstanceActions {
   );
   protected readonly busy = computed(() => this.list.isBusy(this.instance().id));
   protected readonly removed = computed(() => botTypeInfo(this.instance().miner_type).removed);
+  protected readonly startsByItself = computed(
+    () => this.instance().waits_for_drops || !!this.instance().retry_at,
+  );
   /** Starting comes after the logins, which are the next step instead. */
   protected readonly startsLater = computed(
     () =>

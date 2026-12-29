@@ -1,11 +1,11 @@
 <table class="data-table">
   <thead>
     <tr>
-      <th>{{ t().codes.code }}</th>
-      <th>{{ t().codes.createdBy }}</th>
-      <th>{{ t().codes.status }}</th>
-      <th>{{ t().codes.usedBy }}</th>
-      <th>{{ t().codes.expires }}</th>
+      <th appSort="code" [sort]="sort" text>{{ t().codes.code }}</th>
+      <th appSort="createdBy" [sort]="sort" text>{{ t().codes.createdBy }}</th>
+      <th appSort="status" [sort]="sort" text>{{ t().codes.status }}</th>
+      <th appSort="usedBy" [sort]="sort" text>{{ t().codes.usedBy }}</th>
+      <th appSort="expires" [sort]="sort">{{ t().codes.expires }}</th>
       <th>
         <span class="sr-only">{{ t().common.actions }}</span>
       </th>

@@ -1,9 +1,9 @@
 import { t } from './i18n/i18n';
 import type { GameStore, Instance } from './miner-types';
 
-/** The bot stopped with an error, or it runs but keeps crashing. */
-export const isBroken = ({ status, last_error, crashing }: Instance): boolean =>
-  crashing || (status === 'stopped' && last_error !== null);
+/** The bot stopped with an error and does not start again by itself, or it runs but keeps crashing. */
+export const isBroken = ({ status, last_error, crashing, retry_at }: Instance): boolean =>
+  crashing || (status === 'stopped' && last_error !== null && !retry_at);
 
 /** The store whose captcha the bot shows to the user while claiming. */
 export const captchaStore = ({ store_logins }: Instance): GameStore | undefined =>

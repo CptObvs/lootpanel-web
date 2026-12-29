@@ -12,12 +12,14 @@ import {
   type SessionUser,
   type User,
 } from '../../api/session';
+import { PushService } from '../push.service';
 
 type TokenResponse = components['schemas']['TokenResponse'];
 
 @Service()
 export class AuthService {
   private readonly router = inject(Router);
+  private readonly push = inject(PushService);
   private readonly userSignal = signal<SessionUser | null>(loadUser());
   readonly currentUser = this.userSignal.asReadonly();
   readonly isLoggedIn = computed(() => this.userSignal() !== null);
@@ -55,12 +57,15 @@ export class AuthService {
     );
     // The old token is invalid from now on.
     saveToken(token.access_token);
+    // It has ended the notifications on all devices.
+    this.syncPush();
   }
 
   async fetchMe(): Promise<User> {
     const user = await request(api.GET('/auth/me'));
     this.setUser(user);
     this.tokenValidated = true;
+    this.syncPush();
     return user;
   }
 
@@ -75,11 +80,23 @@ export class AuthService {
     }
   }
 
-  logout() {
+  async logout(): Promise<void> {
+    // Needs the session. Without an answer of the server, the browser has still stopped listening.
+    await this.push.turnOff().catch(() => {});
+    this.endSession();
+    this.router.navigate(['/login']);
+  }
+
+  /** The notifications stay on, for the next login. */
+  endSession(): void {
     clearSession();
     this.userSignal.set(null);
     this.tokenValidated = false;
-    this.router.navigate(['/login']);
+  }
+
+  /** Nobody waits for it, and the next page load tries again. */
+  private syncPush(): void {
+    this.push.sync().catch(() => {});
   }
 
   private async startSession(token: TokenResponse): Promise<void> {

@@ -2,6 +2,8 @@ import { locale } from './i18n/i18n';
 
 export const formatDateTime = (iso: string | Date): string =>
   new Date(iso).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
+export const formatTime = (iso: string): string =>
+  new Date(iso).toLocaleTimeString(locale(), { timeStyle: 'short' });
 export const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(locale(), { dateStyle: 'medium' });
 

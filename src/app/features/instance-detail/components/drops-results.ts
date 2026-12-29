@@ -11,13 +11,15 @@ import type { Instance } from '../../../shared/miner-types';
 import { formatNumber } from '../../../shared/numbers';
 import { countBy, countByMonth, countSince } from '../../../shared/periods';
 import { injectDrops } from '../../../shared/results';
+import { SortHeader } from '../../../shared/components/sort-header';
+import { TableSort, timeOf } from '../../../shared/table-sort';
 
 const INITIAL_COUNT = 10;
 
 /** The drops that a miner has claimed. */
 @Component({
   selector: 'app-drops-results',
-  imports: [BarChart, Button, KeyFigures, Ranking, Sprite],
+  imports: [BarChart, Button, KeyFigures, Ranking, SortHeader, Sprite],
   host: { class: 'block space-y-6' },
   template: `
     @if (drops.error()) {
@@ -34,10 +36,10 @@ const INITIAL_COUNT = 10;
         <table class="data-table">
           <thead>
             <tr>
-              <th scope="col">{{ t().drops.reward }}</th>
-              <th scope="col">{{ t().drops.game }}</th>
-              <th scope="col">{{ t().drops.campaign }}</th>
-              <th scope="col" class="number">{{ t().drops.date }}</th>
+              <th scope="col" appSort="reward" [sort]="sort" text>{{ t().drops.reward }}</th>
+              <th scope="col" appSort="game" [sort]="sort" text>{{ t().drops.game }}</th>
+              <th scope="col" appSort="campaign" [sort]="sort" text>{{ t().drops.campaign }}</th>
+              <th scope="col" class="number" appSort="date" [sort]="sort">{{ t().drops.date }}</th>
             </tr>
           </thead>
           <tbody>
@@ -79,9 +81,16 @@ export class DropsResults {
   protected readonly drops = injectDrops(computed(() => this.instance().id));
   protected readonly all = computed(() => this.drops.value() ?? []);
   protected readonly showsAll = signal(false);
-  protected readonly visible = computed(() =>
-    this.showsAll() ? this.all() : this.all().slice(0, INITIAL_COUNT),
-  );
+  protected readonly sort = new TableSort<ReturnType<typeof this.all>[number]>({
+    reward: ({ reward }) => reward,
+    game: ({ game }) => game,
+    campaign: ({ campaign }) => campaign,
+    date: ({ claimed_at }) => timeOf(claimed_at),
+  });
+  protected readonly visible = computed(() => {
+    const sorted = this.sort.apply(this.all());
+    return this.showsAll() ? sorted : sorted.slice(0, INITIAL_COUNT);
+  });
   private readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
   protected readonly months = computed(() => sinceFirstValue(countByMonth(this.times(), 12)));
   protected readonly games = computed(() =>

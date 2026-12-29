@@ -5,6 +5,8 @@ import type { User } from '../../../shared/admin.service';
 import { formatDate } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
+import { SortHeader } from '../../../shared/components/sort-header';
+import { TableSort, timeOf } from '../../../shared/table-sort';
 import { countBots } from '../bot-counts';
 import { ActionMenu } from './action-menu';
 
@@ -13,7 +15,7 @@ export type UserAction = 'limits' | 'password' | 'role' | 'blocked' | 'delete';
 @Component({
   selector: 'app-user-list',
   templateUrl: './user-list.html',
-  imports: [ActionMenu, FormField],
+  imports: [ActionMenu, FormField, SortHeader],
 })
 export class UserList {
   protected readonly t = t;
@@ -23,10 +25,19 @@ export class UserList {
   readonly users = input.required<User[]>();
   readonly action = output<{ action: UserAction; user: User }>();
 
+  protected readonly sort = new TableSort<User>({
+    username: (user) => user.username,
+    role: (user) => t().admin.roles[user.role],
+    bots: (user) => this.botCounts()?.get(user.id)?.total ?? 0,
+    invites: (user) => (user.role === 'admin' ? Infinity : user.max_invite_codes),
+    created: (user) => timeOf(user.created_at),
+  });
   protected readonly filter = form(signal(''));
   protected readonly visibleUsers = computed(() => {
     const query = this.filter().value().trim().toLowerCase();
-    return this.users().filter((user) => user.username.toLowerCase().includes(query));
+    return this.sort.apply(
+      this.users().filter((user) => user.username.toLowerCase().includes(query)),
+    );
   });
   /** Null while the bots are unknown. */
   protected readonly botCounts = computed(() =>

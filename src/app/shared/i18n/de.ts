@@ -78,7 +78,8 @@ export const de: Messages = {
     starting: 'Startet…',
     stopping: 'Stoppt…',
     crashing: 'Stürzt ab',
-    waiting: 'Wartet auf Drops',
+    retrying: 'Startet gleich neu',
+    waiting: 'Überwacht Drops',
   },
   bot: {
     start: 'Starten',
@@ -98,6 +99,7 @@ export const de: Messages = {
     removed: 'Diese Art Bot gibt es nicht mehr. Du kannst ihn nur löschen.',
     firstStart: 'Der erste Start dauert ein paar Minuten.',
     crashing: 'Er stürzt immer wieder ab.',
+    retriesAt: (time) => `Er startet um ${time} von selbst neu.`,
     showConsole: 'Konsole öffnen',
     changesPending: 'Änderungen gelten nach dem Neustart',
     updatePending: 'Update bereit',
@@ -259,7 +261,7 @@ export const de: Messages = {
     inOrder: 'Sammelt nur diese, das oberste zuerst.',
     addGame: 'Spiel hinzufügen',
     dropsOnly: 'Nur laufen, wenn es Drops gibt',
-    dropsOnlyHint: 'Startet und stoppt dann von selbst.',
+    dropsOnlyHint: 'LootPanel überwacht Kick und startet und stoppt den Bot passend.',
     suggestions: (count: number) =>
       count === 1
         ? '1 weiteres Spiel hat gerade Drops.'
@@ -623,6 +625,15 @@ export const de: Messages = {
       hint: 'Schickt ihre IP-Adressen an ipwho.is.',
     },
   },
+  push: {
+    title: 'Benachrichtigungen auf diesem Gerät',
+    text: 'Bei fälligen Logins, Ausfällen und neuen Spielen. Auch wenn LootPanel geschlossen ist.',
+    blocked:
+      'Dein Browser blockiert Benachrichtigungen dieser Seite. Erlaube sie in seinen Einstellungen.',
+    failed: 'Dein Browser konnte die Benachrichtigungen nicht einschalten.',
+    unsupported:
+      'In diesem Browser nicht möglich. Auf dem iPhone füge LootPanel erst zum Home-Bildschirm hinzu und öffne es dort.',
+  },
   leaderboard: {
     description: 'Was die Bots aller Nutzer gesammelt haben.',
     sortBy: 'Sortieren nach',
@@ -645,6 +656,8 @@ export const de: Messages = {
   server: {
     'Web app': 'Weboberfläche',
     'GitHub refused the request (403)': 'GitHub lehnt gerade ab. Versuch es später noch einmal.',
+    'The bot did not respond any more': 'Der Bot hat nicht mehr reagiert.',
+    'No browser could be reached': 'Kein Browser war erreichbar.',
     'No login is open': 'Es ist gerade kein Login offen.',
     'store: is not selected for this bot': 'Dieser Store ist für den Bot nicht ausgewählt.',
     "The bot's container was removed": 'Der Container des Bots wurde entfernt.',
@@ -695,6 +708,7 @@ export const de: Messages = {
       'Der Bot konnte den Login nicht starten. Vielleicht zeigt die Konsole den Grund.',
     'The bot did not answer in time': 'Der Bot hat nicht rechtzeitig geantwortet.',
     'The bot is not running': 'Der Bot läuft nicht.',
+    'The server was restarted meanwhile.': 'Der Server wurde zwischendurch neu gestartet.',
     'The server was restarted meanwhile. Start the bot again.':
       'Der Server wurde zwischendurch neu gestartet. Starte den Bot noch mal.',
     'The bot crashed too often and was stopped. The console shows why.':

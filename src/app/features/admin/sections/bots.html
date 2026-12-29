@@ -24,18 +24,18 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th>{{ t().admin.bot }}</th>
-          <th>{{ t().admin.owner }}</th>
-          <th>{{ t().updates.status }}</th>
-          <th class="number">CPU</th>
-          <th class="number">RAM</th>
+          <th appSort="name" [sort]="sort" text>{{ t().admin.bot }}</th>
+          <th appSort="owner" [sort]="sort" text>{{ t().admin.owner }}</th>
+          <th appSort="status" [sort]="sort" text>{{ t().updates.status }}</th>
+          <th class="number" appSort="cpu" [sort]="sort">CPU</th>
+          <th class="number" appSort="memory" [sort]="sort">RAM</th>
           <th>
             <span class="sr-only">{{ t().common.actions }}</span>
           </th>
         </tr>
       </thead>
       <tbody>
-        @for (bot of bots(); track bot.instance.id) {
+        @for (bot of rows(); track bot.instance.id) {
           <tr>
             <td>
               <div class="flex min-w-0 items-center gap-3">
@@ -50,7 +50,15 @@
                     <p class="text-xs text-muted">{{ bot.type }}</p>
                   }
                   @if (bot.instance.last_error; as error) {
-                    <p class="max-w-prose text-xs break-words text-bad">{{ translate(error) }}</p>
+                    <p
+                      class="max-w-prose text-xs break-words"
+                      [class]="bot.instance.retry_at ? 'text-warn' : 'text-bad'"
+                    >
+                      {{ translate(error) }}
+                      @if (bot.instance.retry_at; as time) {
+                        {{ t().bot.retriesAt(formatTime(time)) }}
+                      }
+                    </p>
                   }
                 </div>
               </div>

@@ -1,17 +1,17 @@
 <table class="data-table">
   <thead>
     <tr>
-      <th>{{ t().admin.ip }}</th>
-      <th>{{ t().admin.bannedAt }}</th>
-      <th>{{ t().admin.expiresIn }}</th>
-      <th>{{ t().admin.reason }}</th>
+      <th appSort="ip" [sort]="sort" text>{{ t().admin.ip }}</th>
+      <th appSort="bannedAt" [sort]="sort">{{ t().admin.bannedAt }}</th>
+      <th appSort="expires" [sort]="sort">{{ t().admin.expiresIn }}</th>
+      <th appSort="hits" [sort]="sort">{{ t().admin.reason }}</th>
       <th>
         <span class="sr-only">{{ t().common.actions }}</span>
       </th>
     </tr>
   </thead>
   <tbody>
-    @for (ban of bannedIPs(); track ban.ip_address) {
+    @for (ban of sort.apply(bannedIPs()); track ban.ip_address) {
       <tr>
         <td class="font-mono break-all">{{ ban.ip_address }}</td>
         <td [attr.data-label]="t().admin.bannedAt" class="text-muted">

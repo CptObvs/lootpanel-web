@@ -75,6 +75,32 @@
         }
       }
     },
+    "/account/push/subscription": {
+      "put": {
+        "tags": ["Account"],
+        "operationId": "subscribeToPush",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PushSubscriptionRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "delete": {
+        "tags": ["Account"],
+        "operationId": "unsubscribeFromPush",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PushEndpointRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/account/discord-webhook": {
       "put": {
         "tags": ["Account"],
@@ -569,6 +595,13 @@
         "responses": { "202": { "description": "Accepted" } }
       }
     },
+    "/account/push/test": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "testPush",
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/account/discord-webhook/test": {
       "post": {
         "tags": ["Account"],
@@ -1045,6 +1078,20 @@
         }
       }
     },
+    "/account/push/key": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "getPushKey",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PushKeyResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/codes/{id}": {
       "delete": {
         "tags": ["Invite codes"],
@@ -1174,6 +1221,9 @@
           "games": { "type": "array", "items": { "type": "string" } },
           "drops_only": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
           "waits_for_drops": { "type": "boolean" },
+          "retry_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
           "points_settings": {
             "anyOf": [{ "$ref": "#/components/schemas/PointsSettings" }, { "type": "null" }]
           },
@@ -1224,6 +1274,7 @@
           "name",
           "points_settings",
           "restart_required",
+          "retry_at",
           "shortest_interval_hours",
           "status",
           "store_logins",
@@ -1343,6 +1394,21 @@
           "max_bots_per_user",
           "restart_outdated_bots"
         ]
+      },
+      "PushLanguage": { "type": "string", "enum": ["de", "en"] },
+      "PushSubscriptionRequest": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0,
+            "pattern": "https://(?:fcm\\.googleapis\\.com|[\\w-]+\\.push\\.services\\.mozilla\\.com|[\\w.-]+\\.notify\\.windows\\.com|[\\w-]+\\.push\\.apple\\.com)/[\\w.:/?=&%~+-]+"
+          },
+          "public_key": { "type": "string", "pattern": "[\\w-]{87}" },
+          "auth": { "type": "string", "pattern": "[\\w-]{22}" },
+          "language": { "$ref": "#/components/schemas/PushLanguage" }
+        },
+        "required": ["auth", "endpoint", "language", "public_key"]
       },
       "DiscordWebhookRequest": {
         "properties": {
@@ -1843,6 +1909,14 @@
           "error": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
         },
         "required": ["error", "id", "level", "names", "value"]
+      },
+      "PushKeyResponse": {
+        "properties": { "public_key": { "type": "string" } },
+        "required": ["public_key"]
+      },
+      "PushEndpointRequest": {
+        "properties": { "endpoint": { "type": "string" } },
+        "required": ["endpoint"]
       }
     },
     "securitySchemes": {
