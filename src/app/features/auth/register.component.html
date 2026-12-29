@@ -1,54 +1,78 @@
 <app-auth-page [error]="error()">
-  <form [formRoot]="form" class="space-y-4">
-    <div>
-      <label for="username" class="field-label">{{ t().auth.username }}</label>
-      <input
-        id="username"
-        type="text"
-        [formField]="form.username"
-        [attr.aria-invalid]="isWrong(form.username)"
-        autocomplete="username"
-        class="field"
-      />
-    </div>
-    <div>
-      <label for="password" class="field-label">{{ t().auth.password }}</label>
-      <input
-        id="password"
-        type="password"
-        [formField]="form.password"
-        [attr.aria-invalid]="isWrong(form.password)"
-        autocomplete="new-password"
-        aria-describedby="password-rule"
-        class="field"
-      />
-      <p
-        id="password-rule"
-        class="mt-1 text-xs"
-        [class]="isWrong(form.password) ? 'text-bad' : 'text-muted'"
-      >
-        {{ passwordRule() }}
-      </p>
-    </div>
-    <div>
-      <label for="registration-code" class="field-label">{{ t().auth.inviteCode }}</label>
-      <input
-        id="registration-code"
-        type="text"
-        [formField]="form.registrationCode"
-        [attr.aria-invalid]="isWrong(form.registrationCode)"
-        class="field"
-      />
-    </div>
-    <app-button type="submit" [fullWidth]="true" [loading]="form().submitting()">{{
-      t().auth.register
-    }}</app-button>
-  </form>
+  @if (isRequested()) {
+    <p role="status">{{ t().auth.request.sent }}</p>
+  } @else {
+    <form [formRoot]="form" class="space-y-4">
+      <div>
+        <label for="username" class="field-label">{{ t().auth.username }}</label>
+        <input
+          id="username"
+          type="text"
+          [formField]="form.username"
+          [attr.aria-invalid]="isWrong(form.username)"
+          autocapitalize="none"
+          autocomplete="username"
+          aria-describedby="username-rule"
+          class="field"
+        />
+        <p id="username-rule" class="mt-1 text-xs text-bad" [hidden]="!isWrong(form.username)">
+          {{ t().admin.newUserHint }}
+        </p>
+      </div>
+      <div>
+        <label for="password" class="field-label">{{ t().auth.password }}</label>
+        <input
+          id="password"
+          type="password"
+          [formField]="form.password"
+          [attr.aria-invalid]="isWrong(form.password)"
+          autocomplete="new-password"
+          aria-describedby="password-rule"
+          class="field"
+        />
+        <p
+          id="password-rule"
+          class="mt-1 text-xs"
+          [class]="isWrong(form.password) ? 'text-bad' : 'text-muted'"
+        >
+          {{ passwordRule() }}
+        </p>
+      </div>
+      @if (form.hasNoCode().value()) {
+        <div>
+          <label for="note" class="field-label">{{ t().auth.request.note }}</label>
+          <input
+            id="note"
+            type="text"
+            aria-describedby="note-hint"
+            class="field"
+            [formField]="form.note"
+            [attr.aria-invalid]="isWrong(form.note)"
+          />
+          <p id="note-hint" class="mt-1 text-xs text-muted">{{ t().auth.request.noteHint }}</p>
+        </div>
+      } @else {
+        <div>
+          <label for="registration-code" class="field-label">{{ t().auth.inviteCode }}</label>
+          <input
+            id="registration-code"
+            type="text"
+            [formField]="form.registrationCode"
+            [attr.aria-invalid]="isWrong(form.registrationCode)"
+            class="field"
+          />
+        </div>
+      }
+      <label class="flex min-h-9 w-fit items-center gap-2 text-sm">
+        <input type="checkbox" [formField]="form.hasNoCode" />
+        {{ t().auth.request.hasNoCode }}
+      </label>
+      <app-button type="submit" [fullWidth]="true" [loading]="form().submitting()">{{
+        t().auth.register
+      }}</app-button>
+    </form>
+  }
   <div class="space-y-2 text-sm text-muted">
-    <p>
-      {{ t().auth.noCode }}
-      <a routerLink="/request-access" class="link">{{ t().auth.requests.access.title }}</a>
-    </p>
     <p>
       {{ t().auth.hasAccount }}
       <a routerLink="/login" class="link">{{ t().auth.login }}</a>

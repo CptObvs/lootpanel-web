@@ -21,18 +21,11 @@ export const routes: Routes = [
       import('./features/auth/register.component').then((m) => m.RegisterComponent),
   },
   {
-    path: 'request-access',
-    data: { ...named(() => t().auth.requests.access.title), type: 'access' },
-    canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./features/auth/request.component').then((m) => m.RequestComponent),
-  },
-  {
     path: 'forgot-password',
-    data: { ...named(() => t().auth.requests.password.title), type: 'password' },
+    data: named(() => t().auth.forgotPassword.title),
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./features/auth/request.component').then((m) => m.RequestComponent),
+      import('./features/auth/forgot-password.component').then((m) => m.ForgotPasswordComponent),
   },
   {
     path: '',

@@ -40,22 +40,19 @@ export const en = {
     username: 'Username',
     password: 'Password',
     inviteCode: 'Invite code',
-    noAccount: 'Got an invite code?',
+    noAccount: 'No account yet?',
     hasAccount: 'Already registered?',
-    noCode: 'No code?',
-    requests: {
-      access: {
-        title: 'Request access',
-        note: 'Who are you?',
-        noteHint: 'For example your Discord name',
-        sent: 'Request sent. You can log in as soon as an admin approves it.',
-      },
-      password: {
-        title: 'Forgot password',
-        note: 'Where should the new password go?',
-        noteHint: 'Email or Discord name',
-        sent: 'Request sent. If the account exists, an admin will contact you.',
-      },
+    request: {
+      hasNoCode: "I don't have an invite code",
+      note: 'Who are you?',
+      noteHint: 'For example your Discord name. An admin then approves you.',
+      sent: 'Almost done! You can log in as soon as an admin approves you.',
+    },
+    forgotPassword: {
+      title: 'Forgot password',
+      note: 'Where should the new password go?',
+      noteHint: 'Email or Discord name',
+      sent: 'Request sent. If the account exists, an admin will contact you.',
       send: 'Send request',
       back: 'Back to login',
     },
@@ -488,7 +485,7 @@ export const en = {
     noBots: 'No bots yet.',
     accountRequests: {
       title: 'Requests',
-      types: { access: 'Access', password: 'Forgot password' },
+      types: { access: 'Sign-up', password: 'Forgot password' },
       approve: { access: 'Approve', password: 'New password' },
       approved: (name: string) => `${name} is approved`,
       checkContact: (contact: string) =>

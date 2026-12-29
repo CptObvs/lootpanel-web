@@ -41,22 +41,19 @@ export const de: Messages = {
     username: 'Benutzername',
     password: 'Passwort',
     inviteCode: 'Invite-Code',
-    noAccount: 'Invite-Code bekommen?',
+    noAccount: 'Noch keinen Account?',
     hasAccount: 'Schon registriert?',
-    noCode: 'Keinen Code?',
-    requests: {
-      access: {
-        title: 'Zugang anfragen',
-        note: 'Wer bist du?',
-        noteHint: 'Zum Beispiel dein Discord-Name',
-        sent: 'Anfrage gesendet. Sobald dich ein Admin freischaltet, kannst du dich einloggen.',
-      },
-      password: {
-        title: 'Passwort vergessen',
-        note: 'Wohin mit dem neuen Passwort?',
-        noteHint: 'E-Mail oder Discord-Name',
-        sent: 'Anfrage gesendet. Ein Admin meldet sich, falls es den Account gibt.',
-      },
+    request: {
+      hasNoCode: 'Ich habe keinen Invite-Code',
+      note: 'Wer bist du?',
+      noteHint: 'Zum Beispiel dein Discord-Name. Ein Admin schaltet dich dann frei.',
+      sent: 'Fast fertig! Sobald dich ein Admin freischaltet, kannst du dich einloggen.',
+    },
+    forgotPassword: {
+      title: 'Passwort vergessen',
+      note: 'Wohin mit dem neuen Passwort?',
+      noteHint: 'E-Mail oder Discord-Name',
+      sent: 'Anfrage gesendet. Ein Admin meldet sich, falls es den Account gibt.',
       send: 'Anfrage senden',
       back: 'Zurück zum Login',
     },
@@ -490,7 +487,7 @@ export const de: Messages = {
     noBots: 'Noch keine Bots.',
     accountRequests: {
       title: 'Anfragen',
-      types: { access: 'Zugang', password: 'Passwort vergessen' },
+      types: { access: 'Registrierung', password: 'Passwort vergessen' },
       approve: { access: 'Freischalten', password: 'Neues Passwort' },
       approved: (name) => `${name} ist freigeschaltet`,
       checkContact: (contact) =>
