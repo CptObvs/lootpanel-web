@@ -1152,6 +1152,8 @@ export interface components {
       login_messages: boolean;
     };
     /** @enum {string} */
+    DropsOrder: 'ending_soonest' | 'lowest_availability';
+    /** @enum {string} */
     GameStore:
       | 'epic'
       | 'prime'
@@ -1177,6 +1179,8 @@ export interface components {
       kick_login: components['schemas']['KickLogin'] | null;
       streamers: string[];
       games: string[];
+      skip_games: boolean | null;
+      drops_order: components['schemas']['DropsOrder'] | null;
       drops_only: boolean | null;
       waits_for_drops: boolean;
       retry_at: string | null;
@@ -1210,6 +1214,7 @@ export interface components {
       claim_drops: boolean;
       follow_raids: boolean;
       join_chat: boolean;
+      community_goals: boolean;
       predictions: boolean;
       bet_strategy: components['schemas']['BetStrategy'];
       /** Format: int32 */
@@ -1218,6 +1223,7 @@ export interface components {
       bet_max_points: number;
       /** Format: int32 */
       bet_min_balance: number;
+      bet_max_users: number | null;
     };
     StoreLogin: {
       store: components['schemas']['GameStore'];
@@ -1379,6 +1385,8 @@ export interface components {
       streamers?: string[];
       stores?: components['schemas']['GameStore'][];
       games?: string[];
+      skip_games?: boolean;
+      drops_order?: components['schemas']['DropsOrder'];
       drops_only?: boolean;
       points_settings?: components['schemas']['PointsSettings'];
       claim_settings?: components['schemas']['ClaimSettings'];

@@ -134,6 +134,10 @@
     background-blend-mode: normal, normal, luminosity;
   }
 
+  .slider {
+    @apply block h-6 w-full cursor-pointer accent-brand disabled:cursor-default disabled:opacity-60 pointer-coarse:h-11;
+  }
+
   /* A checkbox that switches something on at once. */
   .switch {
     @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-raised transition-colors duration-150 disabled:cursor-default disabled:opacity-60;

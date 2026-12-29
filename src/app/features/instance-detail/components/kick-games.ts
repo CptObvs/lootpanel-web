@@ -8,6 +8,9 @@ import type { Instance } from '../../../shared/miner-types';
 import { injectKickGames } from '../../../shared/results';
 
 const MAX_LENGTH = 100;
+/** All of them are suggested while typing. */
+const SHOWN_SUGGESTIONS = 6;
+const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
 
 /** The games whose drops a Kick miner collects, in their order. Every change is saved at once. */
 @Component({
@@ -15,17 +18,29 @@ const MAX_LENGTH = 100;
   imports: [Button, Icon, SavedValue],
   host: { class: 'block' },
   template: `
-    <h2 class="panel-title">{{ t().kick.games }}</h2>
-    <p class="mb-3 text-xs text-muted">
-      {{ games().length > 0 ? t().kick.inOrder : t().kick.allGames }}
-    </p>
-    @if (games().length > 0) {
+    <h2 class="panel-title mb-3">{{ t().kick.games }}</h2>
+    @if (games().length === 0) {
+      <p class="mb-3 text-sm">{{ t().kick.allGames }}</p>
+    } @else {
+      <select
+        #mode
+        class="field mb-3"
+        [attr.aria-label]="t().kick.games"
+        [savedValue]="instance().skip_games ? 'skip' : 'only'"
+        [disabled]="saving()"
+        (change)="list.update(instance().id, { skip_games: mode.value === 'skip' })"
+      >
+        <option value="only">{{ t().kick.onlyThese }}</option>
+        <option value="skip">{{ t().kick.allBut }}</option>
+      </select>
       <ol class="mb-3 divide-y divide-line rounded-lg border border-line text-sm">
         @for (game of games(); track game) {
           <li class="flex items-center gap-2 pl-3">
-            <span class="w-4 shrink-0 text-muted tabular-nums">{{ $index + 1 }}</span>
+            @if (!instance().skip_games) {
+              <span class="w-4 shrink-0 text-muted tabular-nums">{{ $index + 1 }}</span>
+            }
             <span class="min-w-0 flex-1 py-2 break-words">{{ game }}</span>
-            @if (!$first) {
+            @if (!$first && !instance().skip_games) {
               <app-button
                 variant="ghost"
                 [label]="t().twitch.moveToTop(game)"
@@ -65,6 +80,40 @@ const MAX_LENGTH = 100;
         t().twitch.add
       }}</app-button>
     </form>
+    @if (suggestions().length > 0) {
+      <p id="kick-suggestions" class="mt-3 text-xs text-muted">{{ t().kick.suggestions }}</p>
+      <ul class="mt-1.5 flex flex-wrap gap-1.5" aria-labelledby="kick-suggestions">
+        @for (game of suggestions().slice(0, shown); track game) {
+          <li>
+            <button
+              type="button"
+              class="tag cursor-pointer hover:text-brand pointer-coarse:min-h-9"
+              [disabled]="saving()"
+              (click)="save([...games(), game])"
+            >
+              + {{ game }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    @if (games().length === 0 || instance().skip_games) {
+      <div class="mt-4">
+        <label for="drops-order" class="field-label">{{ t().kick.order }}</label>
+        <select
+          #order
+          id="drops-order"
+          class="field"
+          [savedValue]="instance().drops_order ?? 'ending_soonest'"
+          [disabled]="saving()"
+          (change)="saveOrder(order.value)"
+        >
+          @for (option of orders; track option) {
+            <option [value]="option">{{ t().kick.orders[option] }}</option>
+          }
+        </select>
+      </div>
+    }
     <label class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm">
       <span>
         {{ t().kick.dropsOnly }}
@@ -80,13 +129,12 @@ const MAX_LENGTH = 100;
         (change)="list.update(instance().id, { drops_only: dropsOnly.checked })"
       />
     </label>
-    @if (suggestions().length > 0) {
-      <p class="mt-2 text-xs text-muted">{{ t().kick.suggestions(suggestions().length) }}</p>
-    }
   `,
 })
 export class KickGames {
   protected readonly t = t;
+  protected readonly orders = ORDERS;
+  protected readonly shown = SHOWN_SUGGESTIONS;
   protected readonly maxLength = MAX_LENGTH;
   protected readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
@@ -112,7 +160,13 @@ export class KickGames {
     this.save([game, ...this.games().filter((other) => other !== game)]);
   }
 
-  private save(games: string[]): void {
-    this.list.update(this.instance().id, { games });
+  protected saveOrder(value: string): void {
+    this.list.update(this.instance().id, { drops_order: value as (typeof ORDERS)[number] });
+  }
+
+  protected save(games: string[]): void {
+    // Without games the choice is hidden, so the next one must not be left out by surprise.
+    const reset = games.length === 0 ? { skip_games: false } : {};
+    this.list.update(this.instance().id, { games, ...reset });
   }
 }

@@ -1,7 +1,8 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { Instance, PointsSettings } from '../../../shared/miner-types';
+import { formatNumber } from '../../../shared/numbers';
 import { SavedValue } from '../../../shared/components/saved-value';
 
 const STRATEGIES: PointsSettings['bet_strategy'][] = [
@@ -10,15 +11,20 @@ const STRATEGIES: PointsSettings['bet_strategy'][] = [
   'high_odds',
   'top_bettor',
 ];
-const SWITCHES = ['claim_drops', 'follow_raids', 'join_chat', 'predictions'] as const;
-/** Same limits as in the backend. */
-const BET_LIMITS = {
-  bet_percent: { min: 1, max: 100 },
-  bet_max_points: { min: 10, max: 10_000_000 },
-  bet_min_balance: { min: 0, max: 10_000_000 },
+const SWITCHES = [
+  'claim_drops',
+  'follow_raids',
+  'join_chat',
+  'community_goals',
+  'predictions',
+] as const;
+const BET_NUMBERS = {
+  bet_max_points: [1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000],
+  bet_min_balance: [0, 5_000, 10_000, 20_000, 50_000, 100_000, 250_000],
+  bet_max_users: [100, 800, 5_000, 20_000],
 };
-type BetNumber = keyof typeof BET_LIMITS;
-const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
+const SLIDER_DELAY_MS = 500;
+type BetNumber = keyof typeof BET_NUMBERS;
 
 /** What a points miner does besides watching. Every change is saved at once. */
 @Component({
@@ -65,29 +71,42 @@ const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
               }
             </select>
           </div>
+          <div>
+            <label for="bet-percent" class="field-label flex justify-between gap-3">
+              {{ t().options.bet_percent }}
+              <output for="bet-percent" class="tabular-nums">{{ percent() }} %</output>
+            </label>
+            <input
+              #share
+              id="bet-percent"
+              type="range"
+              class="slider"
+              min="1"
+              max="100"
+              [attr.aria-valuetext]="percent() + ' %'"
+              [savedValue]="settings().bet_percent"
+              (input)="percent.set(share.valueAsNumber)"
+              (change)="savePercent(share.valueAsNumber)"
+            />
+          </div>
           @for (name of betNumbers; track name) {
-            @let isInvalid = invalidNumber() === name;
             <div>
               <label [for]="name" class="field-label">{{ t().options[name] }}</label>
-              <input
+              <select
                 #number
-                type="number"
                 class="field"
-                required
                 [id]="name"
-                [min]="limits[name].min"
-                [max]="limits[name].max"
-                [savedValue]="settings()[name]"
+                [savedValue]="settings()[name] ?? ''"
                 [disabled]="saving()"
-                [attr.aria-invalid]="isInvalid"
-                [attr.aria-describedby]="isInvalid ? name + '-error' : null"
-                (change)="saveNumber(name, number)"
-              />
-              @if (isInvalid) {
-                <p [id]="name + '-error'" class="mt-1 text-xs text-bad" role="alert">
-                  {{ t().rules.range(limits[name].min, limits[name].max) }}
-                </p>
-              }
+                (change)="saveNumber(name, number.value)"
+              >
+                @for (option of optionsOf(name); track option) {
+                  <option [value]="option">{{ formatNumber(option) }}</option>
+                }
+                @if (name === 'bet_max_users') {
+                  <option value="">{{ t().options.anyNumber }}</option>
+                }
+              </select>
             </div>
           }
         </div>
@@ -99,16 +118,26 @@ export class PointsSettingsForm {
   protected readonly t = t;
   protected readonly strategies = STRATEGIES;
   protected readonly switches = SWITCHES;
-  protected readonly betNumbers = BET_NUMBERS;
-  protected readonly limits = BET_LIMITS;
+  protected readonly formatNumber = formatNumber;
+  protected readonly betNumbers = Object.keys(BET_NUMBERS) as BetNumber[];
   private readonly list = inject(InstanceList);
 
   readonly instanceId = input.required<Instance['id']>();
   readonly settings = input.required<PointsSettings>();
 
   protected readonly saving = computed(() => this.list.isBusy(this.instanceId()));
-  /** The number that was not saved because it is out of range. */
-  protected readonly invalidNumber = signal<BetNumber | null>(null);
+  private percentTimer?: ReturnType<typeof setTimeout>;
+  /** Follows the slider while it is moved. */
+  protected readonly percent = linkedSignal(() => {
+    this.list.failures();
+    return this.settings().bet_percent;
+  });
+
+  /** With the saved number, which may be another one. */
+  protected optionsOf(name: BetNumber): number[] {
+    const saved = this.settings()[name] ?? BET_NUMBERS[name][0];
+    return [...new Set([...BET_NUMBERS[name], saved])].sort((a, b) => a - b);
+  }
 
   protected toggle(name: (typeof SWITCHES)[number], isOn: boolean): void {
     this.save({ [name]: isOn });
@@ -118,10 +147,17 @@ export class PointsSettingsForm {
     this.save({ bet_strategy: value as PointsSettings['bet_strategy'] });
   }
 
-  protected saveNumber(name: BetNumber, field: HTMLInputElement): void {
-    const isValid = field.checkValidity();
-    this.invalidNumber.set(isValid ? null : name);
-    if (isValid) this.save({ [name]: field.valueAsNumber });
+  /** Each arrow key changes the slider, so only its last value is saved. */
+  protected savePercent(percent: number): void {
+    clearTimeout(this.percentTimer);
+    this.percentTimer = setTimeout(() => {
+      if (this.saving()) this.savePercent(percent);
+      else this.save({ bet_percent: percent });
+    }, SLIDER_DELAY_MS);
+  }
+
+  protected saveNumber(name: BetNumber, value: string): void {
+    this.save({ [name]: value === '' ? null : +value });
   }
 
   protected save(changes: Partial<PointsSettings>): void {

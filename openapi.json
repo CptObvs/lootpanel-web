@@ -1356,6 +1356,7 @@
           "steam_search"
         ]
       },
+      "DropsOrder": { "type": "string", "enum": ["ending_soonest", "lowest_availability"] },
       "GameStore": {
         "type": "string",
         "enum": [
@@ -1388,6 +1389,10 @@
           },
           "streamers": { "type": "array", "items": { "type": "string" } },
           "games": { "type": "array", "items": { "type": "string" } },
+          "skip_games": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+          "drops_order": {
+            "anyOf": [{ "$ref": "#/components/schemas/DropsOrder" }, { "type": "null" }]
+          },
           "drops_only": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
           "waits_for_drops": { "type": "boolean" },
           "retry_at": {
@@ -1430,6 +1435,7 @@
           "crashing",
           "created_at",
           "drops_only",
+          "drops_order",
           "expires_at",
           "games",
           "has_web_ui",
@@ -1445,6 +1451,7 @@
           "restart_required",
           "retry_at",
           "shortest_interval_hours",
+          "skip_games",
           "status",
           "store_logins",
           "stores",
@@ -1481,6 +1488,7 @@
           "claim_drops": { "type": "boolean" },
           "follow_raids": { "type": "boolean" },
           "join_chat": { "type": "boolean" },
+          "community_goals": { "type": "boolean" },
           "predictions": { "type": "boolean" },
           "bet_strategy": { "$ref": "#/components/schemas/BetStrategy" },
           "bet_percent": { "type": "integer", "format": "int32", "maximum": 100, "minimum": 1 },
@@ -1495,14 +1503,22 @@
             "format": "int32",
             "maximum": 10000000,
             "minimum": 0
+          },
+          "bet_max_users": {
+            "anyOf": [
+              { "type": "integer", "format": "int32", "maximum": 10000000, "minimum": 1 },
+              { "type": "null" }
+            ]
           }
         },
         "required": [
           "bet_max_points",
+          "bet_max_users",
           "bet_min_balance",
           "bet_percent",
           "bet_strategy",
           "claim_drops",
+          "community_goals",
           "follow_raids",
           "join_chat",
           "predictions",
@@ -1808,6 +1824,8 @@
             "maxItems": 100,
             "minItems": 0
           },
+          "skip_games": { "type": "boolean" },
+          "drops_order": { "$ref": "#/components/schemas/DropsOrder" },
           "drops_only": { "type": "boolean" },
           "points_settings": { "$ref": "#/components/schemas/PointsSettings" },
           "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" }
