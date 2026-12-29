@@ -105,7 +105,7 @@ export class InstanceList {
     );
   }
 
-  control(id: string, action: InstanceAction): void {
+  control(id: string, action: InstanceAction | 'extend'): void {
     this.run(id, () => this.instancesService.control(id, action), this.replaceUnlessChanged(id));
   }
 

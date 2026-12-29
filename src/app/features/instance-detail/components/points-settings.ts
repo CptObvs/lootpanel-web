@@ -32,12 +32,14 @@ const BET_NUMBERS = Object.keys(BET_LIMITS) as BetNumber[];
         <label class="flex cursor-pointer items-center justify-between gap-4">
           <span>
             <span class="font-medium">{{ t().options[name].label }}</span>
-            <span class="block text-xs text-muted">{{ t().options[name].hint }}</span>
+            @if (t().options[name].hint; as hint) {
+              <span class="block text-xs text-muted">{{ hint }}</span>
+            }
           </span>
           <input
             #box
             type="checkbox"
-            class="size-5 shrink-0"
+            class="switch"
             [savedValue]="settings()[name]"
             [disabled]="saving()"
             (change)="toggle(name, box.checked)"

@@ -5,27 +5,44 @@
     {{ t().bot.back }}
   </a>
 
-  <header class="flex flex-wrap items-center gap-4 border-b border-line pb-5">
-    <app-bot-slot class="size-16" [type]="instance.miner_type" [mood]="mood()" />
-    <div class="min-w-0 flex-1 basis-48">
-      <app-instance-title [instance]="instance" />
-      <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-        @if (owner(); as name) {
-          <span class="text-sm font-medium">{{ name }}</span>
-        }
-        <app-status-badge [instance]="instance" />
-        <app-uptime-timer [startedAt]="instance.last_started_at" [isRunning]="isRunning()" />
-        <a
-          [class.hidden]="!type.homepage"
-          [attr.href]="type.homepage"
-          target="_blank"
-          rel="noopener"
-          class="text-xs text-muted underline-offset-4 hover:text-ink hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
-          >{{ name() === type.label ? 'GitHub' : type.label }}</a
-        >
+  <header class="panel overflow-hidden">
+    <div
+      class="stage flex h-28 items-end px-6 sm:h-32"
+      [class]="'tint-' + type.tint"
+      [class.stage-asleep]="!live()"
+    >
+      <app-sprite
+        class="size-20 sm:size-24"
+        [class.animate-bob]="live()"
+        [class.opacity-60]="!live()"
+        [name]="type.sprite"
+      />
+      <div
+        class="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1"
+      >
+        <app-status-badge class="flex" [instance]="instance" />
+        <app-uptime-timer
+          class="flex empty:hidden"
+          [startedAt]="instance.last_started_at"
+          [isRunning]="isRunning()"
+        />
       </div>
     </div>
-    <app-instance-actions [instance]="instance" />
+    <div class="flex flex-wrap items-center gap-4 p-4 sm:px-6">
+      <div class="min-w-0 flex-1 basis-48">
+        <app-instance-title [instance]="instance" />
+        <div class="flex flex-wrap items-center gap-x-3 text-sm">
+          @if (name() !== type.label) {
+            <span class="text-muted">{{ type.label }}</span>
+          }
+          @if (owner(); as name) {
+            <span class="font-medium">{{ name }}</span>
+          }
+        </div>
+      </div>
+      <app-time-left [instance]="instance" [extendable]="true" />
+      <app-instance-actions [instance]="instance" />
+    </div>
   </header>
 
   <!-- Hidden while both have nothing to say -->
@@ -34,11 +51,8 @@
     <app-instance-setup [instance]="instance" />
   </div>
 
-  <!-- One column on small screens. On large ones the settings are next to everything else. -->
-  <div
-    class="mt-6 grid gap-6"
-    [class]="hasSettings() ? 'xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]' : ''"
-  >
+  <!-- On large screens the settings are next to the results. -->
+  <div class="mt-6 grid gap-6" [class]="hasSettings() ? 'xl:grid-cols-[minmax(0,1fr)_20rem]' : ''">
     <div class="min-w-0">
       @if (type.hasStreamers) {
         <app-points-results [instance]="instance" />
@@ -46,7 +60,7 @@
       @if (type.hasDrops) {
         <app-drops-results [instance]="instance" />
       }
-      @if (isClaimer()) {
+      @if (type.hasStoreLogins) {
         <app-games-results
           [games]="loot.games()"
           [error]="loot.error()"
@@ -55,65 +69,78 @@
       }
     </div>
 
-    <div
-      class="space-y-6"
-      [class]="hasSettings() ? 'xl:col-start-2 xl:row-span-2 xl:row-start-1' : 'order-last'"
+    @if (hasSettings()) {
+      <div class="space-y-6">
+        @if (instance.points_settings; as settings) {
+          <app-points-settings
+            class="panel p-4 sm:p-5"
+            [instanceId]="instance.id"
+            [settings]="settings"
+          />
+        }
+        @if (type.hasKickGames) {
+          <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
+        }
+        @if (instance.claim_settings; as settings) {
+          <app-stores-setting
+            class="panel p-4 sm:p-5"
+            [instance]="instance"
+            [settings]="settings"
+            [accounts]="loot.accounts()"
+          />
+          <app-claim-settings
+            class="panel p-4 sm:p-5"
+            [instance]="instance"
+            [settings]="settings"
+          />
+        }
+      </div>
+    }
+  </div>
+
+  <details
+    #consoleBox
+    class="group mt-8 border-t border-line pt-4"
+    [open]="showsConsole()"
+    (toggle)="showsConsole.set(consoleBox.open)"
+  >
+    <summary
+      class="flex min-h-9 w-fit list-none items-center gap-2 hover:text-brand pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden"
     >
-      @if (instance.points_settings; as settings) {
-        <app-points-settings
-          class="panel p-4 sm:p-5"
-          [instanceId]="instance.id"
-          [settings]="settings"
-        />
-      }
-      @if (type.hasKickGames) {
-        <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
-      }
-      @if (instance.claim_settings; as settings) {
-        <app-stores-setting
-          class="panel p-4 sm:p-5"
-          [instance]="instance"
-          [settings]="settings"
-          [accounts]="loot.accounts()"
-        />
-        <app-claim-settings class="panel p-4 sm:p-5" [instance]="instance" [settings]="settings" />
-      }
-
-      <dl
-        class="text-xs tabular-nums"
-        [class]="
-          hasSettings() ? 'space-y-2 xl:px-5' : 'flex flex-wrap gap-x-8 gap-y-2 max-sm:flex-col'
-        "
-      >
-        @for (fact of facts(); track fact.label) {
-          <div class="flex items-center justify-between gap-3">
-            <dt class="text-muted">{{ fact.label }}</dt>
-            <dd>{{ fact.value }}</dd>
-          </div>
+      <app-icon name="chevron-right" class="text-muted group-open:rotate-90" />
+      <h2 class="panel-title">{{ t().console.title }}</h2>
+    </summary>
+    <!-- Its output is only loaded while it is open. -->
+    @if (showsConsole()) {
+      <div class="my-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs tabular-nums">
+        <dl class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          @for (fact of facts(); track fact.label) {
+            <div class="flex gap-1.5">
+              <dt class="text-muted">{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+          @if (seesAllBots()) {
+            <!-- Name of the bot's folder and container on the server -->
+            <div class="flex items-center gap-1.5">
+              <dt class="text-muted">ID</dt>
+              <dd class="-my-2.5 flex items-center gap-1">
+                <span class="font-mono" [title]="instance.id">{{ instance.id.slice(0, 8) }}</span>
+                <app-button
+                  variant="ghost"
+                  [label]="clipboard.copied() === instance.id ? t().common.copied : t().common.copy"
+                  (click)="clipboard.copy(instance.id)"
+                  ><app-icon [name]="clipboard.copied() === instance.id ? 'check' : 'copy'"
+                /></app-button>
+              </dd>
+            </div>
+          }
+        </dl>
+        @if (type.homepage; as homepage) {
+          <a [href]="homepage" target="_blank" rel="noopener" class="link">GitHub</a>
         }
-        @if (seesAllBots()) {
-          <!-- Name of the bot's folder and container on the server -->
-          <div class="flex items-center justify-between gap-3">
-            <dt class="text-muted">ID</dt>
-            <dd class="-my-2.5 flex items-center gap-1">
-              <span class="font-mono" [title]="instance.id">{{ instance.id.slice(0, 8) }}</span>
-              <app-button
-                variant="ghost"
-                [label]="clipboard.copied() === instance.id ? t().common.copied : t().common.copy"
-                (click)="clipboard.copy(instance.id)"
-                ><app-icon [name]="clipboard.copied() === instance.id ? 'check' : 'copy'"
-              /></app-button>
-            </dd>
-          </div>
-        }
-      </dl>
-    </div>
-
-    <section class="min-w-0">
-      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 class="panel-title">{{ t().console.title }}</h2>
         @if (isRunning()) {
-          <app-instance-usage [instanceId]="instance.id" />
+          <app-instance-usage class="sm:ml-auto" [instanceId]="instance.id" />
         }
       </div>
       <app-console
@@ -122,11 +149,11 @@
         [status]="instance.status"
         [tail]="consoleTail"
       />
-    </section>
-  </div>
+    }
+  </details>
 } @else if (list.loading()) {
   <app-loading-view />
 } @else {
   <app-error-view [message]="list.error() || t().bot.notFound" />
-  <a routerLink="/twitch" class="button button-secondary mt-4">{{ t().bot.back }}</a>
+  <a routerLink="/bots" class="button button-secondary mt-4">{{ t().bot.back }}</a>
 }

@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { formatBytes } from '../../../shared/bytes';
 import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
-import { Icon } from '../../../shared/components/icon';
 import { LoadingSpinner } from '../../../shared/components/loading-spinner';
 import { LoadingView } from '../../../shared/components/loading-view';
 import { Modal } from '../../../shared/components/modal';
@@ -15,11 +14,12 @@ import { type Backup, ServerService } from '../../../shared/server.service';
 import { ToastService } from '../../../shared/toast.service';
 import { Confirmation } from '../confirmation';
 import { reloadAfterRestart } from '../restart';
+import { ActionMenu } from './action-menu';
 
 /** Copies of the database. */
 @Component({
   selector: 'app-backup-panel',
-  imports: [Button, ErrorView, Icon, LoadingSpinner, LoadingView, Modal],
+  imports: [ActionMenu, Button, ErrorView, LoadingSpinner, LoadingView, Modal],
   host: { class: 'panel block' },
   templateUrl: './backup-panel.html',
 })

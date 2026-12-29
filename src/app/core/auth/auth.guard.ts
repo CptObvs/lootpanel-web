@@ -22,12 +22,12 @@ export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   if (auth.can('manage_server')) return true;
-  return router.createUrlTree(['/twitch']);
+  return router.createUrlTree(['/bots']);
 };
 
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.isLoggedIn()) return router.createUrlTree(['/twitch']);
+  if (auth.isLoggedIn()) return router.createUrlTree(['/bots']);
   return true;
 };

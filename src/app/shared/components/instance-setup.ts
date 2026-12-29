@@ -17,20 +17,21 @@ import { KickLogin } from './kick-login';
   host: { class: 'flex flex-col items-start gap-3 empty:hidden' },
   template: `
     @if (instance().activation_code; as code) {
-      <div class="w-full rounded-lg border border-accent-edge bg-accent/15 p-3 text-sm">
-        @if (isOwner()) {
-          <p class="font-semibold">{{ t().bot.twitchLogin }}</p>
-          <p class="mt-1">
-            <a [href]="instance().activation_url" target="_blank" rel="noopener" class="link">{{
-              t().bot.openTwitch
-            }}</a>
-            {{ t().bot.enterCode }}
-          </p>
-          <code class="mt-2 block text-2xl font-bold tracking-widest select-all">{{ code }}</code>
-        } @else {
-          <p>{{ t().bot.twitchLoginOfOwner }}</p>
-        }
-      </div>
+      @if (isOwner()) {
+        <p class="text-sm font-semibold">{{ t().bot.enterCode }}</p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <code class="text-2xl font-bold tracking-widest select-all">{{ code }}</code>
+          <a
+            [href]="instance().activation_url"
+            target="_blank"
+            rel="noopener"
+            class="button button-primary"
+            ><app-icon name="external" />{{ t().bot.openTwitch }}</a
+          >
+        </div>
+      } @else {
+        <p class="text-sm">{{ t().bot.twitchLoginOfOwner }}</p>
+      }
     }
     @if (instance().kick_login; as login) {
       @if (!login.signed_in) {
@@ -93,9 +94,6 @@ import { KickLogin } from './kick-login';
             >
           }
         </div>
-        @if (instance().has_web_ui && !showsSteps() && info().uiHint; as hint) {
-          <p class="text-xs text-muted">{{ hint }}</p>
-        }
       }
     }
   `,
@@ -150,7 +148,7 @@ export class InstanceSetup {
   protected readonly showsSteps = computed(() => {
     const { status, activation_code, kick_login, crashing } = this.instance();
     const { removed, firstSteps } = this.info();
-    if (removed || activation_code || kick_login || crashing) return false;
+    if (removed || activation_code || kick_login || crashing || this.waitingStore()) return false;
     if (this.neverStarted()) return true;
     return status === 'running' && firstSteps.length > 0 && this.showsFirstSteps();
   });

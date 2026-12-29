@@ -1,5 +1,5 @@
 import { setLanguage } from './i18n/i18n';
-import { botTypeInfo, typesOf } from './miner-types';
+import { BOT_TYPE_NAMES, botTypeInfo } from './miner-types';
 
 describe('botTypeInfo', () => {
   afterEach(() => setLanguage('en'));
@@ -12,6 +12,6 @@ describe('botTypeInfo', () => {
 
   it('marks unknown types as removed', () => {
     expect(botTypeInfo('old')).toMatchObject({ label: 'old', removed: true });
-    expect(typesOf('/games-claimer')).toEqual(['GamesClaimer']);
+    expect(BOT_TYPE_NAMES.some((type) => botTypeInfo(type).removed)).toBe(false);
   });
 });

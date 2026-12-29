@@ -165,6 +165,6 @@ export class UsersSection {
 
   /** Start again as a normal user, because all pages hold the data of an admin. */
   private leaveAdminArea(update: Promise<unknown>): void {
-    update.then(() => window.location.assign('/twitch'), this.toast.showError);
+    update.then(() => window.location.assign('/bots'), this.toast.showError);
   }
 }

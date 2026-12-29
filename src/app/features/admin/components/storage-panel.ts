@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { formatBytes } from '../../../shared/bytes';
 import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
+import { Icon } from '../../../shared/components/icon';
 import { LoadingView } from '../../../shared/components/loading-view';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
@@ -18,7 +19,7 @@ const sum = (entries: { size_bytes: number }[]) =>
 /** What takes up disk space, and a button that deletes what nobody needs. */
 @Component({
   selector: 'app-storage-panel',
-  imports: [Button, ErrorView, LoadingView, RouterLink],
+  imports: [Button, ErrorView, Icon, LoadingView, RouterLink],
   host: { class: 'panel block p-4 text-sm' },
   template: `
     <h2 class="panel-title mb-3">{{ t().storage.title }}</h2>
@@ -30,11 +31,17 @@ const sum = (entries: { size_bytes: number }[]) =>
         @for (group of groups(); track group.label) {
           <li>
             <details class="group">
-              <summary class="flex min-h-9 items-center gap-3 hover:text-brand">
+              <summary
+                class="flex min-h-9 list-none items-center gap-2 hover:text-brand pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden"
+              >
+                <app-icon
+                  name="chevron-right"
+                  class="text-muted transition-transform duration-150 group-open:rotate-90"
+                />
                 <span>{{ group.label }}</span>
                 <span class="ml-auto tabular-nums">{{ formatBytes(group.bytes) }}</span>
               </summary>
-              <ul class="mb-2 space-y-1 pl-4 text-xs text-muted">
+              <ul class="mb-2 space-y-1 pl-6 text-xs text-muted">
                 @for (entry of group.entries; track $index) {
                   <li class="flex gap-3">
                     @if (entry.link) {
@@ -55,12 +62,12 @@ const sum = (entries: { size_bytes: number }[]) =>
             </details>
           </li>
         }
-        <li class="flex min-h-9 items-center gap-3">
+        <li class="flex min-h-9 items-center gap-3 pl-6">
           <span>{{ t().storage.buildCache }}</span>
           <span class="ml-auto tabular-nums">{{ formatBytes(storage.build_cache_bytes) }}</span>
         </li>
         @if (storage.set_aside_bytes > 0) {
-          <li class="flex min-h-9 items-center gap-3">
+          <li class="flex min-h-9 items-center gap-3 pl-6">
             <span
               >{{ t().storage.setAside }}
               <span class="block text-xs text-muted">{{ t().storage.setAsideHint }}</span></span
@@ -123,7 +130,7 @@ export class StoragePanel {
           link: null,
         })),
       },
-    ];
+    ].slice(0, leftovers.length > 0 ? 3 : 2);
   });
   protected readonly canCleanUp = computed(() => {
     const { leftovers = [], build_cache_bytes = 0 } = this.usage.value() ?? {};

@@ -2,16 +2,21 @@
   <app-error-view class="mb-4" [message]="error" />
 }
 <section class="panel">
-  <div class="flex flex-wrap items-center gap-2 p-4">
+  <div class="flex items-center gap-2 p-4">
     <h2 class="panel-title mr-auto">{{ t().admin.bots }}</h2>
-    @for (entry of affected(); track entry[0]) {
-      <app-button
-        variant="secondary"
-        [disabled]="entry[1] === 0"
-        (click)="controlAll(entry[0], entry[1])"
-        >{{ t().admin.allBots[entry[0]].action }}</app-button
-      >
-    }
+    <app-action-menu [label]="t().admin.actionsFor(t().admin.allBots.label)">
+      @for (entry of affected(); track entry[0]) {
+        <button
+          type="button"
+          class="disabled:text-muted disabled:opacity-60"
+          [class.text-bad]="entry[0] === 'stop'"
+          [disabled]="entry[1] === 0"
+          (click)="controlAll(entry[0], entry[1])"
+        >
+          {{ t().admin.allBots[entry[0]].action }}
+        </button>
+      }
+    </app-action-menu>
   </div>
   @if (list.loading()) {
     <app-loading-view />
@@ -33,18 +38,21 @@
         @for (bot of bots(); track bot.instance.id) {
           <tr>
             <td>
-              <div class="min-w-0">
-                <a
-                  [routerLink]="['/instances', bot.instance.id]"
-                  class="font-medium hover:text-brand"
-                  >{{ bot.name }}</a
-                >
-                @if (bot.name !== bot.type) {
-                  <p class="text-xs text-muted">{{ bot.type }}</p>
-                }
-                @if (bot.instance.last_error; as error) {
-                  <p class="max-w-prose text-xs break-words text-bad">{{ translate(error) }}</p>
-                }
+              <div class="flex min-w-0 items-center gap-3">
+                <app-bot-slot class="size-9" [type]="bot.instance.miner_type" />
+                <div class="min-w-0">
+                  <a
+                    [routerLink]="['/instances', bot.instance.id]"
+                    class="font-medium hover:text-brand"
+                    >{{ bot.name }}</a
+                  >
+                  @if (bot.name !== bot.type) {
+                    <p class="text-xs text-muted">{{ bot.type }}</p>
+                  }
+                  @if (bot.instance.last_error; as error) {
+                    <p class="max-w-prose text-xs break-words text-bad">{{ translate(error) }}</p>
+                  }
+                </div>
               </div>
             </td>
             <td [attr.data-label]="t().admin.owner">{{ bot.owner }}</td>
@@ -60,6 +68,8 @@
             <td>
               <app-instance-actions
                 class="md:justify-end"
+                role="group"
+                [attr.aria-label]="t().admin.actionsFor(bot.name)"
                 [instance]="bot.instance"
                 [prominent]="false"
               />

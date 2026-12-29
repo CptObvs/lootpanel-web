@@ -23,43 +23,48 @@ const DISCORD_WEBHOOK =
         }}</span>
       }
     </div>
-    <p class="mb-4 mt-1 text-sm text-muted">
-      {{ t().settings.discordText }}
-    </p>
+    <p class="text-sm text-muted">{{ t().settings.discordText }}</p>
 
-    <form [formRoot]="url">
-      <label for="webhook-url" class="field-label">
-        {{ enabled() ? t().settings.newWebhook : t().settings.webhook }}
-      </label>
-      <input
-        id="webhook-url"
-        type="url"
-        autocomplete="off"
-        placeholder="https://discord.com/api/webhooks/…"
-        aria-describedby="webhook-hint"
-        [formField]="url"
-        class="field"
-      />
-      <p id="webhook-hint" class="mt-1 text-xs text-muted">
-        {{ t().settings.webhookHint }}
-      </p>
-      @if (url().dirty() && url().getError('pattern')) {
-        <p class="mt-1 text-xs text-bad" role="alert">{{ t().settings.webhookInvalid }}</p>
-      }
+    @if (enabled()) {
       <div class="mt-3 flex flex-wrap gap-2">
-        <app-button type="submit" variant="secondary" [disabled]="url().invalid() || busy()">{{
-          t().common.save
+        <app-button variant="secondary" [disabled]="busy()" (click)="sendTest()">{{
+          t().settings.test
         }}</app-button>
-        @if (enabled()) {
-          <app-button variant="secondary" [disabled]="busy()" (click)="sendTest()">{{
-            t().settings.test
-          }}</app-button>
-          <app-button variant="ghost" [disabled]="busy()" (click)="remove()">{{
-            t().settings.turnOff
-          }}</app-button>
-        }
+        <app-button variant="ghost" [disabled]="busy()" (click)="remove()">{{
+          t().settings.turnOff
+        }}</app-button>
       </div>
-    </form>
+    }
+    <details class="mt-3 text-sm">
+      <summary class="link w-fit">
+        {{ enabled() ? t().settings.changeWebhook : t().settings.setUp }}
+      </summary>
+      <form class="mt-3" [formRoot]="url">
+        <label for="webhook-url" class="field-label">{{ t().settings.webhook }}</label>
+        <input
+          id="webhook-url"
+          type="url"
+          autocomplete="off"
+          placeholder="https://discord.com/api/webhooks/…"
+          aria-describedby="webhook-hint"
+          [formField]="url"
+          class="field"
+        />
+        <p id="webhook-hint" class="mt-1 text-xs text-muted">
+          {{ t().settings.webhookHint }}
+        </p>
+        @if (url().dirty() && url().getError('pattern')) {
+          <p class="mt-1 text-xs text-bad" role="alert">{{ t().settings.webhookInvalid }}</p>
+        }
+        <app-button
+          class="mt-3"
+          type="submit"
+          variant="secondary"
+          [disabled]="url().invalid() || busy()"
+          >{{ t().common.save }}</app-button
+        >
+      </form>
+    </details>
   `,
 })
 export class NotificationSettings {

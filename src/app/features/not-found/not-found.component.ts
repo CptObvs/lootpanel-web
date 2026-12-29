@@ -9,10 +9,7 @@ import { t } from '../../shared/i18n/i18n';
   host: { class: 'flex flex-col items-center gap-4 py-12 text-center' },
   template: `
     <app-sprite name="ghost" class="size-32 animate-bob" />
-    <div>
-      <h1 class="font-pixel text-3xl font-semibold">{{ t().notFound.title }}</h1>
-      <p class="text-muted">{{ t().notFound.text }}</p>
-    </div>
+    <h1 class="font-pixel text-3xl font-semibold">{{ t().notFound.title }}</h1>
     <a routerLink="/" class="button button-primary">{{ t().notFound.back }}</a>
   `,
 })

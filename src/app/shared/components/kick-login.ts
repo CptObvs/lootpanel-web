@@ -9,7 +9,7 @@ import { QrCode } from './qr-code';
 @Component({
   selector: 'app-kick-login',
   imports: [Button, QrCode],
-  host: { class: 'block w-full rounded-lg border border-accent-edge bg-accent/15 p-3 text-sm' },
+  host: { class: 'block w-full text-sm' },
   template: `
     <p class="font-semibold">{{ t().kick.login }}</p>
     @if (login().token_failed) {
@@ -39,7 +39,7 @@ import { QrCode } from './qr-code';
         >{{ t().kick.getCode }}</app-button
       >
     }
-    <details class="mt-3 border-t border-accent-edge pt-3" [open]="login().token_failed">
+    <details class="mt-3 border-t border-line pt-3" [open]="login().token_failed">
       <summary class="link w-fit cursor-pointer">{{ t().kick.withToken }}</summary>
       <ol class="mt-2 list-decimal space-y-1 pl-5">
         @for (step of t().kick.tokenSteps; track step) {

@@ -30,9 +30,9 @@
     @if (failed().length > 0) {
       <ul class="divide-y divide-line border-t border-line">
         @for (check of failed(); track check.id) {
-          <li class="flex items-start gap-3 px-4 py-3 text-sm">
+          <li class="flex items-center gap-3 px-4 py-3 text-sm">
             <app-icon
-              class="mt-0.5"
+              class="size-5"
               [class]="styles[check.level].color"
               [name]="styles[check.level].icon"
             />
@@ -41,7 +41,13 @@
               <p class="break-words text-muted">{{ checkText(check) }}</p>
             </div>
             @if (links[check.id]; as link) {
-              <a [routerLink]="link" class="button button-secondary">{{ t().checks.open }}</a>
+              <a
+                [routerLink]="link"
+                class="button"
+                [class]="check.id === nextId() ? 'button-primary' : 'button-secondary'"
+                [attr.aria-label]="t().checks.open + ': ' + t().checks.names[check.id]"
+                >{{ t().checks.open }}</a
+              >
             }
           </li>
         }
@@ -82,7 +88,7 @@
     @for (fact of facts(); track fact.label) {
       <div class="relative">
         <dt>{{ fact.label }}</dt>
-        <dd class="text-sm sm:text-base">
+        <dd class="text-base sm:text-lg">
           <a
             [routerLink]="fact.link"
             class="after:absolute after:inset-0 hover:text-brand focus-visible:outline-offset-4"

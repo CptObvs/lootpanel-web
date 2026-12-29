@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { sinceFirstValue } from '../../../shared/bars';
 import { BarChart } from '../../../shared/components/bar-chart';
 import { KeyFigures } from '../../../shared/components/key-figures';
 import { Ranking } from '../../../shared/components/ranking';
@@ -14,7 +15,9 @@ import { StreamerList } from './streamer-list';
   imports: [BarChart, KeyFigures, Ranking, StreamerList],
   host: { class: 'block space-y-6' },
   template: `
-    <app-key-figures [figures]="figures()" />
+    @if (hasPoints()) {
+      <app-key-figures [figures]="figures()" />
+    }
     @if (points.error()) {
       <p class="text-sm text-bad" role="alert">{{ points.error() }}</p>
     }
@@ -58,8 +61,12 @@ export class PointsResults {
         known.get(name) ?? { name, online: false, points: null, today: 0, last_seven_days: 0 },
     );
   });
-  protected readonly days = computed(() => pointsByDay(this.points.value()));
+  protected readonly days = computed(() => sinceFirstValue(pointsByDay(this.points.value())));
   protected readonly hasChart = computed(() => this.days().some(({ value }) => value !== 0));
+  /** Before the first login there are none. */
+  protected readonly hasPoints = computed(
+    () => this.hasChart() || this.streamers().some(({ points }) => points !== null),
+  );
   protected readonly earned = computed(() =>
     (this.points.value()?.earned ?? []).map(({ source, points }) => ({
       label: t().results.sources[source],

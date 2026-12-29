@@ -7,6 +7,10 @@ export interface Bar {
   value: number;
 }
 
+/** A chart with fewer bars says nothing, at least on a card. */
+export const hasSeveral = (bars: Bar[]): boolean =>
+  bars.filter(({ value }) => value !== 0).length > 1;
+
 const percent = (share: number) => `${share * 100}%`;
 
 /** Bars over time. Shows the value of the one that is pointed at, otherwise of the latest. */

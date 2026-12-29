@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { sinceFirstValue } from '../../../shared/bars';
 import { BarChart } from '../../../shared/components/bar-chart';
 import { Button } from '../../../shared/components/button';
 import { KeyFigures } from '../../../shared/components/key-figures';
@@ -82,7 +83,7 @@ export class DropsResults {
     this.showsAll() ? this.all() : this.all().slice(0, INITIAL_COUNT),
   );
   private readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
-  protected readonly months = computed(() => countByMonth(this.times(), 12));
+  protected readonly months = computed(() => sinceFirstValue(countByMonth(this.times(), 12)));
   protected readonly games = computed(() =>
     countBy(this.all().map(({ game }) => game)).map(([label, value]) => ({ label, value })),
   );

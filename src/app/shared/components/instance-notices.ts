@@ -3,13 +3,12 @@ import { RouterLink } from '@angular/router';
 import { t, translateServerMessage } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance } from '../miner-types';
-import { Button } from './button';
 import { Icon } from './icon';
 
 /** What the user should know about an instance's status, if there is anything. */
 @Component({
   selector: 'app-instance-notices',
-  imports: [Button, Icon, RouterLink],
+  imports: [Icon, RouterLink],
   host: { class: 'flex flex-col gap-2 text-sm empty:hidden' },
   template: `
     @if (removed()) {
@@ -23,7 +22,7 @@ import { Icon } from './icon';
         <app-icon name="alert" class="mt-0.5" />
         <span
           >{{ t().bot.crashing }}
-          <a [routerLink]="['/instances', instance().id]" class="link">{{
+          <a [routerLink]="['/instances', instance().id]" fragment="console" class="link">{{
             t().bot.showConsole
           }}</a></span
         >
@@ -39,16 +38,18 @@ import { Icon } from './icon';
       instance().status === 'running' &&
       (instance().restart_required || instance().update_available)
     ) {
-      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2" role="status">
+      <div class="flex items-center justify-between gap-3" role="status">
         <span class="text-warn">{{
           instance().restart_required ? t().bot.changesPending : t().bot.updatePending
         }}</span>
-        <app-button
-          variant="secondary"
+        <button
+          type="button"
+          class="button button-secondary h-8 px-2.5 text-xs pointer-coarse:h-10"
           [disabled]="list.isBusy(instance().id)"
           (click)="list.control(instance().id, 'restart')"
-          >{{ t().bot.restart }}</app-button
         >
+          {{ t().bot.restart }}
+        </button>
       </div>
     }
   `,

@@ -6,7 +6,7 @@ import { t } from './shared/i18n/i18n';
 const named = (pageName: PageName) => ({ pageName });
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'twitch', pathMatch: 'full' },
+  { path: '', redirectTo: 'bots', pathMatch: 'full' },
   {
     path: 'login',
     data: named(() => t().auth.login),
@@ -26,20 +26,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
-        path: 'twitch',
-        data: named(() => t().nav.twitch),
-        loadComponent: () =>
-          import('./features/twitch/twitch.component').then((m) => m.TwitchComponent),
+        path: 'bots',
+        data: named(() => t().nav.bots),
+        loadComponent: () => import('./features/bots/bots.component').then((m) => m.BotsComponent),
       },
-      { path: 'dashboard', redirectTo: 'twitch' },
-      {
-        path: 'games-claimer',
-        data: named(() => t().nav.games),
-        loadComponent: () =>
-          import('./features/games-claimer/games-claimer.component').then(
-            (m) => m.GamesClaimerComponent,
-          ),
-      },
+      // Addresses of earlier versions
+      { path: 'twitch', redirectTo: 'bots' },
+      { path: 'games-claimer', redirectTo: 'bots' },
+      { path: 'dashboard', redirectTo: 'bots' },
       {
         path: 'instances/:id',
         data: named(() => 'Bot'),

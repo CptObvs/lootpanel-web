@@ -65,6 +65,7 @@ export function injectFreeGames(instanceIds: Signal<string[]>) {
     };
   });
   return {
+    loaded: computed(() => resource.value() !== undefined),
     games: computed(() => resource.value()?.games ?? []),
     accounts: computed(() => resource.value()?.accounts ?? []),
     error: computed(() => resource.error() || (resource.value()?.failure ?? '')),

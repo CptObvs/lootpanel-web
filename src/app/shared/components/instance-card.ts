@@ -1,44 +1,44 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { t } from '../i18n/i18n';
 import { botTypeInfo, type Instance, instanceName } from '../miner-types';
-import { storeName } from '../stores';
-import { BotSlot, moodOf } from './bot-slot';
-import { Icon } from './icon';
+import { isLive } from './bot-slot';
 import { DropsSummary } from './drops-summary';
+import { GamesSummary } from './games-summary';
 import { InstanceActions } from './instance-actions';
 import { InstanceNotices } from './instance-notices';
 import { InstanceSetup } from './instance-setup';
 import { PointsSummary } from './points-summary';
+import { Sprite } from './sprite';
 import { StatusBadge } from './status-badge';
-import { StoreIcon } from './store-icon';
+import { TimeLeft } from './time-left';
 import { UptimeTimer } from './uptime-timer';
 
 @Component({
   selector: 'app-instance-card',
   templateUrl: './instance-card.html',
   imports: [
-    BotSlot,
     DropsSummary,
-    Icon,
+    GamesSummary,
     InstanceActions,
     InstanceNotices,
     InstanceSetup,
     PointsSummary,
     RouterLink,
+    Sprite,
     StatusBadge,
-    StoreIcon,
+    TimeLeft,
     UptimeTimer,
   ],
-  host: { class: 'panel flex flex-col gap-4 p-4 sm:p-5 sm:pb-4' },
+  host: {
+    class:
+      'panel relative flex flex-col overflow-hidden transition-colors duration-150 hover:border-line-strong',
+  },
 })
 export class InstanceCard {
   readonly instance = input.required<Instance>();
 
-  protected readonly t = t;
-  protected readonly storeName = storeName;
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   protected readonly name = computed(() => instanceName(this.instance()));
-  protected readonly mood = computed(() => moodOf(this.instance()));
+  protected readonly live = computed(() => isLive(this.instance()));
   protected readonly isRunning = computed(() => this.instance().status === 'running');
 }

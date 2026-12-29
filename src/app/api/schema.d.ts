@@ -196,6 +196,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/extend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['extendInstance'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/codes/generate': {
     parameters: {
       query?: never;
@@ -949,6 +965,7 @@ export interface components {
       created_at: string;
       last_started_at: string | null;
       last_stopped_at: string | null;
+      expires_at: string | null;
     };
     /** @enum {string} */
     InstanceStatus: 'stopped' | 'starting' | 'running' | 'stopping';
@@ -985,6 +1002,7 @@ export interface components {
       /** Format: int32 */
       max_bots_per_user: number;
       bot_memory_megabytes: number | null;
+      bot_runtime_days: number | null;
       /** Format: int32 */
       games_interval_hours: number;
       games_daily_at: string | null;
@@ -1608,6 +1626,28 @@ export interface operations {
     };
   };
   startKickLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  extendInstance: {
     parameters: {
       query?: never;
       header?: never;

@@ -5,6 +5,7 @@ import { newPasswordSchema, passwordRule } from '../../core/auth/password-rules'
 import { CodesService } from '../../shared/codes.service';
 import { Button } from '../../shared/components/button';
 import { ErrorView } from '../../shared/components/error-view';
+import { FoldedPanel } from '../../shared/components/folded-panel';
 import { Icon } from '../../shared/components/icon';
 import { InviteCodes } from '../../shared/components/invite-codes';
 import { Preferences } from '../../shared/components/preferences';
@@ -19,6 +20,7 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: ''
   imports: [
     Button,
     ErrorView,
+    FoldedPanel,
     FormField,
     FormRoot,
     Icon,

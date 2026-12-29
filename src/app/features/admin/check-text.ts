@@ -39,6 +39,7 @@ export function checkText({ id, level, names, value, ...check }: Check): string 
 /** Where the admin can do something about a check. */
 export const CHECK_LINKS: Partial<Record<Check['id'], string>> = {
   disk: '/admin/server',
+  memory: '/admin/bots',
   backup: '/admin/server',
   password: '/settings',
   bots: '/admin/bots',

@@ -35,12 +35,12 @@
         >
           <app-icon [name]="item.icon" class="size-5" [class.text-brand]="link.isActive" />
           {{ t().nav[item.label] }}
-          @if (item.hint.count > 0) {
+          @if (item.hint?.count) {
             <span
               class="min-w-5 rounded-full bg-accent px-1.5 text-center text-xs leading-5 font-bold text-on-accent tabular-nums max-md:absolute max-md:top-0 max-md:left-1/2 max-md:ml-1.5 md:ml-auto"
-              [title]="item.hint.text"
-              ><span aria-hidden="true">{{ item.hint.count }}</span
-              ><span class="sr-only">{{ item.hint.text }}</span></span
+              [title]="item.hint!.text"
+              ><span aria-hidden="true">{{ item.hint!.count }}</span
+              ><span class="sr-only">{{ item.hint!.text }}</span></span
             >
           }
         </a>
@@ -67,7 +67,6 @@
           }
         </details>
       }
-      <app-preferences class="max-md:hidden" />
       <div class="flex min-w-0 items-center gap-1 md:justify-between">
         <span class="truncate text-sm text-muted">{{ auth.currentUser()?.username }}</span>
         <app-button variant="ghost" [label]="t().nav.logout" (click)="auth.logout()"

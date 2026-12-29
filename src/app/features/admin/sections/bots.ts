@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../shared/admin.service';
 import { formatBytes, formatPercent } from '../../../shared/bytes';
-import { Button } from '../../../shared/components/button';
+import { BotSlot } from '../../../shared/components/bot-slot';
 import { ErrorView } from '../../../shared/components/error-view';
 import { InstanceActions } from '../../../shared/components/instance-actions';
 import { LoadingView } from '../../../shared/components/loading-view';
@@ -14,6 +14,8 @@ import { lastingResource } from '../../../shared/lasting-resource';
 import { botTypeInfo, instanceName } from '../../../shared/miner-types';
 import { pollWhileVisible } from '../../../shared/polling';
 import { ServerService } from '../../../shared/server.service';
+import { compareBots } from '../bot-order';
+import { ActionMenu } from '../components/action-menu';
 import { Confirmation } from '../confirmation';
 
 const REFRESH_MS = 10_000;
@@ -21,7 +23,7 @@ const REFRESH_MS = 10_000;
 /** The bots of all users with their usage. */
 @Component({
   selector: 'app-bots',
-  imports: [Button, ErrorView, InstanceActions, LoadingView, RouterLink, StatusBadge],
+  imports: [ActionMenu, BotSlot, ErrorView, InstanceActions, LoadingView, RouterLink, StatusBadge],
   templateUrl: './bots.html',
 })
 export class BotsSection {
@@ -35,7 +37,6 @@ export class BotsSection {
   protected readonly list = inject(InstanceList);
 
   protected readonly usage = lastingResource({ loader: () => this.adminService.usage() });
-  /** Those that use the most memory first. */
   protected readonly bots = computed(() => {
     const usage = new Map(this.usage.value()?.map((entry) => [entry.instance_id, entry]));
     return this.list
@@ -47,11 +48,7 @@ export class BotsSection {
         owner: this.list.ownerName(instance) ?? '',
         usage: instance.status === 'running' ? usage.get(instance.id) : undefined,
       }))
-      .sort(
-        (a, b) =>
-          (b.usage?.memory_bytes ?? 0) - (a.usage?.memory_bytes ?? 0) ||
-          a.owner.localeCompare(b.owner),
-      );
+      .sort(compareBots);
   });
   private readonly running = computed(
     () => this.list.instances().filter(({ status }) => status === 'running').length,

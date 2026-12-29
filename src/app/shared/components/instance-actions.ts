@@ -35,7 +35,7 @@ import { Icon } from './icon';
       >
     } @else {
       <app-button
-        [variant]="prominent() ? 'primary' : 'secondary'"
+        [variant]="prominent() && !startsLater() ? 'primary' : 'secondary'"
         [disabled]="busy()"
         (click)="list.control(instance().id, 'start')"
         >{{ t().bot.start }}</app-button
@@ -76,6 +76,11 @@ export class InstanceActions {
   );
   protected readonly busy = computed(() => this.list.isBusy(this.instance().id));
   protected readonly removed = computed(() => botTypeInfo(this.instance().miner_type).removed);
+  /** Starting comes after the logins, which are the next step instead. */
+  protected readonly startsLater = computed(
+    () =>
+      !!botTypeInfo(this.instance().miner_type).hasStoreLogins && !this.instance().last_started_at,
+  );
   protected readonly name = computed(() => instanceName(this.instance()));
   /** Null for users, who only see their own bots. */
   protected readonly owner = computed(() => this.list.ownerName(this.instance()));

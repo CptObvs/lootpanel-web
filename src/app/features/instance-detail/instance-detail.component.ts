@@ -1,8 +1,20 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  effect,
+  type ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { isBroken } from '../../shared/attention';
 import { ErrorView } from '../../shared/components/error-view';
-import { BotSlot, moodOf } from '../../shared/components/bot-slot';
+import { isLive } from '../../shared/components/bot-slot';
 import { Button } from '../../shared/components/button';
 import { Icon } from '../../shared/components/icon';
 import { InstanceActions } from '../../shared/components/instance-actions';
@@ -10,7 +22,9 @@ import { InstanceNotices } from '../../shared/components/instance-notices';
 import { InstanceSetup } from '../../shared/components/instance-setup';
 import { InstanceUsage } from '../../shared/components/instance-usage';
 import { LoadingView } from '../../shared/components/loading-view';
+import { Sprite } from '../../shared/components/sprite';
 import { StatusBadge } from '../../shared/components/status-badge';
+import { TimeLeft } from '../../shared/components/time-left';
 import { UptimeTimer } from '../../shared/components/uptime-timer';
 import { ClipboardService } from '../../shared/clipboard.service';
 import { Console } from '../../shared/console/console';
@@ -31,7 +45,6 @@ import { StoresSetting } from './components/stores-setting';
 @Component({
   selector: 'app-instance-detail',
   imports: [
-    BotSlot,
     Button,
     ClaimSettingsForm,
     Console,
@@ -49,8 +62,10 @@ import { StoresSetting } from './components/stores-setting';
     PointsResults,
     PointsSettingsForm,
     RouterLink,
+    Sprite,
     StatusBadge,
     StoresSetting,
+    TimeLeft,
     UptimeTimer,
   ],
   templateUrl: './instance-detail.component.html',
@@ -74,33 +89,58 @@ export class InstanceDetailComponent {
   protected readonly consoleTail = 2_000;
   protected readonly t = t;
   protected readonly info = computed(() => botTypeInfo(this.instance()?.miner_type ?? ''));
-  protected readonly isClaimer = computed(() => this.info().page === '/games-claimer');
   protected readonly hasSettings = computed(() => {
     const instance = this.instance();
     return !!instance?.points_settings || !!instance?.claim_settings || !!this.info().hasKickGames;
   });
-  protected readonly loot = injectFreeGames(computed(() => (this.isClaimer() ? [this.id()] : [])));
+  protected readonly loot = injectFreeGames(
+    computed(() => (this.info().hasStoreLogins ? [this.id()] : [])),
+  );
   protected readonly name = computed(() => {
     const instance = this.instance();
     return instance && instanceName(instance);
   });
-  protected readonly mood = computed(() => {
+  protected readonly live = computed(() => {
     const instance = this.instance();
-    return instance ? moodOf(instance) : 'asleep';
+    return !!instance && isLive(instance);
   });
   protected readonly facts = computed(() => {
     const instance = this.instance();
     if (!instance) return [];
-    const time = (iso: string | null) => (iso ? formatDateTime(iso) : t().common.never);
     return [
-      { label: t().bot.created, value: time(instance.created_at) },
-      { label: t().bot.lastStarted, value: time(instance.last_started_at) },
-      { label: t().bot.lastStopped, value: time(instance.last_stopped_at) },
-    ];
+      { label: t().bot.created, time: instance.created_at },
+      { label: t().bot.lastStarted, time: instance.last_started_at },
+      { label: t().bot.lastStopped, time: instance.last_stopped_at },
+    ].flatMap(({ label, time }) => (time ? { label, value: formatDateTime(time) } : []));
   });
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly fragment = toSignal(this.route.fragment);
+  private readonly broken = computed(() => {
+    const instance = this.instance();
+    return !!instance && isBroken(instance);
+  });
+  /** Opens when there is a reason, but only the user closes it. */
+  protected readonly showsConsole = linkedSignal<boolean, boolean>({
+    source: this.broken,
+    computation: (broken, previous) => broken || (previous?.value ?? false),
+  });
+  private readonly consoleBox = viewChild<ElementRef<HTMLElement>>('consoleBox');
 
   constructor() {
     const router = inject(Router);
+    // Also when the user has closed it before.
+    effect(() => {
+      if (this.fragment() === 'console') this.showsConsole.set(true);
+    });
+    afterRenderEffect(() => {
+      const box = this.consoleBox()?.nativeElement;
+      if (this.fragment() !== 'console' || !box) return;
+      box.scrollIntoView();
+      // So that the same link works again.
+      router.navigate([], { relativeTo: this.route, replaceUrl: true });
+    });
+
     let page: string | undefined;
     // Leave when the bot was deleted, here or somewhere else.
     effect(() => {
@@ -112,6 +152,6 @@ export class InstanceDetailComponent {
 
   /** The page that lists the bot. */
   protected overview(instance: Instance): string {
-    return this.list.isOwn(instance) ? botTypeInfo(instance.miner_type).page : '/admin/bots';
+    return this.list.isOwn(instance) ? '/bots' : '/admin/bots';
   }
 }

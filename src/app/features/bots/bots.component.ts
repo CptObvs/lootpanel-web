@@ -10,17 +10,17 @@ import { PageHeader } from '../../shared/components/page-header';
 import { t } from '../../shared/i18n/i18n';
 import { InstanceList } from '../../shared/instance-list';
 import type { InstanceStatus } from '../../shared/instance-status';
-import { botTypeInfo, type InstanceCreate, instanceName, typesOf } from '../../shared/miner-types';
+import { BOT_TYPE_NAMES, type InstanceCreate, instanceName } from '../../shared/miner-types';
 import { InstanceCard } from '../../shared/components/instance-card';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
 import { matchesMiner, type MinerFilter } from './miner-filter';
 
-/** With more miners than this they can be filtered. */
+/** With more bots than this they can be filtered. */
 const MAX_WITHOUT_FILTER = 6;
 const STATUSES: InstanceStatus[] = ['running', 'stopped', 'starting', 'stopping'];
 
 @Component({
-  selector: 'app-twitch',
+  selector: 'app-bots',
   imports: [
     BotOffer,
     Button,
@@ -32,40 +32,28 @@ const STATUSES: InstanceStatus[] = ['running', 'stopped', 'starting', 'stopping'
     LoadingView,
     PageHeader,
   ],
-  templateUrl: './twitch.component.html',
+  templateUrl: './bots.component.html',
 })
-export class TwitchComponent {
+export class BotsComponent {
   protected readonly list = inject(InstanceList);
 
   protected readonly t = t;
-  protected readonly types = typesOf('/twitch');
-  protected readonly info = botTypeInfo;
+  protected readonly types = BOT_TYPE_NAMES;
   protected readonly statuses = STATUSES;
 
-  protected readonly miners = computed(() =>
-    this.list.own().filter(({ miner_type }) => botTypeInfo(miner_type).page === '/twitch'),
-  );
   protected readonly description = computed(() =>
-    this.miners().length > 0 ? summarize(this.miners()) : t().twitch.subtitle,
+    this.list.own().length > 0 ? summarize(this.list.own()) : t().twitch.subtitle,
   );
 
-  protected readonly showFilter = computed(() => this.miners().length > MAX_WITHOUT_FILTER);
+  protected readonly showFilter = computed(() => this.list.own().length > MAX_WITHOUT_FILTER);
   protected readonly filter = form(signal<MinerFilter>({ text: '', status: 'all' }));
-  protected readonly visibleMiners = computed(() => {
-    if (!this.showFilter()) return this.miners();
+  protected readonly visibleBots = computed(() => {
+    if (!this.showFilter()) return this.list.own();
     const filter = this.filter().value();
-    return this.miners().filter((miner) => matchesMiner(miner, instanceName(miner), filter));
+    return this.list.own().filter((bot) => matchesMiner(bot, instanceName(bot), filter));
   });
 
-  /** What the user could add. */
-  protected readonly missingTypes = computed(() => {
-    if (this.showFilter() || this.list.limitReached()) return [];
-    return this.types.filter(
-      (type) => !this.miners().some(({ miner_type }) => miner_type === type),
-    );
-  });
-
-  /** The type chosen first in the dialog for a new miner, null while it is closed. */
+  /** The type chosen first in the dialog for a new bot, null while it is closed. */
   protected readonly createType = signal<string | null>(null);
 
   protected create(body: InstanceCreate): void {

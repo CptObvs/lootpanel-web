@@ -21,29 +21,24 @@
       </thead>
       <tbody>
         @for (backup of list; track backup.name) {
-          <tr>
+          <tr class="max-md:relative">
             <td>{{ formatDateTime(backup.created_at) }}</td>
             <td class="number" [attr.data-label]="t().backups.size">
               {{ formatBytes(backup.size_bytes) }}
             </td>
-            <td>
-              <div class="flex gap-1 md:justify-end">
-                <app-button variant="secondary" (click)="askToRestore(backup)">{{
-                  t().backups.restore
-                }}</app-button>
-                <app-button
-                  variant="ghost"
-                  [label]="t().backups.download"
-                  (click)="askToDownload(backup)"
-                  ><app-icon name="download"
-                /></app-button>
-                <app-button
-                  variant="ghost"
-                  [label]="t().common.delete"
-                  (click)="askToDelete(backup)"
-                  ><app-icon name="trash"
-                /></app-button>
-              </div>
+            <!-- On phones in the corner, next to the date -->
+            <td class="max-md:absolute max-md:top-0 max-md:right-0 md:text-right">
+              <app-action-menu [label]="t().admin.actionsFor(formatDateTime(backup.created_at))">
+                <button type="button" (click)="askToDownload(backup)">
+                  {{ t().backups.download }}
+                </button>
+                <button type="button" (click)="askToRestore(backup)">
+                  {{ t().backups.restore }}
+                </button>
+                <button type="button" class="text-bad" (click)="askToDelete(backup)">
+                  {{ t().common.delete }}
+                </button>
+              </app-action-menu>
             </td>
           </tr>
         } @empty {

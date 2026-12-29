@@ -58,7 +58,7 @@ export class InstancesService {
   }
 
   /** Returns at once. The outcome, e.g. running, arrives as an event. */
-  control(id: string, action: InstanceAction): Promise<Instance> {
+  control(id: string, action: InstanceAction | 'extend'): Promise<Instance> {
     return request(api.POST(`/instances/{id}/${action}`, path(id)));
   }
 

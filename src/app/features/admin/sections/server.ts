@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AdminService } from '../../../shared/admin.service';
 import { ErrorView } from '../../../shared/components/error-view';
+import { FoldedPanel } from '../../../shared/components/folded-panel';
 import { LoadingView } from '../../../shared/components/loading-view';
 import { t } from '../../../shared/i18n/i18n';
 import { lastingResource } from '../../../shared/lasting-resource';
@@ -21,6 +22,7 @@ const BAN_HOURS = 24;
     BannedIPList,
     ConnectedIPList,
     ErrorView,
+    FoldedPanel,
     LoadingView,
     ServerLog,
     StoragePanel,
@@ -35,13 +37,11 @@ const BAN_HOURS = 24;
       <app-error-view [message]="error" />
     }
     @if (bans.value()?.length) {
-      <section class="panel">
-        <h2 class="panel-title p-4">{{ t().admin.bans }}</h2>
-        <app-banned-ip-list [bannedIPs]="bans.value() ?? []" (unban)="unban($event)" />
-      </section>
+      <app-folded-panel [title]="t().admin.bans" [note]="bans.value()!.length">
+        <app-banned-ip-list [bannedIPs]="bans.value()!" (unban)="unban($event)" />
+      </app-folded-panel>
     }
-    <section class="panel">
-      <h2 class="panel-title p-4">{{ t().admin.visitors }}</h2>
+    <app-folded-panel [title]="t().admin.visitors" [note]="visitors.value()?.length ?? ''">
       @if (visitors.value(); as list) {
         <app-connected-ip-list
           class="block max-h-96 overflow-y-auto"
@@ -51,7 +51,7 @@ const BAN_HOURS = 24;
       } @else {
         <app-loading-view />
       }
-    </section>
+    </app-folded-panel>
     <app-server-log />
   `,
 })

@@ -7,27 +7,16 @@ import { CodesService } from '../shared/codes.service';
 import { Button } from '../shared/components/button';
 import { Icon } from '../shared/components/icon';
 import { InviteCodes } from '../shared/components/invite-codes';
-import { Preferences } from '../shared/components/preferences';
 import { Sprite } from '../shared/components/sprite';
 import { t } from '../shared/i18n/i18n';
 import { InstanceList } from '../shared/instance-list';
-import { botTypeInfo } from '../shared/miner-types';
 import { ToastService } from '../shared/toast.service';
 import { UpdatesService } from '../shared/updates.service';
-import { ADMIN_PATH, NAVIGATION } from './navigation';
+import { ADMIN_PATH, BOTS_PATH, NAVIGATION } from './navigation';
 
 @Component({
   selector: 'app-layout',
-  imports: [
-    Button,
-    Icon,
-    InviteCodes,
-    Preferences,
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet,
-    Sprite,
-  ],
+  imports: [Button, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
   providers: [InstanceList],
   templateUrl: './layout.component.html',
 })
@@ -44,18 +33,20 @@ export class LayoutComponent {
   protected readonly navigation = computed(() =>
     NAVIGATION.filter((item) => !item.permission || this.auth.can(item.permission)).map((item) => ({
       ...item,
-      hint: item.path === ADMIN_PATH ? this.updateHint() : this.attentionHint(item.path),
+      hint: this.hint(item.path),
     })),
   );
 
-  private updateHint() {
-    const count = this.updates.available();
-    return { count, text: t().nav.updates(count) };
-  }
-
-  private attentionHint(path: string) {
-    const bots = this.list.own().filter((bot) => botTypeInfo(bot.miner_type).page === path);
-    const count = bots.filter(needsAttention).length;
-    return { count, text: t().nav.needAttention(count) };
+  /** What waits for the user on a page. */
+  private hint(path: string): { count: number; text: string } | null {
+    if (path === ADMIN_PATH) {
+      const count = this.updates.available();
+      return { count, text: t().nav.updates(count) };
+    }
+    if (path === BOTS_PATH) {
+      const count = this.list.own().filter(needsAttention).length;
+      return { count, text: t().nav.needAttention(count) };
+    }
+    return null;
   }
 }

@@ -38,20 +38,21 @@ type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
     <ng-template #options let-store>
       @if (switchesOf(store); as names) {
         <div class="px-2.5 pb-2.5 text-xs">
-          <div class="flex flex-wrap gap-x-4 gap-y-1">
-            @for (name of names; track name) {
-              <label class="flex cursor-pointer items-center gap-1.5 py-1 pointer-coarse:py-2.5">
-                <input
-                  #box
-                  type="checkbox"
-                  [savedValue]="settings()[name]"
-                  [disabled]="saving()"
-                  (change)="saveOption(name, box.checked)"
-                />
-                {{ t().storeOptions[name] }}
-              </label>
-            }
-          </div>
+          @for (name of names; track name) {
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3 py-1 pointer-coarse:py-2"
+            >
+              {{ t().storeOptions[name] }}
+              <input
+                #box
+                type="checkbox"
+                class="switch"
+                [savedValue]="settings()[name]"
+                [disabled]="saving()"
+                (change)="saveOption(name, box.checked)"
+              />
+            </label>
+          }
           @if (hintFor(store); as hint) {
             <p class="mt-1 text-muted">{{ hint }}</p>
           }

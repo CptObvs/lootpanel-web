@@ -39,7 +39,7 @@ export class RegisterComponent {
     try {
       const { username, password, registrationCode } = this.form().value();
       await this.auth.register(username, password, registrationCode);
-      await this.router.navigate(['/twitch']);
+      await this.router.navigate(['/bots']);
     } catch (error) {
       this.error.set((error as Error).message);
     }

@@ -32,6 +32,8 @@ const LEVEL_STYLE: Record<Check['level'], { icon: IconName; color: string }> = {
   ok: { icon: 'check', color: 'text-good' },
 };
 
+const FAILED_LEVELS: Check['level'][] = ['error', 'warning', 'unknown'];
+
 /** What the admin has to take care of, then key figures of the server. */
 @Component({
   selector: 'app-overview',
@@ -50,7 +52,12 @@ export class Overview {
 
   private readonly results = computed(() => this.checks.results.value()?.checks ?? []);
   protected readonly passed = computed(() => this.results().filter(({ level }) => level === 'ok'));
-  protected readonly failed = computed(() => this.results().filter(({ level }) => level !== 'ok'));
+  /** The worst first. */
+  protected readonly failed = computed(() =>
+    FAILED_LEVELS.flatMap((level) => this.results().filter((check) => check.level === level)),
+  );
+  /** Only the first problem that can be solved in the panel stands out. */
+  protected readonly nextId = computed(() => this.failed().find(({ id }) => CHECK_LINKS[id])?.id);
 
   protected readonly system = lastingResource({ loader: () => this.adminService.system() });
   protected readonly facts = computed((): Fact[] => {
@@ -60,7 +67,7 @@ export class Overview {
     const texts = t().admin;
     const space = (label: string, free: number, total: number) => ({
       label,
-      value: texts.usedOf(formatBytes(total - free), formatBytes(total)),
+      value: t().checks.free(formatBytes(free)),
       used: 1 - free / total,
       link: '/admin/server',
     });
@@ -68,7 +75,6 @@ export class Overview {
       {
         label: texts.bots,
         value: t().bot.summary(system.bots_running, system.bots_total),
-        used: system.bots_total > 0 ? system.bots_running / system.bots_total : undefined,
         link: '/admin/bots',
       },
       space(texts.disk, system.disk_free_bytes, system.disk_total_bytes),

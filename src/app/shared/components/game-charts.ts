@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { sinceFirstValue } from '../bars';
 import { filterGames } from '../game-selection';
 import { t } from '../i18n/i18n';
 import type { FreeGame } from '../miner-types';
@@ -30,9 +31,11 @@ export class GameCharts {
   readonly games = input.required<FreeGame[]>();
   protected readonly claimed = computed(() => filterGames(this.games(), 'claimed'));
   protected readonly months = computed(() =>
-    countByMonth(
-      this.claimed().flatMap(({ time }) => time ?? []),
-      MONTHS,
+    sinceFirstValue(
+      countByMonth(
+        this.claimed().flatMap(({ time }) => time ?? []),
+        MONTHS,
+      ),
     ),
   );
   protected readonly stores = computed(() =>

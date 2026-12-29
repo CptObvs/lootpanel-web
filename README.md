@@ -47,7 +47,7 @@ Regeln für Code und Design stehen in [AGENTS.md](AGENTS.md).
 - `src/app/shared/instance-status.ts` – Aussehen der Status
 - `src/app/shared/app-name.ts` – angezeigter Name der App (zusätzlich der Titel in `src/index.html`)
 - `src/app/layout/navigation.ts` – Einträge der Navigation (links, auf dem Handy unten)
-- `src/app/features` – Seiten: `twitch`, `games-claimer`, `instance-detail`, `admin`, `settings`, `auth`
+- `src/app/features` – Seiten: `bots`, `instance-detail`, `store-login`, `admin`, `settings`, `auth`
 
 </details>
 

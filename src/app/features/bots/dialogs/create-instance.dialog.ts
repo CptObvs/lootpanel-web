@@ -1,21 +1,23 @@
-import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
-import { form, FormField, FormRoot, maxLength } from '@angular/forms/signals';
+import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { BotSlot } from '../../../shared/components/bot-slot';
 import { Button } from '../../../shared/components/button';
 import { Modal } from '../../../shared/components/modal';
+import { StorePicker } from '../../../shared/components/store-picker';
 import { StreamerInput } from '../../../shared/components/streamer-input';
 import { t } from '../../../shared/i18n/i18n';
 import {
+  BOT_TYPE_NAMES,
   botTypeInfo,
+  type GameStore,
   type InstanceCreate,
-  MAX_NAME_LENGTH,
-  typesOf,
 } from '../../../shared/miner-types';
+import { DEFAULT_STORES } from '../../../shared/stores';
 import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
 
 @Component({
   selector: 'app-create-instance-dialog',
-  imports: [BotSlot, Button, FormField, FormRoot, Modal, StreamerInput],
+  imports: [BotSlot, Button, FormField, FormRoot, Modal, StorePicker, StreamerInput],
   template: `
     <dialog
       #dialog
@@ -29,16 +31,16 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
         <h2 id="create-title" class="panel-title text-lg">{{ t().twitch.new }}</h2>
 
         <div
-          class="grid gap-3 sm:grid-cols-3"
+          class="grid grid-cols-2 gap-3"
           role="radiogroup"
-          [attr.aria-label]="t().twitch.kind"
+          [attr.aria-label]="t().twitch.subtitle"
         >
           @for (option of types; track option) {
             <label
-              class="flex cursor-pointer items-center gap-3 rounded-lg border border-line p-3 sm:flex-col sm:gap-2 sm:text-center transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+              class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-line p-3 text-center transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
             >
               <input type="radio" class="sr-only" [value]="option" [formField]="form.minerType" />
-              <app-bot-slot class="size-12 shrink-0 sm:size-16" [type]="option" />
+              <app-bot-slot class="size-16" [type]="option" />
               <span>
                 <span class="block font-semibold">{{ info(option).label }}</span>
                 <span class="mt-0.5 block text-xs text-muted">{{ info(option).description }}</span>
@@ -47,7 +49,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           }
         </div>
 
-        @if (hasStreamers()) {
+        @if (info(form.minerType().value()).hasStreamers) {
           <div>
             <label for="twitch-username" class="field-label">{{ t().twitch.twitchName }}</label>
             <input
@@ -71,19 +73,9 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           </div>
         }
 
-        <div>
-          <label for="bot-name" class="field-label"
-            >{{ t().bot.name }}
-            <span class="font-normal text-muted">({{ t().common.optional }})</span></label
-          >
-          <input
-            id="bot-name"
-            type="text"
-            [formField]="form.name"
-            [placeholder]="t().twitch.namePlaceholder"
-            class="field"
-          />
-        </div>
+        @if (info(form.minerType().value()).hasStoreLogins) {
+          <app-store-picker [(selected)]="stores" />
+        }
 
         @if (validationError() || error()) {
           <p class="text-sm break-words text-bad" role="alert">
@@ -110,32 +102,34 @@ export class CreateInstanceDialog {
   readonly created = output<InstanceCreate>();
 
   protected readonly t = t;
-  protected readonly types = typesOf('/twitch');
+  protected readonly types = BOT_TYPE_NAMES;
   protected readonly info = botTypeInfo;
   protected readonly form = form(
     linkedSignal(() => ({
       minerType: this.type(),
       twitchUsername: '',
       streamers: [] as string[],
-      name: '',
     })),
-    (path) => maxLength(path.name, MAX_NAME_LENGTH),
     { submission: { action: async () => this.create() } },
   );
-  protected readonly hasStreamers = computed(
-    () => botTypeInfo(this.form.minerType().value()).hasStreamers,
-  );
-  protected readonly validationError = signal('');
+  protected readonly stores = signal<GameStore[]>(DEFAULT_STORES);
+  protected readonly validationError = linkedSignal({
+    source: () => this.form.minerType().value(),
+    computation: () => '',
+  });
 
   private create(): void {
     this.validationError.set('');
-    const { minerType, streamers, ...texts } = this.form().value();
+    const { minerType, streamers, twitchUsername } = this.form().value();
     const body: InstanceCreate = { miner_type: minerType };
-    const name = texts.name.trim();
-    if (name) body.name = name;
+    const { hasStreamers, hasStoreLogins } = botTypeInfo(minerType);
 
-    if (this.hasStreamers()) {
-      const username = toTwitchName(texts.twitchUsername);
+    if (hasStoreLogins) {
+      if (this.stores().length === 0) return this.validationError.set(t().games.chooseStore);
+      body.stores = this.stores();
+    }
+    if (hasStreamers) {
+      const username = toTwitchName(twitchUsername);
       if (!username) return this.validationError.set(t().twitch.twitchNameMissing);
       this.validationError.set(invalidTwitchName([username, ...streamers]));
       if (this.validationError()) return;

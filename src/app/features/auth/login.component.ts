@@ -33,7 +33,7 @@ export class LoginComponent {
     try {
       const { username, password } = this.form().value();
       await this.auth.login(username, password);
-      await this.router.navigate(['/twitch']);
+      await this.router.navigate(['/bots']);
     } catch (error) {
       this.error.set((error as Error).message);
     }

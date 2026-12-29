@@ -114,6 +114,48 @@
     border-color: color-mix(in oklab, var(--tint) 65%, var(--color-surface));
   }
 
+  /* A bot's own night sky, in its colour. Its picture stands in there. */
+  .stage {
+    @apply relative overflow-hidden;
+    background:
+      conic-gradient(from 270deg at 3px 3px, oklch(1 0 0 / 0.28) 90deg, transparent 0) 0 0 / 97px
+        53px,
+      conic-gradient(from 270deg at 2px 2px, oklch(1 0 0 / 0.2) 90deg, transparent 0) 31px 27px /
+        61px 41px,
+      linear-gradient(
+        color-mix(in oklab, var(--tint) 30%, oklch(0.24 0.05 300)),
+        color-mix(in oklab, var(--tint) 52%, oklch(0.3 0.06 300))
+      );
+  }
+
+  /* While the bot does not work. */
+  .stage-asleep {
+    background-color: oklch(0.3 0.03 300);
+    background-blend-mode: normal, normal, luminosity;
+  }
+
+  /* A checkbox that switches something on at once. */
+  .switch {
+    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-raised transition-colors duration-150 disabled:cursor-default disabled:opacity-60;
+
+    &::before {
+      content: '';
+      @apply absolute top-0.5 left-0.5 size-4.5 rounded-full bg-line-strong transition-transform duration-150;
+    }
+
+    &:checked {
+      @apply border-brand bg-brand;
+    }
+
+    &:checked::before {
+      @apply translate-x-4 bg-surface;
+    }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
+  }
+
   /* Landscape picture of a game. What is inside shows while there is no picture. */
   .cover {
     @apply relative grid aspect-460/215 place-items-center overflow-hidden rounded-lg;

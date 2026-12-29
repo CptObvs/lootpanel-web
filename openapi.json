@@ -259,6 +259,23 @@
         }
       }
     },
+    "/instances/{id}/extend": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "extendInstance",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/codes/generate": {
       "post": {
         "tags": ["Invite codes"],
@@ -1147,6 +1164,9 @@
           },
           "last_stopped_at": {
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
+          "expires_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
           }
         },
         "required": [
@@ -1155,6 +1175,7 @@
           "claim_settings",
           "crashing",
           "created_at",
+          "expires_at",
           "games",
           "has_web_ui",
           "id",
@@ -1253,6 +1274,12 @@
               { "type": "null" }
             ]
           },
+          "bot_runtime_days": {
+            "anyOf": [
+              { "type": "integer", "format": "int32", "maximum": 365, "minimum": 1 },
+              { "type": "null" }
+            ]
+          },
           "games_interval_hours": {
             "type": "integer",
             "format": "int32",
@@ -1269,6 +1296,7 @@
         "required": [
           "backups_to_keep",
           "bot_memory_megabytes",
+          "bot_runtime_days",
           "country_lookup",
           "games_daily_at",
           "games_interval_hours",

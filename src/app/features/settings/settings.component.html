@@ -3,22 +3,21 @@
   [description]="t().settings.signedInAs(auth.currentUser()?.username ?? '')"
 />
 
-<div class="grid max-w-4xl items-start gap-5 md:grid-cols-2">
-  <section class="panel p-4 sm:p-5 md:hidden">
-    <h2 class="panel-title mb-3">{{ t().preferences.title }}</h2>
+<div class="max-w-2xl space-y-4">
+  <section class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+    <h2 class="panel-title">{{ t().preferences.title }}</h2>
     <app-preferences />
   </section>
   @if (codes.canInvite()) {
-    <section class="panel p-4 sm:p-5 md:hidden">
+    <section class="panel p-4 md:hidden">
       <h2 class="panel-title mb-3">{{ t().codes.invite }}</h2>
       <app-invite-codes />
     </section>
   }
-  <app-notification-settings class="panel block p-4 sm:p-5" />
+  <app-notification-settings class="panel block p-4" />
 
-  <section class="panel p-4 sm:p-5">
-    <h2 class="panel-title mb-3">{{ t().settings.password }}</h2>
-    <form [formRoot]="passwordForm" class="space-y-3">
+  <app-folded-panel [title]="t().settings.password">
+    <form [formRoot]="passwordForm" class="max-w-sm space-y-3 px-4 pb-4">
       @for (field of passwordFields(); track field.id) {
         @let control = passwordForm[field.control];
         @let invalid = control().invalid() && control().touched();
@@ -53,7 +52,7 @@
         t().common.save
       }}</app-button>
     </form>
-  </section>
+  </app-folded-panel>
 </div>
 
 <p class="mt-6 flex gap-5 text-sm">
