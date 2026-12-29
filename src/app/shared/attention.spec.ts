@@ -22,6 +22,9 @@ describe('summarize', () => {
     expect(summarize([bot({ store_logins: [{ store: 'gog', state: 'waiting' }] })])).toBe(
       '1 of 1 running · 1 bot needs you',
     );
+    expect(summarize([bot({ store_logins: [{ store: 'epic', state: 'captcha' }] })])).toBe(
+      '1 of 1 running · 1 bot needs you',
+    );
     expect(summarize([bot({ login_store: 'steam' })])).toBe('1 of 1 running · 1 bot needs you');
     const kick_login = {
       signed_in: false,

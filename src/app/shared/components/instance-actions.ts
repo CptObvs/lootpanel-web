@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, signal } from '@angular/core';
 import { t } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import { STATUS_STYLE } from '../instance-status';
@@ -20,13 +20,15 @@ import { Icon } from './icon';
         t().status[instance().status]
       }}</app-button>
     } @else if (instance().status === 'running') {
-      <app-button
-        variant="secondary"
-        [label]="t().bot.restart"
-        [disabled]="busy()"
-        (click)="list.control(instance().id, 'restart')"
-        ><app-icon name="refresh"
-      /></app-button>
+      @if (!withNotices() || !(instance().restart_required || instance().update_available)) {
+        <app-button
+          variant="secondary"
+          [label]="t().bot.restart"
+          [disabled]="busy()"
+          (click)="list.control(instance().id, 'restart')"
+          ><app-icon name="refresh"
+        /></app-button>
+      }
       <app-button
         variant="secondary"
         [disabled]="busy()"
@@ -80,6 +82,8 @@ export class InstanceActions {
   readonly deletable = input(true);
   /** Starting is the main action of the page or card. */
   readonly prominent = input(true);
+  /** The notices are next to it, and have their own button when the bot needs a restart. */
+  readonly withNotices = input(false, { transform: booleanAttribute });
 
   protected readonly transitional = computed(
     () => STATUS_STYLE[this.instance().status].transitional,

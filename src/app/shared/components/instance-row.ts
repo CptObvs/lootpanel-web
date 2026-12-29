@@ -47,7 +47,7 @@ import { TimeLeft } from './time-left';
           <app-time-left class="relative" [instance]="instance()" />
         </div>
       </div>
-      <div class="min-w-0 flex-1 basis-32 empty:hidden sm:flex-none sm:basis-56">
+      <div class="min-w-0 flex-1 basis-32 empty:hidden sm:flex-none sm:basis-72">
         @if (info().hasStreamers) {
           <app-points-summary compact [instance]="instance()" />
         } @else if (info().hasDrops) {
@@ -60,6 +60,7 @@ import { TimeLeft } from './time-left';
         class="relative ml-auto justify-end sm:min-w-46"
         [instance]="instance()"
         [deletable]="false"
+        withNotices
       />
     </div>
     <div class="mt-3 flex flex-col gap-3 not-has-[>*>*]:hidden sm:pl-14">

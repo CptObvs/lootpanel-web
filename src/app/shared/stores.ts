@@ -50,8 +50,8 @@ const STORES: Record<GameStore, StoreStyle> = {
 };
 
 export const ALL_STORES = Object.keys(STORES) as GameStore[];
-/** Without Epic, which asks bots for captchas, and stores that few people use. Same as in the backend. */
-export const DEFAULT_STORES: GameStore[] = ['prime', 'gog', 'steam'];
+/** The others need an account that few people have. Same as in the backend. */
+export const DEFAULT_STORES: GameStore[] = ['epic', 'prime', 'gog', 'steam'];
 
 export const storeStyle = (store: GameStore): StoreStyle => STORES[store];
 export const storeName = (store: GameStore): string => STORES[store].name;

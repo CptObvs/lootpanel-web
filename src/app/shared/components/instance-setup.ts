@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { waitingStore } from '../attention';
+import { captchaStore, waitingStore } from '../attention';
 import { t } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance } from '../miner-types';
@@ -45,7 +45,11 @@ import { KickLogin } from './kick-login';
     @if (isOwner()) {
       @if (waitingStore(); as store) {
         <p class="text-sm font-semibold" role="status">
-          {{ t().storeLogin.waitsFor(storeName(store)) }}
+          {{
+            hasCaptcha()
+              ? t().storeLogin.asksCaptcha(storeName(store))
+              : t().storeLogin.waitsFor(storeName(store))
+          }}
         </p>
       }
       @if (showsSteps()) {
@@ -74,7 +78,7 @@ import { KickLogin } from './kick-login';
                 [routerLink]="['/instances', instance().id, 'login']"
                 class="button"
                 [class]="mustOpenWebUi() ? 'button-primary' : 'button-secondary'"
-                >{{ info().uiLabel }}</a
+                >{{ hasCaptcha() ? t().storeLogin.solve : info().uiLabel }}</a
               >
             }
           } @else if (instance().has_web_ui) {
@@ -107,6 +111,7 @@ export class InstanceSetup {
 
   protected readonly storeName = storeName;
   protected readonly waitingStore = computed(() => waitingStore(this.instance()));
+  protected readonly hasCaptcha = computed(() => !!captchaStore(this.instance()));
 
   /** Admins cannot open the web UIs of others: the pages could steal their login. */
   protected readonly isOwner = computed(
@@ -115,15 +120,17 @@ export class InstanceSetup {
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   /** Even while the bot is stopped. */
   protected readonly canLogIn = computed(() => this.info().hasStoreLogins && !this.info().removed);
-  /** Stores that will not be claimed, as far as the bot has told. Empty while something else explains it. */
-  protected readonly missingLogins = computed(() => {
-    const { stores, store_logins, last_started_at } = this.instance();
-    if (!this.canLogIn() || !last_started_at || this.waitingStore() || this.showsSteps()) return '';
+  /** Stores that will not be claimed, as far as the bot has told. */
+  private readonly storesWithoutLogin = computed(() => {
+    const { stores, store_logins } = this.instance();
     const fine = store_logins.filter(({ state }) => state !== 'missed').map(({ store }) => store);
-    return stores
-      .filter((store) => !fine.includes(store))
-      .map(storeName)
-      .join(', ');
+    return stores.filter((store) => !fine.includes(store));
+  });
+  /** Their names. Empty while something else explains it. */
+  protected readonly missingLogins = computed(() => {
+    if (!this.canLogIn() || !this.instance().last_started_at) return '';
+    if (this.waitingStore() || this.showsSteps()) return '';
+    return this.storesWithoutLogin().map(storeName).join(', ');
   });
   protected readonly showsLogin = computed(
     () => this.canLogIn() && (this.mustOpenWebUi() || this.showsSteps() || !!this.missingLogins()),
@@ -137,9 +144,12 @@ export class InstanceSetup {
   private readonly firstStepsDone = linkedSignal(
     () => localStorage.getItem(this.storageKey()) !== null,
   );
-  /** During the first run, until the user has hidden them. */
+  /** During the first run, until the user has hidden them or logged in everywhere. */
   protected readonly showsFirstSteps = computed(
-    () => !this.instance().last_stopped_at && !this.firstStepsDone(),
+    () =>
+      !this.instance().last_stopped_at &&
+      !this.firstStepsDone() &&
+      !(this.canLogIn() && this.storesWithoutLogin().length === 0),
   );
   protected readonly neverStarted = computed(
     () => this.instance().status === 'stopped' && !this.instance().last_started_at,

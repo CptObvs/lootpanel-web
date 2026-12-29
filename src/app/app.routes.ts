@@ -48,6 +48,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/store-login/store-login.component').then((m) => m.StoreLoginComponent),
       },
+      {
+        path: 'leaderboard',
+        data: named(() => t().nav.leaderboard),
+        loadComponent: () =>
+          import('./features/leaderboard/leaderboard.component').then(
+            (m) => m.LeaderboardComponent,
+          ),
+      },
       { path: 'admin', redirectTo: 'admin/overview', pathMatch: 'full' },
       {
         path: 'admin/:tab',

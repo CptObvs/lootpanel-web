@@ -18,6 +18,7 @@ export const de: Messages = {
   nav: {
     label: 'Hauptnavigation',
     bots: 'Bots',
+    leaderboard: 'Rangliste',
     settings: 'Einstellungen',
     admin: 'Admin',
     logout: 'Abmelden',
@@ -154,8 +155,11 @@ export const de: Messages = {
     botText: 'Logge dich im Fenster unten ein. Danach macht der Bot von selbst weiter.',
     steamHint: 'Am schnellsten: QR-Code mit der Steam-App scannen.',
     stayHint: 'Setze dort den Haken bei „Angemeldet bleiben“, falls es ihn gibt.',
-    epicHint:
-      'Epic fragt Bots beim Abholen oft nach einem Captcha. Einfacher geht es mit „Bei Epic abholen“ in deinem eigenen Browser.',
+    asksCaptcha: (store) => `${store} fragt nach einem Captcha.`,
+    solve: 'Captcha lösen',
+    captchaText:
+      'Löse es im Fenster unten. Ist es leer, lade die Seite neu und warte eine Minute, dann öffnet der Bot die Kasse noch einmal.',
+    epicHint: 'Nimmt Epic die Lösung nicht an? Dann hole die Spiele in deinem eigenen Browser ab.',
     confirm: 'Ich bin eingeloggt',
     finish: 'Rest überspringen, Bot starten',
     openingTitle: 'Einen Moment …',
@@ -175,6 +179,7 @@ export const de: Messages = {
     help: 'Passwort einfügen: Leiste links im Fenster aufklappen, dort ist die Zwischenablage.',
     states: {
       waiting: 'Wartet auf deinen Login',
+      captcha: 'Wartet auf das Captcha',
       signed_in: 'Eingeloggt',
       missed: 'Nicht eingeloggt',
       not_needed: 'Gerade nichts gratis',
@@ -617,6 +622,16 @@ export const de: Messages = {
       label: 'Länder der Besucher',
       hint: 'Schickt ihre IP-Adressen an ipwho.is.',
     },
+  },
+  leaderboard: {
+    description: 'Was die Bots aller Nutzer gesammelt haben.',
+    sortBy: 'Sortieren nach',
+    values: { games: 'Spiele', drops: 'Drops', points: 'Kanalpunkte' },
+    period: 'Zeitraum',
+    periods: { last_thirty_days: '30 Tage', total: 'Gesamt' },
+    rank: 'Platz',
+    you: 'Du',
+    empty: 'Noch nichts gesammelt.',
   },
   notFound: {
     title: 'Hier ist nichts',

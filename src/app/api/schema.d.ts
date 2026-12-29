@@ -532,6 +532,22 @@ export interface paths {
     patch: operations['updateBlocked'];
     trace?: never;
   };
+  '/leaderboard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getLeaderboard'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/stats': {
     parameters: {
       query?: never;
@@ -995,7 +1011,7 @@ export interface components {
       token_failed: boolean;
     };
     /** @enum {string} */
-    LoginState: 'waiting' | 'signed_in' | 'missed' | 'not_needed';
+    LoginState: 'waiting' | 'captcha' | 'signed_in' | 'missed' | 'not_needed';
     PointsSettings: {
       priority: components['schemas']['StreamerPriority'];
       claim_drops: boolean;
@@ -1145,6 +1161,19 @@ export interface components {
     };
     UpdateBlockedRequest: {
       blocked: boolean;
+    };
+    LeaderboardEntry: {
+      username: string;
+      total: components['schemas']['Loot'];
+      last_thirty_days: components['schemas']['Loot'];
+    };
+    Loot: {
+      /** Format: int32 */
+      games: number;
+      /** Format: int32 */
+      drops: number;
+      /** Format: int64 */
+      points: number;
     };
     InstanceStats: {
       /** Format: double */
@@ -2240,6 +2269,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UserResponse'];
+        };
+      };
+    };
+  };
+  getLeaderboard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LeaderboardEntry'][];
         };
       };
     };

@@ -695,6 +695,25 @@
         }
       }
     },
+    "/leaderboard": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getLeaderboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/LeaderboardEntry" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/instances/{id}/stats": {
       "get": {
         "tags": ["Bots"],
@@ -1232,7 +1251,10 @@
         },
         "required": ["code", "expires_at", "signed_in", "token_failed", "url"]
       },
-      "LoginState": { "type": "string", "enum": ["waiting", "signed_in", "missed", "not_needed"] },
+      "LoginState": {
+        "type": "string",
+        "enum": ["waiting", "captcha", "signed_in", "missed", "not_needed"]
+      },
       "PointsSettings": {
         "properties": {
           "priority": { "$ref": "#/components/schemas/StreamerPriority" },
@@ -1527,6 +1549,22 @@
       "UpdateBlockedRequest": {
         "properties": { "blocked": { "type": "boolean" } },
         "required": ["blocked"]
+      },
+      "LeaderboardEntry": {
+        "properties": {
+          "username": { "type": "string" },
+          "total": { "$ref": "#/components/schemas/Loot" },
+          "last_thirty_days": { "$ref": "#/components/schemas/Loot" }
+        },
+        "required": ["last_thirty_days", "total", "username"]
+      },
+      "Loot": {
+        "properties": {
+          "games": { "type": "integer", "format": "int32" },
+          "drops": { "type": "integer", "format": "int32" },
+          "points": { "type": "integer", "format": "int64" }
+        },
+        "required": ["drops", "games", "points"]
       },
       "InstanceStats": {
         "properties": {

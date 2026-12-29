@@ -2,7 +2,8 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { waitingStore } from '../../shared/attention';
+import { captchaStore, waitingStore } from '../../shared/attention';
+import { EpicOffers } from '../../shared/components/epic-offers';
 import { Button } from '../../shared/components/button';
 import { ErrorView } from '../../shared/components/error-view';
 import { InstanceNotices } from '../../shared/components/instance-notices';
@@ -21,6 +22,7 @@ import { storeName } from '../../shared/stores';
   selector: 'app-store-login',
   imports: [
     Button,
+    EpicOffers,
     ErrorView,
     Icon,
     InstanceNotices,
@@ -60,9 +62,16 @@ export class StoreLoginComponent {
     const instance = this.instance();
     return instance && waitingStore(instance);
   });
+  protected readonly hasCaptcha = computed(() => {
+    const instance = this.instance();
+    return !!instance && !instance.login_store && !!captchaStore(instance);
+  });
   /** The next store without a login, apart from the open one. */
   protected readonly next = computed(
-    () => this.stores().find(({ state }) => state !== 'signed_in' && state !== 'waiting')?.store,
+    () =>
+      this.stores().find(
+        ({ state }) => !state || !['signed_in', 'waiting', 'captcha'].includes(state),
+      )?.store,
   );
   protected readonly transitional = computed(() => {
     const status = this.instance()?.status;

@@ -22,15 +22,25 @@
               @let store = waiting()!;
               <p class="flex items-center gap-2 text-lg font-semibold">
                 <app-store-icon class="size-5" [store]="store" />
-                {{ t().storeLogin.nowTitle(storeName(store)) }}
+                {{
+                  hasCaptcha()
+                    ? t().storeLogin.asksCaptcha(storeName(store))
+                    : t().storeLogin.nowTitle(storeName(store))
+                }}
               </p>
               <p class="mt-1 text-sm">
-                {{ instance.login_store ? t().storeLogin.nowText : t().storeLogin.botText }}
+                {{
+                  instance.login_store
+                    ? t().storeLogin.nowText
+                    : hasCaptcha()
+                      ? t().storeLogin.captchaText
+                      : t().storeLogin.botText
+                }}
               </p>
               @if (instance.login_store) {
                 <p class="mt-1 text-sm">{{ t().storeLogin.stayHint }}</p>
               }
-              @if (store === 'epic') {
+              @if (hasCaptcha() && store === 'epic') {
                 <p class="mt-1 text-sm">{{ t().storeLogin.epicHint }}</p>
               }
               @if (store === 'steam') {
@@ -87,6 +97,9 @@
           }
         </div>
 
+        @if (hasCaptcha() && waiting() === 'epic') {
+          <app-epic-offers />
+        }
         <app-instance-notices [instance]="instance" />
         @if (error(); as message) {
           <app-error-view [message]="message" />
@@ -113,7 +126,7 @@
           @for (entry of stores(); track entry.store) {
             <li
               class="flex items-start gap-3"
-              [attr.aria-current]="entry.state === 'waiting' || null"
+              [attr.aria-current]="entry.store === waiting() || null"
             >
               <app-store-icon class="mt-0.5 size-5 shrink-0" [store]="entry.store" />
               <div class="min-w-0 flex-1">
@@ -121,7 +134,7 @@
                 @if (entry.state; as state) {
                   <p
                     [class.text-good]="state === 'signed_in'"
-                    [class.text-warn]="state === 'waiting'"
+                    [class.text-warn]="state === 'waiting' || state === 'captcha'"
                     [class.text-bad]="state === 'missed'"
                     [class.text-muted]="state === 'not_needed'"
                   >
@@ -129,7 +142,7 @@
                   </p>
                 }
               </div>
-              @if (entry.state !== 'waiting') {
+              @if (entry.store !== waiting()) {
                 <app-button
                   variant="ghost"
                   [disabled]="transitional() || list.isBusy(instance.id)"

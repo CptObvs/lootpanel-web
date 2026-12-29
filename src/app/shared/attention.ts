@@ -5,9 +5,15 @@ import type { GameStore, Instance } from './miner-types';
 export const isBroken = ({ status, last_error, crashing }: Instance): boolean =>
   crashing || (status === 'stopped' && last_error !== null);
 
-/** The store that is open in the bot's browser for the user to log in. */
-export const waitingStore = ({ login_store, store_logins }: Instance): GameStore | undefined =>
-  login_store ?? store_logins.find(({ state }) => state === 'waiting')?.store;
+/** The store whose captcha the bot shows to the user while claiming. */
+export const captchaStore = ({ store_logins }: Instance): GameStore | undefined =>
+  store_logins.find(({ state }) => state === 'captcha')?.store;
+
+/** The store that is open in the bot's browser and needs the user: for a login or a captcha. */
+export const waitingStore = (instance: Instance): GameStore | undefined =>
+  instance.login_store ??
+  captchaStore(instance) ??
+  instance.store_logins.find(({ state }) => state === 'waiting')?.store;
 
 /** The Kick miner runs, but nobody has logged it in. */
 export const waitsForKick = ({ kick_login }: Instance): boolean => kick_login?.signed_in === false;

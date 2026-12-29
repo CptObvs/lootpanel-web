@@ -17,6 +17,7 @@ export const en = {
   nav: {
     label: 'Main navigation',
     bots: 'Bots',
+    leaderboard: 'Leaderboard',
     settings: 'Settings',
     admin: 'Admin',
     logout: 'Log out',
@@ -150,7 +151,11 @@ export const en = {
     botText: 'Log in using the window below. Then the bot goes on by itself.',
     steamHint: 'Quickest: scan the QR code with the Steam app.',
     stayHint: 'Tick “Remember me” or “Stay signed in” there, if there is such a box.',
-    epicHint: 'Epic often asks bots for a captcha. “Claim at Epic” in your own browser is easier.',
+    asksCaptcha: (store: string) => `${store} asks for a captcha.`,
+    solve: 'Solve captcha',
+    captchaText:
+      'Solve it in the window below. If it is empty, reload the page and wait a minute, then the bot opens the checkout again.',
+    epicHint: 'Epic does not accept the answer? Then claim the games in your own browser.',
     confirm: 'I am logged in',
     finish: 'Skip the rest, start the bot',
     openingTitle: 'One moment …',
@@ -169,6 +174,7 @@ export const en = {
     help: 'To paste a password, open the bar on the left of the window. The clipboard is in there.',
     states: {
       waiting: 'Waiting for your login',
+      captcha: 'Waiting for the captcha',
       signed_in: 'Logged in',
       missed: 'Not logged in',
       not_needed: 'Nothing free right now',
@@ -609,6 +615,16 @@ export const en = {
       label: 'Countries of visitors',
       hint: 'Sends their IP addresses to ipwho.is.',
     },
+  },
+  leaderboard: {
+    description: 'What the bots of all users have collected.',
+    sortBy: 'Sort by',
+    values: { games: 'Games', drops: 'Drops', points: 'Channel points' },
+    period: 'Period',
+    periods: { last_thirty_days: '30 days', total: 'All time' },
+    rank: 'Rank',
+    you: 'You',
+    empty: 'Nothing collected yet.',
   },
   notFound: {
     title: 'Nothing here',
