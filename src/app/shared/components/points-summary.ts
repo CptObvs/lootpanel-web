@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { sinceFirstValue } from '../bars';
 import { t } from '../i18n/i18n';
@@ -24,34 +24,36 @@ const MAX_NAMES = 3;
         }}</a>
       </p>
     } @else {
-      <app-card-figure [value]="total()" [label]="t().twitch.points">
+      <app-card-figure [compact]="compact()" [value]="total()" [label]="t().twitch.points">
         @if (today(); as change) {
           <span [class.text-ink]="change < 0"
             >{{ formatChange(change) }} {{ t().results.today }}</span
           >
         }
       </app-card-figure>
-      <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="t().twitch.streamers">
-        @for (streamer of shown(); track streamer.name) {
-          <li class="tag">
-            @if (streamer.online) {
-              <span class="size-1.5 rounded-full bg-good"></span>
-              <span class="sr-only">{{ t().results.live }}:</span>
-            }
-            {{ streamer.name }}
-          </li>
+      @if (!compact()) {
+        <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="t().twitch.streamers">
+          @for (streamer of shown(); track streamer.name) {
+            <li class="tag">
+              @if (streamer.online) {
+                <span class="size-1.5 rounded-full bg-good"></span>
+                <span class="sr-only">{{ t().results.live }}:</span>
+              }
+              {{ streamer.name }}
+            </li>
+          }
+          @if (hidden() > 0) {
+            <li class="tag">+{{ hidden() }}</li>
+          }
+        </ul>
+        @if (hasSeveral(days())) {
+          <app-bar-chart
+            small
+            [title]="t().results.pointsPerDay"
+            [bars]="days()"
+            [format]="formatChange"
+          />
         }
-        @if (hidden() > 0) {
-          <li class="tag">+{{ hidden() }}</li>
-        }
-      </ul>
-      @if (hasSeveral(days())) {
-        <app-bar-chart
-          small
-          [title]="t().results.pointsPerDay"
-          [bars]="days()"
-          [format]="formatChange"
-        />
       }
     }
   `,
@@ -61,6 +63,8 @@ export class PointsSummary {
   protected readonly hasSeveral = hasSeveral;
   protected readonly formatChange = formatChange;
   readonly instance = input.required<Instance>();
+  /** Only the most important number. */
+  readonly compact = input(false, { transform: booleanAttribute });
 
   private readonly points = injectPoints(computed(() => this.instance().id));
   protected readonly days = computed(() => sinceFirstValue(pointsByDay(this.points.value())));

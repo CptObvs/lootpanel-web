@@ -51,56 +51,9 @@
     <app-instance-setup [instance]="instance" />
   </div>
 
-  <!-- On large screens the settings are next to the results. -->
-  <div class="mt-6 grid gap-6" [class]="hasSettings() ? 'xl:grid-cols-[minmax(0,1fr)_20rem]' : ''">
-    <div class="min-w-0">
-      @if (type.hasStreamers) {
-        <app-points-results [instance]="instance" />
-      }
-      @if (type.hasDrops) {
-        <app-drops-results [instance]="instance" />
-      }
-      @if (type.hasStoreLogins) {
-        <app-games-results
-          [games]="loot.games()"
-          [error]="loot.error()"
-          (changed)="loot.reload()"
-        />
-      }
-    </div>
-
-    @if (hasSettings()) {
-      <div class="space-y-6">
-        @if (instance.points_settings; as settings) {
-          <app-points-settings
-            class="panel p-4 sm:p-5"
-            [instanceId]="instance.id"
-            [settings]="settings"
-          />
-        }
-        @if (type.hasKickGames) {
-          <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
-        }
-        @if (instance.claim_settings; as settings) {
-          <app-stores-setting
-            class="panel p-4 sm:p-5"
-            [instance]="instance"
-            [settings]="settings"
-            [accounts]="loot.accounts()"
-          />
-          <app-claim-settings
-            class="panel p-4 sm:p-5"
-            [instance]="instance"
-            [settings]="settings"
-          />
-        }
-      </div>
-    }
-  </div>
-
   <details
     #consoleBox
-    class="group mt-8 border-t border-line pt-4"
+    class="group panel mt-5 px-4 py-2 sm:px-5"
     [open]="showsConsole()"
     (toggle)="showsConsole.set(consoleBox.open)"
   >
@@ -144,13 +97,62 @@
         }
       </div>
       <app-console
-        [class]="instance.last_started_at ? 'h-[min(32rem,60dvh)]' : 'h-48'"
+        class="mb-2"
+        [class]="instance.last_started_at ? 'h-[min(24rem,45dvh)]' : 'h-48'"
         [instanceId]="instance.id"
         [status]="instance.status"
         [tail]="consoleTail"
       />
     }
   </details>
+
+  <!-- On large screens the settings are next to the results. -->
+  <div class="mt-6 grid gap-6" [class]="hasSettings() ? 'xl:grid-cols-[minmax(0,1fr)_20rem]' : ''">
+    <div class="min-w-0">
+      @if (type.hasStreamers) {
+        <app-points-results [instance]="instance" />
+      }
+      @if (type.hasDrops) {
+        <app-drops-results [instance]="instance" />
+      }
+      @if (type.hasStoreLogins) {
+        <app-epic-offers class="mb-6" />
+        <app-games-results
+          [games]="loot.games()"
+          [error]="loot.error()"
+          (changed)="loot.reload()"
+        />
+      }
+    </div>
+
+    @if (hasSettings()) {
+      <div class="space-y-6">
+        @if (instance.points_settings; as settings) {
+          <app-points-settings
+            class="panel p-4 sm:p-5"
+            [instanceId]="instance.id"
+            [settings]="settings"
+          />
+        }
+        @if (type.hasKickGames) {
+          <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
+        }
+        @if (instance.claim_settings; as settings) {
+          <app-stores-setting
+            class="panel p-4 sm:p-5"
+            [instance]="instance"
+            [settings]="settings"
+            [accounts]="loot.accounts()"
+          />
+          <app-claim-settings
+            class="panel p-4 sm:p-5"
+            [instance]="instance"
+            [settings]="settings"
+          />
+        }
+      </div>
+    }
+  </div>
 } @else if (list.loading()) {
   <app-loading-view />
 } @else {

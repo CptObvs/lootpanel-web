@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { sinceFirstValue } from '../bars';
 import { filterGames, sortGames } from '../game-selection';
 import { t } from '../i18n/i18n';
@@ -19,30 +19,34 @@ const LATEST = 2;
   host: { class: 'block space-y-3' },
   template: `
     @if (claimed().length > 0) {
-      <app-card-figure [value]="claimed().length" [label]="t().games.title">
+      <app-card-figure [compact]="compact()" [value]="claimed().length" [label]="t().games.title">
         @if (thisWeek(); as count) {
           {{ t().results.thisWeek(count) }}
         }
       </app-card-figure>
-      <ul class="space-y-1 text-sm">
-        @for (game of latest(); track $index) {
-          <li class="truncate">{{ game.title }}</li>
+      @if (!compact()) {
+        <ul class="space-y-1 text-sm">
+          @for (game of latest(); track $index) {
+            <li class="truncate">{{ game.title }}</li>
+          }
+        </ul>
+        @if (hasSeveral(months())) {
+          <app-bar-chart small [title]="t().games.perMonth" [bars]="months()" />
         }
-      </ul>
-      @if (hasSeveral(months())) {
-        <app-bar-chart small [title]="t().games.perMonth" [bars]="months()" />
       }
     } @else if (loot.loaded()) {
       <p class="text-sm text-muted">{{ loot.error() || t().games.empty }}</p>
     }
-    <ul class="flex flex-wrap gap-3 text-muted" [attr.aria-label]="t().games.stores">
-      @for (store of instance().stores; track store) {
-        <li class="relative" [title]="storeName(store)">
-          <app-store-icon class="size-5" [store]="store" />
-          <span class="sr-only">{{ storeName(store) }}</span>
-        </li>
-      }
-    </ul>
+    @if (!compact()) {
+      <ul class="flex flex-wrap gap-3 text-muted" [attr.aria-label]="t().games.stores">
+        @for (store of instance().stores; track store) {
+          <li class="relative" [title]="storeName(store)">
+            <app-store-icon class="size-5" [store]="store" />
+            <span class="sr-only">{{ storeName(store) }}</span>
+          </li>
+        }
+      </ul>
+    }
   `,
 })
 export class GamesSummary {
@@ -50,6 +54,8 @@ export class GamesSummary {
   protected readonly storeName = storeName;
   protected readonly hasSeveral = hasSeveral;
   readonly instance = input.required<Instance>();
+  /** Only the most important number. */
+  readonly compact = input(false, { transform: booleanAttribute });
 
   protected readonly loot = injectFreeGames(computed(() => [this.instance().id]));
   protected readonly claimed = computed(() => filterGames(this.loot.games(), 'claimed'));

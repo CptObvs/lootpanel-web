@@ -12,6 +12,9 @@ import { InstanceList } from '../../shared/instance-list';
 import type { InstanceStatus } from '../../shared/instance-status';
 import { BOT_TYPE_NAMES, type InstanceCreate, instanceName } from '../../shared/miner-types';
 import { InstanceCard } from '../../shared/components/instance-card';
+import { InstanceRow } from '../../shared/components/instance-row';
+import { EpicOffers } from '../../shared/components/epic-offers';
+import { BOT_VIEWS, botView, setBotView } from '../../shared/bot-view';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
 import { matchesMiner, type MinerFilter } from './miner-filter';
 
@@ -25,10 +28,12 @@ const STATUSES: InstanceStatus[] = ['running', 'stopped', 'starting', 'stopping'
     BotOffer,
     Button,
     CreateInstanceDialog,
+    EpicOffers,
     ErrorView,
     FormField,
     Icon,
     InstanceCard,
+    InstanceRow,
     LoadingView,
     PageHeader,
   ],
@@ -40,6 +45,9 @@ export class BotsComponent {
   protected readonly t = t;
   protected readonly types = BOT_TYPE_NAMES;
   protected readonly statuses = STATUSES;
+  protected readonly views = BOT_VIEWS;
+  protected readonly view = botView;
+  protected readonly setView = setBotView;
 
   protected readonly description = computed(() =>
     this.list.own().length > 0 ? summarize(this.list.own()) : t().twitch.subtitle,

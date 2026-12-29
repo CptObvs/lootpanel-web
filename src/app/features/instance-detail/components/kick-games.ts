@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Button } from '../../../shared/components/button';
 import { Icon } from '../../../shared/components/icon';
+import { SavedValue } from '../../../shared/components/saved-value';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { Instance } from '../../../shared/miner-types';
@@ -11,7 +12,7 @@ const MAX_LENGTH = 100;
 /** The games whose drops a Kick miner collects, in their order. Every change is saved at once. */
 @Component({
   selector: 'app-kick-games',
-  imports: [Button, Icon],
+  imports: [Button, Icon, SavedValue],
   host: { class: 'block' },
   template: `
     <h2 class="panel-title">{{ t().kick.games }}</h2>
@@ -64,6 +65,21 @@ const MAX_LENGTH = 100;
         t().twitch.add
       }}</app-button>
     </form>
+    <label class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm">
+      <span>
+        {{ t().kick.dropsOnly }}
+        <span class="block text-xs text-muted">{{ t().kick.dropsOnlyHint }}</span>
+      </span>
+      <input
+        #dropsOnly
+        type="checkbox"
+        class="switch"
+        role="switch"
+        [savedValue]="instance().drops_only ?? false"
+        [disabled]="saving()"
+        (change)="list.update(instance().id, { drops_only: dropsOnly.checked })"
+      />
+    </label>
     @if (suggestions().length > 0) {
       <p class="mt-2 text-xs text-muted">{{ t().kick.suggestions(suggestions().length) }}</p>
     }
@@ -72,7 +88,7 @@ const MAX_LENGTH = 100;
 export class KickGames {
   protected readonly t = t;
   protected readonly maxLength = MAX_LENGTH;
-  private readonly list = inject(InstanceList);
+  protected readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
   protected readonly games = computed(() => this.instance().games);
   protected readonly saving = computed(() => this.list.isBusy(this.instance().id));

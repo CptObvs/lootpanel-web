@@ -19,7 +19,11 @@ export class StatusBadge {
   readonly instance = input.required<Instance>();
   protected readonly t = t;
   protected readonly status = computed(() =>
-    this.instance().crashing ? 'crashing' : this.instance().status,
+    this.instance().crashing
+      ? 'crashing'
+      : this.instance().waits_for_drops
+        ? 'waiting'
+        : this.instance().status,
   );
   protected readonly style = computed(() => STATUS_STYLE[this.status()]);
 }

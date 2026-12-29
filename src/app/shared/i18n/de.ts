@@ -77,6 +77,7 @@ export const de: Messages = {
     starting: 'Startet…',
     stopping: 'Stoppt…',
     crashing: 'Stürzt ab',
+    waiting: 'Wartet auf Drops',
   },
   bot: {
     start: 'Starten',
@@ -139,6 +140,8 @@ export const de: Messages = {
     twitchNameMissing: 'Gib deinen Twitch-Namen ein.',
     invalidName: (name) => `„${name}“ ist kein Twitch-Name.`,
     filter: 'Bots suchen',
+    view: 'Ansicht',
+    views: { list: 'Liste', cards: 'Karten' },
     filterStatus: 'Status',
     allStatuses: 'Alle',
     noMatch: 'Kein Bot passt dazu.',
@@ -150,10 +153,14 @@ export const de: Messages = {
     nowText: 'Logge dich im Fenster unten ein und bestätige es dann hier.',
     botText: 'Logge dich im Fenster unten ein. Danach macht der Bot von selbst weiter.',
     steamHint: 'Am schnellsten: QR-Code mit der Steam-App scannen.',
+    stayHint: 'Setze dort den Haken bei „Angemeldet bleiben“, falls es ihn gibt.',
+    epicHint:
+      'Epic fragt Bots beim Abholen oft nach einem Captcha. Einfacher geht es mit „Bei Epic abholen“ in deinem eigenen Browser.',
     confirm: 'Ich bin eingeloggt',
     finish: 'Rest überspringen, Bot starten',
     openingTitle: 'Einen Moment …',
-    openingText: 'Beim ersten Mal dauert es ein paar Minuten.',
+    openingText:
+      'Das Speichern eines Logins dauert bis zu einer halben Minute, der erste Start ein paar Minuten.',
     missing: (stores) => `Noch nicht eingeloggt: ${stores}`,
     manage: 'Logins',
     chooseText: 'Solange du dich einloggst, holt der Bot nichts ab.',
@@ -246,10 +253,16 @@ export const de: Messages = {
     allGames: 'Sammelt Drops von allen Spielen.',
     inOrder: 'Sammelt nur diese, das oberste zuerst.',
     addGame: 'Spiel hinzufügen',
+    dropsOnly: 'Nur laufen, wenn es Drops gibt',
+    dropsOnlyHint: 'Startet und stoppt dann von selbst.',
     suggestions: (count: number) =>
       count === 1
         ? '1 weiteres Spiel hat gerade Drops.'
         : `${count} weitere Spiele haben gerade Drops.`,
+  },
+  epic: {
+    freeUntil: (date) => `Gratis bei Epic bis ${date}`,
+    claim: 'Bei Epic abholen',
   },
   drops: {
     title: 'Drops',
@@ -452,7 +465,7 @@ export const de: Messages = {
       stop: {
         action: 'Alle stoppen',
         question: (count) => (count === 1 ? '1 Bot stoppen?' : `${count} Bots stoppen?`),
-        text: 'Alle laufenden Bots aller Nutzer. Sie bleiben aus, bis sie jemand startet.',
+        text: 'Alle laufenden und wartenden Bots aller Nutzer. Sie bleiben aus, bis sie jemand startet.',
       },
       done: 'Wird erledigt',
     },

@@ -1,5 +1,18 @@
 <app-page-header [title]="t().nav.bots" [description]="description()">
   @if (list.own().length > 0) {
+    <div class="segments" role="group" [attr.aria-label]="t().twitch.view">
+      @for (option of views; track option) {
+        <button
+          type="button"
+          [attr.aria-pressed]="view() === option"
+          [attr.aria-label]="t().twitch.views[option]"
+          [title]="t().twitch.views[option]"
+          (click)="setView(option)"
+        >
+          <app-icon [name]="option === 'list' ? 'list' : 'grid'" />
+        </button>
+      }
+    </div>
     <app-button [disabled]="!!list.limitReached()" (click)="openCreate()"
       ><app-icon name="plus" />{{ t().twitch.new }}</app-button
     >
@@ -21,6 +34,7 @@
     }
   </div>
 } @else {
+  <app-epic-offers class="mb-4" [onlyNew]="true" />
   @if (showFilter()) {
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <input
@@ -42,13 +56,21 @@
       </select>
     </div>
   }
-  <div class="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-    @for (bot of visibleBots(); track bot.id) {
-      <app-instance-card [instance]="bot" />
-    } @empty {
-      <p class="text-sm text-muted">{{ t().twitch.noMatch }}</p>
-    }
-  </div>
+  @if (visibleBots().length === 0) {
+    <p class="text-sm text-muted">{{ t().twitch.noMatch }}</p>
+  } @else if (view() === 'list') {
+    <div class="panel divide-y divide-line overflow-hidden">
+      @for (bot of visibleBots(); track bot.id) {
+        <app-instance-row [instance]="bot" />
+      }
+    </div>
+  } @else {
+    <div class="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+      @for (bot of visibleBots(); track bot.id) {
+        <app-instance-card [instance]="bot" />
+      }
+    </div>
+  }
 }
 
 @if (createType(); as type) {

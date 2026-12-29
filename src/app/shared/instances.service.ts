@@ -8,6 +8,7 @@ import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } f
 
 type Points = components['schemas']['PointsResponse'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
+type EpicGames = components['schemas']['EpicGames'];
 export type InstanceStats = components['schemas']['InstanceStats'];
 
 export type InstanceAction = 'start' | 'stop' | 'restart';
@@ -100,6 +101,11 @@ export class InstancesService {
 
   kickGames(id: string): Promise<string[]> {
     return request(api.GET('/instances/{id}/kick/games', path(id)));
+  }
+
+  /** What Epic gives away now. */
+  epicGames(): Promise<EpicGames> {
+    return request(api.GET('/epic/free-games'));
   }
 
   freeGames(id: string): Promise<FreeGames> {

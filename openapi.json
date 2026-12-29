@@ -834,6 +834,20 @@
         }
       }
     },
+    "/epic/free-games": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getEpicGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/EpicGames" } }
+            }
+          }
+        }
+      }
+    },
     "/covers/{id}": {
       "get": {
         "tags": ["Results"],
@@ -1139,6 +1153,8 @@
           },
           "streamers": { "type": "array", "items": { "type": "string" } },
           "games": { "type": "array", "items": { "type": "string" } },
+          "drops_only": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+          "waits_for_drops": { "type": "boolean" },
           "points_settings": {
             "anyOf": [{ "$ref": "#/components/schemas/PointsSettings" }, { "type": "null" }]
           },
@@ -1175,6 +1191,7 @@
           "claim_settings",
           "crashing",
           "created_at",
+          "drops_only",
           "expires_at",
           "games",
           "has_web_ui",
@@ -1195,7 +1212,8 @@
           "streamers",
           "twitch_username",
           "update_available",
-          "user_id"
+          "user_id",
+          "waits_for_drops"
         ]
       },
       "InstanceStatus": {
@@ -1448,6 +1466,7 @@
             "maxItems": 100,
             "minItems": 0
           },
+          "drops_only": { "type": "boolean" },
           "points_settings": { "$ref": "#/components/schemas/PointsSettings" },
           "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" }
         }
@@ -1605,6 +1624,20 @@
           "claimed_at": { "type": "string", "format": "date-time" }
         },
         "required": ["campaign", "claimed_at", "game", "reward"]
+      },
+      "EpicGame": {
+        "properties": {
+          "title": { "type": "string" },
+          "ends_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["ends_at", "title"]
+      },
+      "EpicGames": {
+        "properties": {
+          "games": { "type": "array", "items": { "$ref": "#/components/schemas/EpicGame" } },
+          "claim_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": ["claim_url", "games"]
       },
       "ComponentStatus": {
         "properties": {

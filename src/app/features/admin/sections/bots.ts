@@ -53,11 +53,15 @@ export class BotsSection {
   private readonly running = computed(
     () => this.list.instances().filter(({ status }) => status === 'running').length,
   );
+  /** They would start again by themselves. */
+  private readonly waiting = computed(
+    () => this.list.instances().filter(({ waits_for_drops }) => waits_for_drops).length,
+  );
   /** Number of bots that each action for all bots would affect. */
   protected readonly affected = computed((): [InstanceAction, number][] => [
     ['start', this.list.instances().filter(({ status }) => status === 'stopped').length],
     ['restart', this.running()],
-    ['stop', this.running()],
+    ['stop', this.running() + this.waiting()],
   ]);
 
   constructor() {

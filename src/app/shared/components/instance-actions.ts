@@ -34,8 +34,18 @@ import { Icon } from './icon';
         >{{ t().bot.stop }}</app-button
       >
     } @else {
+      @if (instance().waits_for_drops) {
+        <app-button
+          variant="secondary"
+          [disabled]="busy()"
+          (click)="list.control(instance().id, 'stop')"
+          >{{ t().bot.stop }}</app-button
+        >
+      }
       <app-button
-        [variant]="prominent() && !startsLater() ? 'primary' : 'secondary'"
+        [variant]="
+          prominent() && !startsLater() && !instance().waits_for_drops ? 'primary' : 'secondary'
+        "
         [disabled]="busy()"
         (click)="list.control(instance().id, 'start')"
         >{{ t().bot.start }}</app-button

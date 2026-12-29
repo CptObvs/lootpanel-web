@@ -27,6 +27,12 @@
               <p class="mt-1 text-sm">
                 {{ instance.login_store ? t().storeLogin.nowText : t().storeLogin.botText }}
               </p>
+              @if (instance.login_store) {
+                <p class="mt-1 text-sm">{{ t().storeLogin.stayHint }}</p>
+              }
+              @if (store === 'epic') {
+                <p class="mt-1 text-sm">{{ t().storeLogin.epicHint }}</p>
+              }
               @if (store === 'steam') {
                 <p class="mt-1 text-sm">{{ t().storeLogin.steamHint }}</p>
               }

@@ -13,6 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { isBroken } from '../../shared/attention';
+import { EpicOffers } from '../../shared/components/epic-offers';
 import { ErrorView } from '../../shared/components/error-view';
 import { isLive } from '../../shared/components/bot-slot';
 import { Button } from '../../shared/components/button';
@@ -48,6 +49,7 @@ import { StoresSetting } from './components/stores-setting';
     Button,
     ClaimSettingsForm,
     Console,
+    EpicOffers,
     ErrorView,
     DropsResults,
     GamesResults,
@@ -116,14 +118,15 @@ export class InstanceDetailComponent {
 
   private readonly route = inject(ActivatedRoute);
   private readonly fragment = toSignal(this.route.fragment);
-  private readonly broken = computed(() => {
+  /** A games claimer mostly finds nothing new, so only its output shows that it works. */
+  private readonly opensConsole = computed(() => {
     const instance = this.instance();
-    return !!instance && isBroken(instance);
+    return !!instance && (isBroken(instance) || (!!this.info().hasStoreLogins && this.isRunning()));
   });
   /** Opens when there is a reason, but only the user closes it. */
   protected readonly showsConsole = linkedSignal<boolean, boolean>({
-    source: this.broken,
-    computation: (broken, previous) => broken || (previous?.value ?? false),
+    source: this.opensConsole,
+    computation: (opens, previous) => opens || (previous?.value ?? false),
   });
   private readonly consoleBox = viewChild<ElementRef<HTMLElement>>('consoleBox');
 

@@ -660,6 +660,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/epic/free-games': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getEpicGames'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/covers/{id}': {
     parameters: {
       query?: never;
@@ -953,6 +969,8 @@ export interface components {
       kick_login: components['schemas']['KickLogin'] | null;
       streamers: string[];
       games: string[];
+      drops_only: boolean | null;
+      waits_for_drops: boolean;
       points_settings: components['schemas']['PointsSettings'] | null;
       claim_settings: components['schemas']['ClaimSettings'] | null;
       shortest_interval_hours: number | null;
@@ -1094,6 +1112,7 @@ export interface components {
       streamers?: string[];
       stores?: components['schemas']['GameStore'][];
       games?: string[];
+      drops_only?: boolean;
       points_settings?: components['schemas']['PointsSettings'];
       claim_settings?: components['schemas']['ClaimSettings'];
     };
@@ -1190,6 +1209,15 @@ export interface components {
       campaign: string;
       /** Format: date-time */
       claimed_at: string;
+    };
+    EpicGame: {
+      title: string;
+      /** Format: date-time */
+      ends_at: string;
+    };
+    EpicGames: {
+      games: components['schemas']['EpicGame'][];
+      claim_url: string | null;
     };
     ComponentStatus: {
       name: string;
@@ -2386,6 +2414,26 @@ export interface operations {
         };
         content: {
           'text/event-stream': string;
+        };
+      };
+    };
+  };
+  getEpicGames: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EpicGames'];
         };
       };
     };
