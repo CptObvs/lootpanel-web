@@ -22,6 +22,7 @@ describe('InstanceSetup', () => {
       status: 'running',
       stores: ['prime', 'gog'],
       store_logins,
+      has_web_ui: true,
       last_started_at: new Date().toISOString(),
     } as Instance);
     fixture.detectChanges();
@@ -37,6 +38,6 @@ describe('InstanceSetup', () => {
       { store: 'prime', state: 'signed_in' },
       { store: 'gog', state: 'not_needed' },
     ]);
-    expect(done.textContent?.trim()).toBe('');
+    expect(done.children.length).toBe(0);
   });
 });

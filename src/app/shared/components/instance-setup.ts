@@ -70,7 +70,7 @@ import { KickLogin } from './kick-login';
       @if (missingLogins(); as names) {
         <p class="text-sm">{{ t().storeLogin.missing(names) }}</p>
       }
-      @if (instance().has_web_ui || showsLogin() || showsHide()) {
+      @if (opensWebUi() || showsLogin() || showsHide()) {
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           @if (info().hasStoreLogins) {
             @if (showsLogin()) {
@@ -81,7 +81,7 @@ import { KickLogin } from './kick-login';
                 >{{ hasCaptcha() ? t().storeLogin.solve : info().uiLabel }}</a
               >
             }
-          } @else if (instance().has_web_ui) {
+          } @else if (opensWebUi()) {
             <app-button
               [variant]="mustOpenWebUi() ? 'primary' : 'secondary'"
               (click)="list.openWebUi(instance().id)"
@@ -92,7 +92,7 @@ import { KickLogin } from './kick-login';
           @if (showsHide()) {
             <app-button
               variant="ghost"
-              [class.-ml-3]="!instance().has_web_ui && !showsLogin()"
+              [class.-ml-3]="!opensWebUi() && !showsLogin()"
               (click)="finishFirstSteps()"
               >{{ t().bot.hideSteps }}</app-button
             >
@@ -118,6 +118,10 @@ export class InstanceSetup {
     () => this.auth.currentUser()?.id === this.instance().user_id,
   );
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
+  /** Games claimers have a login page instead. */
+  protected readonly opensWebUi = computed(
+    () => this.instance().has_web_ui && !this.info().hasStoreLogins,
+  );
   /** Even while the bot is stopped. */
   protected readonly canLogIn = computed(() => this.info().hasStoreLogins && !this.info().removed);
   /** Stores that will not be claimed, as far as the bot has told. */
