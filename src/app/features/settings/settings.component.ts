@@ -11,6 +11,7 @@ import { InviteCodes } from '../../shared/components/invite-codes';
 import { Preferences } from '../../shared/components/preferences';
 import { t } from '../../shared/i18n/i18n';
 import { PageHeader } from '../../shared/components/page-header';
+import { NameSettings } from './components/name-settings';
 import { NotificationSettings } from './components/notification-settings';
 import { PushSettings } from './components/push-settings';
 
@@ -26,6 +27,7 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: ''
     FormRoot,
     Icon,
     InviteCodes,
+    NameSettings,
     NotificationSettings,
     PageHeader,
     Preferences,

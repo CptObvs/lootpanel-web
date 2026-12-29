@@ -21,6 +21,20 @@ export const routes: Routes = [
       import('./features/auth/register.component').then((m) => m.RegisterComponent),
   },
   {
+    path: 'request-access',
+    data: { ...named(() => t().auth.requests.access.title), type: 'access' },
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/request.component').then((m) => m.RequestComponent),
+  },
+  {
+    path: 'forgot-password',
+    data: { ...named(() => t().auth.requests.password.title), type: 'password' },
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/request.component').then((m) => m.RequestComponent),
+  },
+  {
     path: '',
     loadComponent: () => import('./layout/layout.component').then((m) => m.LayoutComponent),
     canActivate: [authGuard],
@@ -34,6 +48,7 @@ export const routes: Routes = [
       { path: 'twitch', redirectTo: 'bots' },
       { path: 'games-claimer', redirectTo: 'bots' },
       { path: 'dashboard', redirectTo: 'bots' },
+      { path: 'leaderboard', redirectTo: 'community' },
       {
         path: 'instances/:id',
         data: named(() => 'Bot'),
@@ -49,12 +64,10 @@ export const routes: Routes = [
           import('./features/store-login/store-login.component').then((m) => m.StoreLoginComponent),
       },
       {
-        path: 'leaderboard',
-        data: named(() => t().nav.leaderboard),
+        path: 'community',
+        data: named(() => t().nav.community),
         loadComponent: () =>
-          import('./features/leaderboard/leaderboard.component').then(
-            (m) => m.LeaderboardComponent,
-          ),
+          import('./features/community/community.component').then((m) => m.CommunityComponent),
       },
       { path: 'admin', redirectTo: 'admin/overview', pathMatch: 'full' },
       {

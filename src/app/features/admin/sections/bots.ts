@@ -1,14 +1,11 @@
 import { Component, computed, inject, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../shared/admin.service';
 import { formatBytes, formatPercent } from '../../../shared/bytes';
 import { BotSlot } from '../../../shared/components/bot-slot';
-import { formatTime } from '../../../shared/dates';
 import { ErrorView } from '../../../shared/components/error-view';
-import { InstanceActions } from '../../../shared/components/instance-actions';
+import { Icon } from '../../../shared/components/icon';
 import { LoadingView } from '../../../shared/components/loading-view';
-import { StatusBadge } from '../../../shared/components/status-badge';
-import { t, translateServerMessage } from '../../../shared/i18n/i18n';
+import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import { displayedStatus } from '../../../shared/instance-status';
 import type { InstanceAction } from '../../../shared/instances.service';
@@ -16,10 +13,11 @@ import { lastingResource } from '../../../shared/lasting-resource';
 import { botTypeInfo, instanceName } from '../../../shared/miner-types';
 import { pollWhileVisible } from '../../../shared/polling';
 import { ServerService } from '../../../shared/server.service';
-import { SortHeader } from '../../../shared/components/sort-header';
 import { TableSort } from '../../../shared/table-sort';
-import { compareBots } from '../bot-order';
+import { compareBots, groupByOwner, isActive } from '../bot-order';
+import { ADMIN_BOT_VIEWS, adminBotView, setAdminBotView } from '../admin-bot-view';
 import { ActionMenu } from '../components/action-menu';
+import { type AdminBot, BotTable } from '../components/bot-table';
 import { Confirmation } from '../confirmation';
 
 const REFRESH_MS = 10_000;
@@ -27,22 +25,15 @@ const REFRESH_MS = 10_000;
 /** The bots of all users with their usage. */
 @Component({
   selector: 'app-bots',
-  imports: [
-    ActionMenu,
-    BotSlot,
-    ErrorView,
-    InstanceActions,
-    LoadingView,
-    RouterLink,
-    SortHeader,
-    StatusBadge,
-  ],
+  imports: [ActionMenu, BotSlot, BotTable, ErrorView, Icon, LoadingView],
   templateUrl: './bots.html',
 })
 export class BotsSection {
   protected readonly t = t;
-  protected readonly translate = translateServerMessage;
-  protected readonly formatTime = formatTime;
+  protected readonly views = ADMIN_BOT_VIEWS;
+  protected readonly view = adminBotView;
+  protected readonly setView = setAdminBotView;
+  protected readonly isActive = isActive;
   protected readonly formatBytes = formatBytes;
   protected readonly formatPercent = formatPercent;
   private readonly adminService = inject(AdminService);
@@ -51,7 +42,7 @@ export class BotsSection {
   protected readonly list = inject(InstanceList);
 
   protected readonly usage = lastingResource({ loader: () => this.adminService.usage() });
-  protected readonly bots = computed(() => {
+  protected readonly bots = computed((): AdminBot[] => {
     const usage = new Map(this.usage.value()?.map((entry) => [entry.instance_id, entry]));
     return this.list
       .instances()
@@ -64,8 +55,8 @@ export class BotsSection {
       }))
       .sort(compareBots);
   });
-  protected readonly sort = new TableSort<ReturnType<typeof this.bots>[number]>({
-    name: ({ name }) => name,
+  protected readonly sort = new TableSort<AdminBot>({
+    name: ({ type }) => type,
     owner: ({ owner }) => owner,
     status: ({ instance }) => t().status[displayedStatus(instance)],
     cpu: ({ usage }) => usage?.cpu_percent,
@@ -84,6 +75,7 @@ export class BotsSection {
     const bots = new Map(this.bots().map((bot) => [bot.instance.id, bot]));
     return this.order().flatMap((id) => bots.get(id) ?? []);
   });
+  protected readonly groups = computed(() => groupByOwner(this.bots()));
   private readonly running = computed(
     () => this.list.instances().filter(({ status }) => status === 'running').length,
   );

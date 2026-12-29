@@ -1,5 +1,5 @@
 import { Service } from '@angular/core';
-import { concatMap, Observable } from 'rxjs';
+import { concatMap, Observable, share } from 'rxjs';
 import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
@@ -10,22 +10,32 @@ type Points = components['schemas']['PointsResponse'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
 type EpicGames = components['schemas']['EpicGames'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
+export type ChatMessage = components['schemas']['ChatMessage'];
+export type Chest = components['schemas']['ChestResponse'];
 export type InstanceStats = components['schemas']['InstanceStats'];
 
 export type InstanceAction = 'start' | 'stop' | 'restart';
 
-export type InstanceEvent =
+export type ServerUpdate =
   /** Also after a lost connection, so changes may have been missed. */
-  { type: 'connected' } | { type: 'changed'; instance: Instance } | { type: 'deleted'; id: string };
+  | { type: 'connected' }
+  | { type: 'changed'; instance: Instance }
+  | { type: 'deleted'; id: string }
+  | { type: 'chat'; message: ChatMessage }
+  | { type: 'chat_deleted'; id: string };
 
 const path = (id: string) => ({ params: { path: { id } } });
 
-function toInstanceEvents({ name, data }: ServerEvent): InstanceEvent[] {
+function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
   switch (name) {
     case 'instance':
       return [{ type: 'changed', instance: JSON.parse(data) as Instance }];
     case 'instance_deleted':
       return [{ type: 'deleted', id: (JSON.parse(data) as Pick<Instance, 'id'>).id }];
+    case 'chat_message':
+      return [{ type: 'chat', message: JSON.parse(data) as ChatMessage }];
+    case 'chat_message_deleted':
+      return [{ type: 'chat_deleted', id: (JSON.parse(data) as Pick<ChatMessage, 'id'>).id }];
     default:
       return [];
   }
@@ -33,15 +43,16 @@ function toInstanceEvents({ name, data }: ServerEvent): InstanceEvent[] {
 
 @Service()
 export class InstancesService {
-  /** Changes of all visible instances. Reconnects by itself and never ends. */
-  events$(): Observable<InstanceEvent> {
-    return eventStream$((signal) => api.GET('/events', { parseAs: 'stream', signal })).pipe(
-      concatMap((events): InstanceEvent[] =>
-        events.length > 0 ? events.flatMap(toInstanceEvents) : [{ type: 'connected' }],
-      ),
-      retryWithBackoff(),
-    );
-  }
+  /** Changes of all visible instances and the chat. Reconnects by itself and never ends. */
+  readonly events$: Observable<ServerUpdate> = eventStream$((signal) =>
+    api.GET('/events', { parseAs: 'stream', signal }),
+  ).pipe(
+    concatMap((events): ServerUpdate[] =>
+      events.length > 0 ? events.flatMap(toUpdates) : [{ type: 'connected' }],
+    ),
+    retryWithBackoff(),
+    share(),
+  );
 
   list(): Promise<Instance[]> {
     return request(api.GET('/instances'));
@@ -107,6 +118,27 @@ export class InstancesService {
   /** What the bots of all users have collected. */
   leaderboard(): Promise<LeaderboardEntry[]> {
     return request(api.GET('/leaderboard'));
+  }
+
+  /** Whether today's chest is open. */
+  chest(): Promise<Chest> {
+    return request(api.GET('/leaderboard/chest'));
+  }
+
+  openChest(): Promise<Chest> {
+    return request(api.POST('/leaderboard/chest'));
+  }
+
+  chatMessages(): Promise<ChatMessage[]> {
+    return request(api.GET('/chat'));
+  }
+
+  sendChatMessage(message: string): Promise<ChatMessage> {
+    return request(api.POST('/chat', { body: { message } }));
+  }
+
+  deleteChatMessage(id: string): Promise<unknown> {
+    return request(api.DELETE('/chat/{id}', path(id)));
   }
 
   /** What Epic gives away now. */

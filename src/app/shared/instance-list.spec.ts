@@ -4,13 +4,13 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { AdminService } from './admin.service';
 import { InstanceList } from './instance-list';
-import { type InstanceEvent, InstancesService } from './instances.service';
+import { type ServerUpdate, InstancesService } from './instances.service';
 import type { Instance } from './miner-types';
 
 const bot = (id: string, status: Instance['status']) => ({ id, status }) as Instance;
 
 describe('InstanceList', () => {
-  const events = new Subject<InstanceEvent>();
+  const events = new Subject<ServerUpdate>();
   const response = new Subject<Instance>();
   let onServer: Instance[];
   let answer: () => Promise<Instance[]>;
@@ -29,7 +29,7 @@ describe('InstanceList', () => {
         {
           provide: InstancesService,
           useValue: {
-            events$: () => events,
+            events$: events,
             list: () => answer(),
             control: () => firstValueFrom(response),
           },

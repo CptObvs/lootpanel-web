@@ -19,6 +19,7 @@ export class ConnectedIPList {
 
   protected readonly sort = new TableSort<ConnectedIP>({
     ip: ({ ip_address }) => ip_address,
+    user: ({ username }) => username,
     country: ({ country }) => country,
     firstSeen: ({ first_seen }) => timeOf(first_seen),
     lastSeen: ({ last_seen }) => timeOf(last_seen),

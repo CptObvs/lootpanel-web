@@ -4,7 +4,7 @@ import { t } from './i18n/i18n';
 import { catchError, EMPTY, from, Subject, switchMap } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { AdminService } from './admin.service';
-import { type InstanceAction, type InstanceEvent, InstancesService } from './instances.service';
+import { type InstanceAction, InstancesService, type ServerUpdate } from './instances.service';
 import { trackLoading } from './loading';
 import type { GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 import { ToastService } from './toast.service';
@@ -66,8 +66,7 @@ export class InstanceList {
         this.error.set('');
         this.loading.set(false);
       });
-    this.instancesService
-      .events$()
+    this.instancesService.events$
       .pipe(takeUntilDestroyed())
       .subscribe((event) => this.apply(event));
 
@@ -85,6 +84,8 @@ export class InstanceList {
 
   /** The owner's name for admins, who see everyone's instances. */
   ownerName(instance: Instance): string | null {
+    // One's own can change in the settings.
+    if (this.isOwn(instance)) return this.auth.currentUser()?.username ?? null;
     return this.userNames().get(instance.user_id) ?? null;
   }
 
@@ -190,7 +191,7 @@ export class InstanceList {
       );
   }
 
-  private apply(event: InstanceEvent): void {
+  private apply(event: ServerUpdate): void {
     switch (event.type) {
       case 'connected':
         return this.reloads.next();

@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { AccountRequestsService } from '../shared/account-requests.service';
 import { APP_NAME } from '../shared/app-name';
 import { needsAttention } from '../shared/attention';
+import { Chat } from '../shared/chat';
 import { CodesService } from '../shared/codes.service';
 import { Button } from '../shared/components/button';
 import { Icon } from '../shared/components/icon';
@@ -10,14 +12,17 @@ import { InviteCodes } from '../shared/components/invite-codes';
 import { Sprite } from '../shared/components/sprite';
 import { t } from '../shared/i18n/i18n';
 import { InstanceList } from '../shared/instance-list';
+import { pollWhileVisible } from '../shared/polling';
 import { ToastService } from '../shared/toast.service';
 import { UpdatesService } from '../shared/updates.service';
-import { ADMIN_PATH, BOTS_PATH, NAVIGATION } from './navigation';
+import { ADMIN_PATH, BOTS_PATH, COMMUNITY_PATH, NAVIGATION } from './navigation';
+
+const REQUESTS_REFRESH_MS = 300_000;
 
 @Component({
   selector: 'app-layout',
   imports: [Button, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
-  providers: [InstanceList],
+  providers: [Chat, InstanceList],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
@@ -26,7 +31,9 @@ export class LayoutComponent {
   protected readonly codes = inject(CodesService);
   protected readonly invites = signal(false);
   private readonly updates = inject(UpdatesService);
+  private readonly requests = inject(AccountRequestsService);
   private readonly list = inject(InstanceList);
+  private readonly chat = inject(Chat);
 
   protected readonly t = t;
   protected readonly appName = APP_NAME;
@@ -37,15 +44,28 @@ export class LayoutComponent {
     })),
   );
 
+  constructor() {
+    pollWhileVisible(this.requests.requests, REQUESTS_REFRESH_MS);
+  }
+
   /** What waits for the user on a page. */
   private hint(path: string): { count: number; text: string } | null {
     if (path === ADMIN_PATH) {
-      const count = this.updates.available();
-      return { count, text: t().nav.updates(count) };
+      const updates = this.updates.available();
+      const requests = this.requests.count();
+      const texts = [
+        updates > 0 ? t().nav.updates(updates) : '',
+        requests > 0 ? t().nav.requests(requests) : '',
+      ];
+      return { count: updates + requests, text: texts.filter(Boolean).join(', ') };
     }
     if (path === BOTS_PATH) {
       const count = this.list.own().filter(needsAttention).length;
       return { count, text: t().nav.needAttention(count) };
+    }
+    if (path === COMMUNITY_PATH) {
+      const count = this.chat.unread();
+      return { count, text: t().nav.unread(count) };
     }
     return null;
   }

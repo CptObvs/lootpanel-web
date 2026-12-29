@@ -121,6 +121,32 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/leaderboard/chest": {
+      "get": {
+        "tags": ["Community"],
+        "operationId": "getChest",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChestResponse" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Community"],
+        "operationId": "openChest",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChestResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/instances": {
       "get": {
         "tags": ["Bots"],
@@ -324,6 +350,43 @@
         }
       }
     },
+    "/chat": {
+      "get": {
+        "tags": ["Community"],
+        "operationId": "listChatMessages",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ChatMessage" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Community"],
+        "operationId": "sendChatMessage",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChatMessageRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChatMessage" } }
+            }
+          }
+        }
+      }
+    },
     "/auth/token": {
       "post": {
         "tags": ["Account"],
@@ -353,6 +416,34 @@
         "security": []
       }
     },
+    "/auth/request-password": {
+      "post": {
+        "tags": ["Account requests"],
+        "operationId": "requestPassword",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PasswordRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } },
+        "security": []
+      }
+    },
+    "/auth/request-access": {
+      "post": {
+        "tags": ["Account requests"],
+        "operationId": "requestAccess",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/AccessRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } },
+        "security": []
+      }
+    },
     "/auth/register": {
       "post": {
         "tags": ["Account"],
@@ -372,6 +463,28 @@
           }
         },
         "security": []
+      }
+    },
+    "/auth/change-username": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "changeUsername",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ChangeUsernameRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserResponse" } }
+            }
+          }
+        }
       }
     },
     "/auth/change-password": {
@@ -449,6 +562,23 @@
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/GeneratedPasswordResponse" }
               }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/requests/{id}/approve": {
+      "post": {
+        "tags": ["Account requests"],
+        "operationId": "approveAccountRequest",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApprovalResponse" } }
             }
           }
         }
@@ -730,7 +860,7 @@
     },
     "/leaderboard": {
       "get": {
-        "tags": ["Results"],
+        "tags": ["Community"],
         "operationId": "getLeaderboard",
         "responses": {
           "200": {
@@ -949,6 +1079,25 @@
         }
       }
     },
+    "/admin/users/requests": {
+      "get": {
+        "tags": ["Account requests"],
+        "operationId": "listAccountRequests",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AccountRequestResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/updates": {
       "get": {
         "tags": ["Admin"],
@@ -1102,10 +1251,30 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/chat/{id}": {
+      "delete": {
+        "tags": ["Community"],
+        "operationId": "deleteChatMessage",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/admin/users/{id}": {
       "delete": {
         "tags": ["Admin"],
         "operationId": "deleteUser",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/admin/users/requests/{id}": {
+      "delete": {
+        "tags": ["Account requests"],
+        "operationId": "rejectAccountRequest",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
@@ -1419,6 +1588,13 @@
         },
         "required": ["url"]
       },
+      "ChestResponse": {
+        "properties": {
+          "xp": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
+          "streak": { "type": "integer", "format": "int32" }
+        },
+        "required": ["streak", "xp"]
+      },
       "CreateInstanceRequest": {
         "properties": {
           "miner_type": { "type": "string" },
@@ -1475,6 +1651,20 @@
           "used_by"
         ]
       },
+      "ChatMessageRequest": {
+        "properties": { "message": { "type": "string", "maxLength": 300, "minLength": 0 } },
+        "required": ["message"]
+      },
+      "ChatMessage": {
+        "properties": {
+          "id": { "type": "string" },
+          "user_id": { "type": "string" },
+          "username": { "type": "string" },
+          "message": { "type": "string" },
+          "sent_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "message", "sent_at", "user_id", "username"]
+      },
       "TokenResponse": {
         "properties": {
           "access_token": { "type": "string" },
@@ -1484,6 +1674,21 @@
         },
         "required": ["access_token", "token_type", "user_id", "username"]
       },
+      "PasswordRequest": {
+        "properties": {
+          "username": { "type": "string", "pattern": "[\\w.-]{1,64}" },
+          "note": { "type": "string", "maxLength": 300, "minLength": 0 }
+        },
+        "required": ["note", "username"]
+      },
+      "AccessRequest": {
+        "properties": {
+          "username": { "type": "string", "pattern": "[\\w.-]{1,64}" },
+          "password": { "type": "string" },
+          "note": { "type": "string", "maxLength": 300, "minLength": 0 }
+        },
+        "required": ["note", "password", "username"]
+      },
       "RegisterRequest": {
         "properties": {
           "username": { "type": "string", "pattern": "[\\w.-]{1,64}" },
@@ -1492,6 +1697,51 @@
         },
         "required": ["password", "registration_code", "username"]
       },
+      "ChangeUsernameRequest": {
+        "properties": { "username": { "type": "string", "pattern": "[\\w.-]{1,64}" } },
+        "required": ["username"]
+      },
+      "Permission": {
+        "type": "string",
+        "enum": ["access_all_bots", "unlimited", "manage_users", "manage_server"]
+      },
+      "UserResponse": {
+        "properties": {
+          "id": { "type": "string" },
+          "username": { "type": "string" },
+          "role": { "$ref": "#/components/schemas/UserRole" },
+          "permissions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Permission" },
+            "uniqueItems": true
+          },
+          "blocked": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "max_invite_codes": { "type": "integer", "format": "int32" },
+          "notifications_enabled": { "type": "boolean" },
+          "max_bots": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
+          "own_max_bots": {
+            "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
+          },
+          "last_seen_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          }
+        },
+        "required": [
+          "blocked",
+          "created_at",
+          "id",
+          "last_seen_at",
+          "max_bots",
+          "max_invite_codes",
+          "notifications_enabled",
+          "own_max_bots",
+          "permissions",
+          "role",
+          "username"
+        ]
+      },
+      "UserRole": { "type": "string", "enum": ["admin", "user"] },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": { "type": "string" },
@@ -1505,6 +1755,10 @@
       },
       "GeneratedPasswordResponse": {
         "properties": { "password": { "type": "string" } },
+        "required": ["password"]
+      },
+      "ApprovalResponse": {
+        "properties": { "password": { "anyOf": [{ "type": "string" }, { "type": "null" }] } },
         "required": ["password"]
       },
       "BulkResponse": {
@@ -1563,43 +1817,6 @@
         "properties": { "role": { "$ref": "#/components/schemas/UserRole" } },
         "required": ["role"]
       },
-      "UserRole": { "type": "string", "enum": ["admin", "user"] },
-      "Permission": {
-        "type": "string",
-        "enum": ["access_all_bots", "unlimited", "manage_users", "manage_server"]
-      },
-      "UserResponse": {
-        "properties": {
-          "id": { "type": "string" },
-          "username": { "type": "string" },
-          "role": { "$ref": "#/components/schemas/UserRole" },
-          "permissions": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/Permission" },
-            "uniqueItems": true
-          },
-          "blocked": { "type": "boolean" },
-          "created_at": { "type": "string", "format": "date-time" },
-          "max_invite_codes": { "type": "integer", "format": "int32" },
-          "notifications_enabled": { "type": "boolean" },
-          "max_bots": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
-          "own_max_bots": {
-            "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
-          }
-        },
-        "required": [
-          "blocked",
-          "created_at",
-          "id",
-          "max_bots",
-          "max_invite_codes",
-          "notifications_enabled",
-          "own_max_bots",
-          "permissions",
-          "role",
-          "username"
-        ]
-      },
       "UpdateLimitsRequest": {
         "properties": {
           "max_invite_codes": {
@@ -1618,19 +1835,40 @@
       },
       "LeaderboardEntry": {
         "properties": {
+          "user_id": { "type": "string" },
           "username": { "type": "string" },
+          "level": { "$ref": "#/components/schemas/Level" },
           "total": { "$ref": "#/components/schemas/Loot" },
-          "last_thirty_days": { "$ref": "#/components/schemas/Loot" }
+          "last_thirty_days": { "$ref": "#/components/schemas/Loot" },
+          "stores": { "type": "integer", "format": "int32" },
+          "longest_streak": { "type": "integer", "format": "int32" }
         },
-        "required": ["last_thirty_days", "total", "username"]
+        "required": [
+          "last_thirty_days",
+          "level",
+          "longest_streak",
+          "stores",
+          "total",
+          "user_id",
+          "username"
+        ]
+      },
+      "Level": {
+        "properties": {
+          "number": { "type": "integer", "format": "int32" },
+          "starts_at": { "type": "integer", "format": "int32" },
+          "ends_at": { "type": "integer", "format": "int32" }
+        },
+        "required": ["ends_at", "number", "starts_at"]
       },
       "Loot": {
         "properties": {
           "games": { "type": "integer", "format": "int32" },
           "drops": { "type": "integer", "format": "int32" },
-          "points": { "type": "integer", "format": "int64" }
+          "points": { "type": "integer", "format": "int64" },
+          "xp": { "type": "integer", "format": "int32" }
         },
-        "required": ["drops", "games", "points"]
+        "required": ["drops", "games", "points", "xp"]
       },
       "InstanceStats": {
         "properties": {
@@ -1743,6 +1981,17 @@
         },
         "required": ["claim_url", "games"]
       },
+      "AccountRequestResponse": {
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "$ref": "#/components/schemas/AccountRequestType" },
+          "username": { "type": "string" },
+          "note": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["created_at", "id", "note", "type", "username"]
+      },
+      "AccountRequestType": { "type": "string", "enum": ["access", "password"] },
       "ComponentStatus": {
         "properties": {
           "name": { "type": "string" },
@@ -1873,7 +2122,8 @@
           "country_code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "first_seen": { "type": "string", "format": "date-time" },
           "last_seen": { "type": "string", "format": "date-time" },
-          "request_count": { "type": "integer", "format": "int32" }
+          "request_count": { "type": "integer", "format": "int32" },
+          "username": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
         },
         "required": [
           "country",
@@ -1881,7 +2131,8 @@
           "first_seen",
           "ip_address",
           "last_seen",
-          "request_count"
+          "request_count",
+          "username"
         ]
       },
       "CheckId": {

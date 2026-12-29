@@ -1,5 +1,8 @@
 <div class="flex items-center gap-2 p-4">
-  <h2 class="panel-title mr-auto">{{ t().backups.title }}</h2>
+  <div class="mr-auto">
+    <h2 class="panel-title">{{ t().backups.title }}</h2>
+    <p class="text-xs text-muted">{{ t().backups.hint }}</p>
+  </div>
   <app-button variant="secondary" [loading]="creating()" (click)="create()">{{
     t().backups.create
   }}</app-button>

@@ -84,6 +84,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/leaderboard/chest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getChest'];
+    put?: never;
+    post: operations['openChest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances': {
     parameters: {
       query?: never;
@@ -244,6 +260,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/chat': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listChatMessages'];
+    put?: never;
+    post: operations['sendChatMessage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/token': {
     parameters: {
       query?: never;
@@ -260,6 +292,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/auth/request-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['requestPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/request-access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['requestAccess'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/register': {
     parameters: {
       query?: never;
@@ -270,6 +334,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/change-username': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['changeUsername'];
     delete?: never;
     options?: never;
     head?: never;
@@ -318,6 +398,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['resetPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/users/requests/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['approveAccountRequest'];
     delete?: never;
     options?: never;
     head?: never;
@@ -772,6 +868,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/users/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listAccountRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/updates': {
     parameters: {
       query?: never;
@@ -932,6 +1044,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/chat/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['deleteChatMessage'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/users/{id}': {
     parameters: {
       query?: never;
@@ -943,6 +1071,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['deleteUser'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/users/requests/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['rejectAccountRequest'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1105,6 +1249,11 @@ export interface components {
     DiscordWebhookRequest: {
       url: string;
     };
+    ChestResponse: {
+      xp: number | null;
+      /** Format: int32 */
+      streak: number;
+    };
     CreateInstanceRequest: {
       miner_type: string;
       name?: string;
@@ -1134,17 +1283,59 @@ export interface components {
       created_by_username: string | null;
       is_valid: boolean;
     };
+    ChatMessageRequest: {
+      message: string;
+    };
+    ChatMessage: {
+      id: string;
+      user_id: string;
+      username: string;
+      message: string;
+      /** Format: date-time */
+      sent_at: string;
+    };
     TokenResponse: {
       access_token: string;
       token_type: string;
       user_id: string;
       username: string;
     };
+    PasswordRequest: {
+      username: string;
+      note: string;
+    };
+    AccessRequest: {
+      username: string;
+      password: string;
+      note: string;
+    };
     RegisterRequest: {
       username: string;
       password: string;
       registration_code: string;
     };
+    ChangeUsernameRequest: {
+      username: string;
+    };
+    /** @enum {string} */
+    Permission: 'access_all_bots' | 'unlimited' | 'manage_users' | 'manage_server';
+    UserResponse: {
+      id: string;
+      username: string;
+      role: components['schemas']['UserRole'];
+      permissions: components['schemas']['Permission'][];
+      blocked: boolean;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: int32 */
+      max_invite_codes: number;
+      notifications_enabled: boolean;
+      max_bots: number | null;
+      own_max_bots: number | null;
+      last_seen_at: string | null;
+    };
+    /** @enum {string} */
+    UserRole: 'admin' | 'user';
     ChangePasswordRequest: {
       current_password: string;
       new_password: string;
@@ -1154,6 +1345,9 @@ export interface components {
     };
     GeneratedPasswordResponse: {
       password: string;
+    };
+    ApprovalResponse: {
+      password: string | null;
     };
     BulkResponse: {
       /** Format: int32 */
@@ -1192,24 +1386,6 @@ export interface components {
     UpdateRoleRequest: {
       role: components['schemas']['UserRole'];
     };
-    /** @enum {string} */
-    UserRole: 'admin' | 'user';
-    /** @enum {string} */
-    Permission: 'access_all_bots' | 'unlimited' | 'manage_users' | 'manage_server';
-    UserResponse: {
-      id: string;
-      username: string;
-      role: components['schemas']['UserRole'];
-      permissions: components['schemas']['Permission'][];
-      blocked: boolean;
-      /** Format: date-time */
-      created_at: string;
-      /** Format: int32 */
-      max_invite_codes: number;
-      notifications_enabled: boolean;
-      max_bots: number | null;
-      own_max_bots: number | null;
-    };
     UpdateLimitsRequest: {
       /** Format: int32 */
       max_invite_codes: number;
@@ -1220,9 +1396,23 @@ export interface components {
       blocked: boolean;
     };
     LeaderboardEntry: {
+      user_id: string;
       username: string;
+      level: components['schemas']['Level'];
       total: components['schemas']['Loot'];
       last_thirty_days: components['schemas']['Loot'];
+      /** Format: int32 */
+      stores: number;
+      /** Format: int32 */
+      longest_streak: number;
+    };
+    Level: {
+      /** Format: int32 */
+      number: number;
+      /** Format: int32 */
+      starts_at: number;
+      /** Format: int32 */
+      ends_at: number;
     };
     Loot: {
       /** Format: int32 */
@@ -1231,6 +1421,8 @@ export interface components {
       drops: number;
       /** Format: int64 */
       points: number;
+      /** Format: int32 */
+      xp: number;
     };
     InstanceStats: {
       /** Format: double */
@@ -1305,6 +1497,16 @@ export interface components {
       games: components['schemas']['EpicGame'][];
       claim_url: string | null;
     };
+    AccountRequestResponse: {
+      id: string;
+      type: components['schemas']['AccountRequestType'];
+      username: string;
+      note: string;
+      /** Format: date-time */
+      created_at: string;
+    };
+    /** @enum {string} */
+    AccountRequestType: 'access' | 'password';
     ComponentStatus: {
       name: string;
       commit: string | null;
@@ -1394,6 +1596,7 @@ export interface components {
       last_seen: string;
       /** Format: int32 */
       request_count: number;
+      username: string | null;
     };
     /** @enum {string} */
     CheckId:
@@ -1606,6 +1809,46 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  getChest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChestResponse'];
+        };
+      };
+    };
+  };
+  openChest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChestResponse'];
+        };
       };
     };
   };
@@ -1857,6 +2100,50 @@ export interface operations {
       };
     };
   };
+  listChatMessages: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatMessage'][];
+        };
+      };
+    };
+  };
+  sendChatMessage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChatMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatMessage'];
+        };
+      };
+    };
+  };
   login: {
     parameters: {
       query?: never;
@@ -1884,6 +2171,50 @@ export interface operations {
       };
     };
   };
+  requestPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  requestAccess: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccessRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   register: {
     parameters: {
       query?: never;
@@ -1904,6 +2235,30 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TokenResponse'];
+        };
+      };
+    };
+  };
+  changeUsername: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeUsernameRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserResponse'];
         };
       };
     };
@@ -1994,6 +2349,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GeneratedPasswordResponse'];
+        };
+      };
+    };
+  };
+  approveAccountRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApprovalResponse'];
         };
       };
     };
@@ -2674,6 +3051,26 @@ export interface operations {
       };
     };
   };
+  listAccountRequests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AccountRequestResponse'][];
+        };
+      };
+    };
+  };
   getUpdates: {
     parameters: {
       query?: never;
@@ -2876,7 +3273,47 @@ export interface operations {
       };
     };
   };
+  deleteChatMessage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   deleteUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  rejectAccountRequest: {
     parameters: {
       query?: never;
       header?: never;

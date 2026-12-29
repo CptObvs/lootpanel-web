@@ -26,8 +26,17 @@
       t().auth.login
     }}</app-button>
   </form>
-  <p class="text-sm text-muted">
-    {{ t().auth.noAccount }}
-    <a routerLink="/register" class="link">{{ t().auth.register }}</a>
-  </p>
+  <div class="space-y-2 text-sm text-muted">
+    <p>
+      {{ t().auth.noAccount }}
+      <a routerLink="/register" class="link">{{ t().auth.register }}</a>
+    </p>
+    <p>
+      {{ t().auth.noCode }}
+      <a routerLink="/request-access" class="link">{{ t().auth.requests.access.title }}</a>
+    </p>
+    <p>
+      <a routerLink="/forgot-password" class="link">{{ t().auth.requests.password.title }}</a>
+    </p>
+  </div>
 </app-auth-page>

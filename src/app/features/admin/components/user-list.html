@@ -16,6 +16,7 @@
       <th appSort="role" [sort]="sort" text>{{ t().admin.role }}</th>
       <th appSort="bots" [sort]="sort">{{ t().admin.bots }}</th>
       <th appSort="invites" [sort]="sort">{{ t().admin.inviteLimit }}</th>
+      <th appSort="lastSeen" [sort]="sort">{{ t().admin.lastThere }}</th>
       <th appSort="created" [sort]="sort">{{ t().admin.created }}</th>
       <th>
         <span class="sr-only">{{ t().common.actions }}</span>
@@ -48,6 +49,13 @@
             {{ user.max_invite_codes }}
           }
         </td>
+        <td [attr.data-label]="t().admin.lastThere">
+          @if (user.last_seen_at; as time) {
+            <span [title]="formatDateTime(time)">{{ formatAgo(time) ?? t().admin.justNow }}</span>
+          } @else {
+            <span class="text-muted">—</span>
+          }
+        </td>
         <td [attr.data-label]="t().admin.created" class="text-muted">
           {{ formatDate(user.created_at) }}
         </td>
@@ -68,7 +76,7 @@
       </tr>
     } @empty {
       <tr>
-        <td colspan="6" class="text-muted">{{ t().admin.noUserMatches }}</td>
+        <td colspan="7" class="text-muted">{{ t().admin.noUserMatches }}</td>
       </tr>
     }
   </tbody>

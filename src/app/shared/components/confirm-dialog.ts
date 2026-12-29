@@ -20,7 +20,7 @@ const CLOSE_DELAY_MS = 400;
       (close)="close.emit()"
     >
       <h2 id="confirm-title" class="panel-title break-words">{{ title() }}</h2>
-      <p id="confirm-message" class="mt-1 text-muted">{{ message() }}</p>
+      <p id="confirm-message" class="mt-1 break-words text-muted">{{ message() }}</p>
       <div class="mt-5 flex justify-end gap-2">
         <app-button variant="secondary" (click)="dialog.close()">{{
           t().common.cancel

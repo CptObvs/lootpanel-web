@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { form, FormField } from '@angular/forms/signals';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../../shared/admin.service';
-import { formatDate } from '../../../shared/dates';
+import { formatAgo, formatDate, formatDateTime } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import { SortHeader } from '../../../shared/components/sort-header';
@@ -19,7 +19,9 @@ export type UserAction = 'limits' | 'password' | 'role' | 'blocked' | 'delete';
 })
 export class UserList {
   protected readonly t = t;
+  protected readonly formatAgo = formatAgo;
   protected readonly formatDate = formatDate;
+  protected readonly formatDateTime = formatDateTime;
   private readonly currentUser = inject(AuthService).currentUser;
   private readonly list = inject(InstanceList);
   readonly users = input.required<User[]>();
@@ -30,6 +32,7 @@ export class UserList {
     role: (user) => t().admin.roles[user.role],
     bots: (user) => this.botCounts()?.get(user.id)?.total ?? 0,
     invites: (user) => (user.role === 'admin' ? Infinity : user.max_invite_codes),
+    lastSeen: (user) => timeOf(user.last_seen_at),
     created: (user) => timeOf(user.created_at),
   });
   protected readonly filter = form(signal(''));

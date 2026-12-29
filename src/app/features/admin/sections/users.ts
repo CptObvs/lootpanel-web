@@ -2,6 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AdminService, type User, type UserLimits } from '../../../shared/admin.service';
+import {
+  type AccountRequest,
+  AccountRequestsService,
+} from '../../../shared/account-requests.service';
 import { CodesService, DEFAULT_EXPIRY_HOURS, expiryOptions } from '../../../shared/codes.service';
 import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
@@ -12,6 +16,7 @@ import { lastingResource } from '../../../shared/lasting-resource';
 import { trackLoading } from '../../../shared/loading';
 import { ToastService } from '../../../shared/toast.service';
 import { countBots } from '../bot-counts';
+import { AccountRequestList } from '../components/account-request-list';
 import { CodeList } from '../components/code-list';
 import { NewPasswordDialog } from '../components/new-password-dialog';
 import { NewUserDialog } from '../components/new-user-dialog';
@@ -22,6 +27,7 @@ import { Confirmation } from '../confirmation';
 @Component({
   selector: 'app-users',
   imports: [
+    AccountRequestList,
     Button,
     CodeList,
     ErrorView,
@@ -46,10 +52,16 @@ export class UsersSection {
 
   protected readonly users = lastingResource({ loader: () => this.adminService.listUsers() });
   protected readonly codes = this.codesService.codes;
+  private readonly accountRequests = inject(AccountRequestsService);
+  protected readonly requests = this.accountRequests.requests;
 
   protected readonly creatingUser = signal(false);
   protected readonly limitsOf = signal<User | null>(null);
-  protected readonly newPassword = signal<{ username: string; password: string } | null>(null);
+  protected readonly newPassword = signal<{
+    username: string;
+    password: string;
+    contact?: string;
+  } | null>(null);
   protected readonly generatingCode = signal(false);
   protected readonly expiresInHours = form(signal(DEFAULT_EXPIRY_HOURS));
   protected readonly expiryOptions = expiryOptions;
@@ -69,6 +81,40 @@ export class UsersSection {
 
   protected createUser(username: string): void {
     this.showPassword(username, this.adminService.createUser(username));
+  }
+
+  protected approve({ id, type, username, note }: AccountRequest): void {
+    if (type === 'access') {
+      this.report(this.accountRequests.approve(id), t().admin.accountRequests.approved(username));
+      return;
+    }
+    this.confirmation.ask({
+      title: t().admin.resetTitle(username),
+      message: t().admin.accountRequests.checkContact(note),
+      action: t().admin.resetPassword,
+      variant: 'primary',
+      onConfirm: () =>
+        this.accountRequests
+          .approve(id)
+          .then(
+            ({ password }) =>
+              this.newPassword.set({ username, password: password ?? '', contact: note }),
+            this.toast.showError,
+          ),
+    });
+  }
+
+  protected askToReject({ id, username }: AccountRequest): void {
+    this.confirmation.ask({
+      title: t().admin.accountRequests.rejectTitle(username),
+      message: t().admin.accountRequests.rejectText,
+      action: t().common.delete,
+      onConfirm: () =>
+        this.confirmation.report(
+          this.accountRequests.reject(id),
+          t().admin.accountRequests.rejected,
+        ),
+    });
   }
 
   protected updateLimits({ id }: User, limits: UserLimits): void {

@@ -22,7 +22,8 @@ const sum = (entries: { size_bytes: number }[]) =>
   imports: [Button, ErrorView, Icon, LoadingView, RouterLink],
   host: { class: 'panel block p-4 text-sm' },
   template: `
-    <h2 class="panel-title mb-3">{{ t().storage.title }}</h2>
+    <h2 class="panel-title">{{ t().storage.title }}</h2>
+    <p class="mb-3 text-xs text-muted">{{ t().storage.hint }}</p>
     @if (usage.error()) {
       <app-error-view [message]="usage.error()" />
     }

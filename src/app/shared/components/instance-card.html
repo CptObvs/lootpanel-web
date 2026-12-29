@@ -2,11 +2,11 @@
   [class]="'stage flex h-24 items-end px-4 pb-1 tint-' + info().tint"
   [class.stage-asleep]="!live()"
 >
-  <app-sprite
+  <app-bot-picture
     class="size-16"
     [class.animate-bob]="live()"
     [class.opacity-60]="!live()"
-    [name]="info().sprite"
+    [type]="instance().miner_type"
   />
   <div class="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1">
     <app-status-badge class="flex" [instance]="instance()" />

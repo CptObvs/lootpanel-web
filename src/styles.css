@@ -183,6 +183,33 @@
     --tint: oklch(0.74 0.12 245);
   }
 
+  /* The logos on their own colours. */
+  .tint-twitch {
+    --tint: #9146ff;
+    --logo: #ffffff;
+    --tile: #9146ff;
+  }
+
+  .tint-kick {
+    --tint: #53fc18;
+    --logo: #53fc18;
+    --tile: #101411;
+  }
+
+  .slot:is(.tint-twitch, .tint-kick) {
+    @apply border-transparent;
+    background: var(--tile);
+  }
+
+  .platform-logo {
+    fill: var(--logo);
+  }
+
+  /* An option of a dialog, with a radio button that only screen readers see. */
+  .choice {
+    @apply flex cursor-pointer items-center rounded-lg border border-line p-3 transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand;
+  }
+
   .dialog {
     @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-5 text-sm text-ink shadow-xl shadow-black/40 backdrop:bg-black/60;
   }

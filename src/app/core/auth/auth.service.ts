@@ -49,6 +49,16 @@ export class AuthService {
     await this.startSession(token);
   }
 
+  /** Asks the admins for an account, for people without an invite code. */
+  requestAccess(username: string, password: string, note: string): Promise<unknown> {
+    return request(api.POST('/auth/request-access', { body: { username, password, note } }));
+  }
+
+  /** Asks the admins for a new password. Does not tell whether the user exists. */
+  requestPassword(username: string, note: string): Promise<unknown> {
+    return request(api.POST('/auth/request-password', { body: { username, note } }));
+  }
+
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     const token = await request(
       api.POST('/auth/change-password', {
@@ -59,6 +69,11 @@ export class AuthService {
     saveToken(token.access_token);
     // It has ended the notifications on all devices.
     this.syncPush();
+  }
+
+  /** Also the name for the next login. */
+  async changeUsername(username: string): Promise<void> {
+    this.setUser(await request(api.POST('/auth/change-username', { body: { username } })));
   }
 
   async fetchMe(): Promise<User> {

@@ -17,10 +17,14 @@ export type LoginState = components['schemas']['LoginState'];
 export type FreeGames = components['schemas']['FreeGamesResponse'];
 
 type BotType = keyof Messages['bots'];
-export type Tint = 'gold' | 'violet' | 'mint' | 'sky';
+export type Tint = 'gold' | 'violet' | 'mint' | 'sky' | 'twitch' | 'kick';
+/** Where the bots collect something. */
+export type Platform = keyof Messages['platforms'];
 
 interface BotTypeStyle {
+  platform: Platform;
   homepage: string | null;
+  /** Its picture next to other bots of the same platform, and everywhere if the platform has no logo. */
   sprite: SpriteName;
   /** Colour of the picture's frame, one of the tint-* classes in styles.css. */
   tint: Tint;
@@ -37,25 +41,29 @@ interface BotTypeStyle {
 const BOT_TYPES: Record<BotType, BotTypeStyle> = {
   TwitchPointsMiner: {
     homepage: 'https://github.com/mpforce1/Twitch-Channel-Points-Miner',
+    platform: 'twitch',
     sprite: 'coin',
-    tint: 'gold',
+    tint: 'twitch',
     hasStreamers: true,
   },
   TwitchDropsMiner: {
     homepage: 'https://github.com/rangermix/TwitchDropsMiner',
+    platform: 'twitch',
     sprite: 'parachute',
-    tint: 'violet',
+    tint: 'twitch',
     hasDrops: true,
   },
   KickDropsMiner: {
     homepage: 'https://github.com/jamezrin/lurkloot',
-    sprite: 'kickParachute',
-    tint: 'mint',
+    platform: 'kick',
+    sprite: 'parachute',
+    tint: 'kick',
     hasDrops: true,
     hasKickGames: true,
   },
   GamesClaimer: {
     homepage: 'https://github.com/P-Adamiec/Free-Games-Claimer-Remaster',
+    platform: 'games',
     sprite: 'handheld',
     tint: 'sky',
     hasStoreLogins: true,
@@ -81,6 +89,7 @@ export function botTypeInfo(type: string): BotTypeInfo {
   return {
     label: type,
     homepage: null,
+    platform: 'games',
     sprite: 'ghost',
     tint: 'violet',
     description: '',
@@ -91,6 +100,11 @@ export function botTypeInfo(type: string): BotTypeInfo {
 }
 
 export const BOT_TYPE_NAMES: string[] = Object.keys(BOT_TYPES);
+export const PLATFORMS: Platform[] = ['twitch', 'kick', 'games'];
+
+/** The first one is what most users want. */
+export const typesOf = (platform: Platform): string[] =>
+  BOT_TYPE_NAMES.filter((type) => botTypeInfo(type).platform === platform);
 
 export const MAX_NAME_LENGTH = 40;
 

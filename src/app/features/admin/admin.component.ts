@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AccountRequestsService } from '../../shared/account-requests.service';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog';
 import { ErrorView } from '../../shared/components/error-view';
 import { PageHeader } from '../../shared/components/page-header';
@@ -35,6 +36,7 @@ import { ServerChecks } from './server-checks';
 export class AdminComponent {
   protected readonly t = t;
   protected readonly availableUpdates = inject(UpdatesService).available;
+  protected readonly openRequests = inject(AccountRequestsService).count;
   protected readonly question = inject(Confirmation).question;
   /** Part of the URL */
   readonly tab = input.required<string>();

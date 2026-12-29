@@ -1,23 +1,26 @@
-import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { BotSlot } from '../../../shared/components/bot-slot';
 import { Button } from '../../../shared/components/button';
 import { Modal } from '../../../shared/components/modal';
+import { Sprite } from '../../../shared/components/sprite';
 import { StorePicker } from '../../../shared/components/store-picker';
 import { StreamerInput } from '../../../shared/components/streamer-input';
 import { t } from '../../../shared/i18n/i18n';
 import {
-  BOT_TYPE_NAMES,
   botTypeInfo,
   type GameStore,
   type InstanceCreate,
+  type Platform,
+  PLATFORMS,
+  typesOf,
 } from '../../../shared/miner-types';
 import { DEFAULT_STORES } from '../../../shared/stores';
 import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
 
 @Component({
   selector: 'app-create-instance-dialog',
-  imports: [BotSlot, Button, FormField, FormRoot, Modal, StorePicker, StreamerInput],
+  imports: [BotSlot, Button, FormField, FormRoot, Modal, Sprite, StorePicker, StreamerInput],
   template: `
     <dialog
       #dialog
@@ -31,25 +34,58 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
         <h2 id="create-title" class="panel-title text-lg">{{ t().twitch.new }}</h2>
 
         <div
-          class="grid grid-cols-2 gap-3"
+          class="grid grid-cols-3 gap-3"
           role="radiogroup"
           [attr.aria-label]="t().twitch.subtitle"
         >
-          @for (option of types; track option) {
-            <label
-              class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-line p-3 text-center transition-colors duration-150 hover:border-line-strong has-checked:border-brand has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
-            >
-              <input type="radio" class="sr-only" [value]="option" [formField]="form.minerType" />
-              <app-bot-slot class="size-16" [type]="option" />
-              <span>
-                <span class="block font-semibold">{{ info(option).label }}</span>
-                <span class="mt-0.5 block text-xs text-muted">{{ info(option).description }}</span>
-              </span>
+          @for (option of platforms; track option) {
+            <label class="choice flex-col gap-2 text-center">
+              <input
+                type="radio"
+                name="platform"
+                class="sr-only"
+                [checked]="option === chosen().platform"
+                (change)="choosePlatform(option)"
+              />
+              <app-bot-slot class="size-14" [type]="typesOf(option)[0]" />
+              <span class="font-semibold">{{ t().platforms[option].name }}</span>
             </label>
           }
         </div>
 
-        @if (info(form.minerType().value()).hasStreamers) {
+        <div class="space-y-2">
+          @if (types().length > 1) {
+            <div class="space-y-2" role="radiogroup" [attr.aria-label]="t().twitch.kind">
+              @for (option of types(); track option) {
+                <label class="choice gap-3">
+                  <input
+                    type="radio"
+                    class="sr-only"
+                    [value]="option"
+                    [formField]="form.minerType"
+                  />
+                  <app-sprite class="size-10 shrink-0" [name]="info(option).sprite" />
+                  <span>
+                    <span class="block font-semibold">{{ info(option).label }}</span>
+                    <span class="block text-xs text-muted">{{ info(option).description }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+          } @else {
+            <p class="text-muted">{{ chosen().description }}</p>
+          }
+          @if (chosen().homepage; as homepage) {
+            <p class="text-xs text-muted">
+              {{ t().twitch.runsOn }}
+              <a [href]="homepage" target="_blank" rel="noopener" class="link">{{
+                homepage.split('/').at(-1)
+              }}</a>
+            </p>
+          }
+        </div>
+
+        @if (chosen().hasStreamers) {
           <div>
             <label for="twitch-username" class="field-label">{{ t().twitch.twitchName }}</label>
             <input
@@ -73,7 +109,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           </div>
         }
 
-        @if (info(form.minerType().value()).hasStoreLogins) {
+        @if (chosen().hasStoreLogins) {
           <app-store-picker [(selected)]="stores" />
         }
 
@@ -102,7 +138,8 @@ export class CreateInstanceDialog {
   readonly created = output<InstanceCreate>();
 
   protected readonly t = t;
-  protected readonly types = BOT_TYPE_NAMES;
+  protected readonly platforms = PLATFORMS;
+  protected readonly typesOf = typesOf;
   protected readonly info = botTypeInfo;
   protected readonly form = form(
     linkedSignal(() => ({
@@ -112,11 +149,17 @@ export class CreateInstanceDialog {
     })),
     { submission: { action: async () => this.create() } },
   );
+  protected readonly chosen = computed(() => botTypeInfo(this.form.minerType().value()));
+  protected readonly types = computed(() => typesOf(this.chosen().platform));
   protected readonly stores = signal<GameStore[]>(DEFAULT_STORES);
   protected readonly validationError = linkedSignal({
     source: () => this.form.minerType().value(),
     computation: () => '',
   });
+
+  protected choosePlatform(platform: Platform): void {
+    this.form.minerType().value.set(typesOf(platform)[0]);
+  }
 
   private create(): void {
     this.validationError.set('');

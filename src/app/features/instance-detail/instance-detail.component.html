@@ -11,11 +11,11 @@
       [class]="'tint-' + type.tint"
       [class.stage-asleep]="!live()"
     >
-      <app-sprite
+      <app-bot-picture
         class="size-20 sm:size-24"
         [class.animate-bob]="live()"
         [class.opacity-60]="!live()"
-        [name]="type.sprite"
+        [type]="instance.miner_type"
       />
       <div
         class="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1"

@@ -23,7 +23,7 @@ import { InstanceNotices } from '../../shared/components/instance-notices';
 import { InstanceSetup } from '../../shared/components/instance-setup';
 import { InstanceUsage } from '../../shared/components/instance-usage';
 import { LoadingView } from '../../shared/components/loading-view';
-import { Sprite } from '../../shared/components/sprite';
+import { BotPicture } from '../../shared/components/bot-picture';
 import { StatusBadge } from '../../shared/components/status-badge';
 import { TimeLeft } from '../../shared/components/time-left';
 import { UptimeTimer } from '../../shared/components/uptime-timer';
@@ -64,7 +64,7 @@ import { StoresSetting } from './components/stores-setting';
     PointsResults,
     PointsSettingsForm,
     RouterLink,
-    Sprite,
+    BotPicture,
     StatusBadge,
     StoresSetting,
     TimeLeft,

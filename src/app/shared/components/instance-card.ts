@@ -8,7 +8,7 @@ import { InstanceActions } from './instance-actions';
 import { InstanceNotices } from './instance-notices';
 import { InstanceSetup } from './instance-setup';
 import { PointsSummary } from './points-summary';
-import { Sprite } from './sprite';
+import { BotPicture } from './bot-picture';
 import { StatusBadge } from './status-badge';
 import { TimeLeft } from './time-left';
 import { UptimeTimer } from './uptime-timer';
@@ -24,7 +24,7 @@ import { UptimeTimer } from './uptime-timer';
     InstanceSetup,
     PointsSummary,
     RouterLink,
-    Sprite,
+    BotPicture,
     StatusBadge,
     TimeLeft,
     UptimeTimer,

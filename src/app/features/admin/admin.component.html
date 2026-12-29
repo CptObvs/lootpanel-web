@@ -7,6 +7,9 @@
       @if (id === 'updates' && availableUpdates() > 0) {
         <span class="tag text-ink">{{ availableUpdates() }}</span>
       }
+      @if (id === 'users' && openRequests() > 0) {
+        <span class="tag text-ink">{{ openRequests() }}</span>
+      }
     </a>
   }
 </nav>

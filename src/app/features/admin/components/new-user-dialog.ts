@@ -1,10 +1,9 @@
 import { Component, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
+import { USERNAME } from '../../../core/auth/username';
 import { Button } from '../../../shared/components/button';
 import { Modal } from '../../../shared/components/modal';
 import { t } from '../../../shared/i18n/i18n';
-
-const USERNAME = /^[\w.-]{1,64}$/;
 
 /** Asks for the name of a new user. The password is generated. */
 @Component({

@@ -1,0 +1,120 @@
+<app-page-header [title]="t().nav.community" />
+@if (entries.value(); as list) {
+  <div class="grid items-start gap-5 min-[90rem]:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="min-w-0 space-y-5">
+      <section class="panel" [attr.aria-label]="me().username">
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-4 p-4">
+          <div class="min-w-48 flex-1">
+            <p class="flex items-baseline justify-between gap-3">
+              <span class="text-xl font-bold">{{ t().community.level(me().level.number) }}</span>
+              <span class="text-xs text-muted tabular-nums">{{
+                t().community.xpOf(formatNumber(me().total.xp), formatNumber(me().level.ends_at))
+              }}</span>
+            </p>
+            <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
+              <div class="h-full rounded-full bg-brand" [style.width.%]="progress()"></div>
+            </div>
+          </div>
+          <app-daily-chest (opened)="entries.reload()" />
+        </div>
+        <app-achievement-list class="border-t border-line p-4" [entry]="me()" />
+      </section>
+
+      <app-community-stats-panel [entries]="list" />
+
+      <section class="panel overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 p-4">
+          <h2 class="panel-title mr-auto">{{ t().community.leaderboard }}</h2>
+          <div class="segments" role="group" [attr.aria-label]="t().community.period">
+            @for (option of periods; track option) {
+              <button
+                type="button"
+                [attr.aria-pressed]="period() === option"
+                (click)="period.set(option)"
+              >
+                {{ t().community.periods[option] }}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="w-14">{{ t().community.rank }}</th>
+                <th>{{ t().admin.username }}</th>
+                <th class="number" appSort="xp" [sort]="sort">XP</th>
+                @for (name of values; track name) {
+                  <th class="number" [appSort]="name" [sort]="sort">
+                    {{ t().community.values[name] }}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.entry.user_id) {
+                @let isOpen = opened() === row.entry.user_id;
+                <tr class="max-md:flex max-md:flex-col" [class.bg-raised]="row.isMe">
+                  <td [attr.data-label]="t().community.rank" class="text-muted">
+                    {{ row.rank }}
+                  </td>
+                  <td class="max-md:order-first">
+                    <button
+                      type="button"
+                      class="flex min-w-0 items-center gap-2 text-left hover:text-brand pointer-coarse:min-h-10"
+                      [attr.aria-expanded]="isOpen"
+                      [title]="t().community.showAchievements"
+                      (click)="toggle(row.entry.user_id)"
+                    >
+                      <app-icon
+                        name="chevron-right"
+                        class="text-muted transition-transform duration-150"
+                        [class.rotate-90]="isOpen"
+                      />
+                      <span class="font-semibold break-all">{{ row.entry.username }}</span>
+                      @if (row.rank === 1 && row.loot.xp > 0) {
+                        <app-sprite name="crown" class="size-5 shrink-0" />
+                      }
+                      <span class="tag">{{ t().community.level(row.entry.level.number) }}</span>
+                      @if (row.isMe) {
+                        <span class="tag text-ink">{{ t().community.you }}</span>
+                      }
+                    </button>
+                  </td>
+                  <td class="number font-semibold" data-label="XP">
+                    {{ formatNumber(row.loot.xp) }}
+                  </td>
+                  @for (name of values; track name) {
+                    <td class="number text-muted" [attr.data-label]="t().community.values[name]">
+                      {{ formatNumber(row.loot[name]) }}
+                    </td>
+                  }
+                </tr>
+                @if (isOpen) {
+                  <tr>
+                    <td colspan="6" class="bg-canvas">
+                      <app-achievement-list class="w-full py-2" [entry]="row.entry" />
+                    </td>
+                  </tr>
+                }
+              } @empty {
+                <tr>
+                  <td colspan="6" class="text-muted">{{ t().community.empty }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="border-t border-line p-4 text-xs text-muted">{{ t().community.rules }}</p>
+      </section>
+    </div>
+    <app-chat-panel
+      class="h-112 min-[90rem]:sticky min-[90rem]:top-8 min-[90rem]:h-[calc(100dvh-8rem)] min-[90rem]:max-h-176"
+      [levels]="levels()"
+    />
+  </div>
+} @else if (entries.error()) {
+  <app-error-view [message]="entries.error()" />
+} @else {
+  <app-loading-view />
+}

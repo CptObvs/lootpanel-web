@@ -8,6 +8,7 @@ export type { User } from '../api/session';
 export type Role = components['schemas']['UserRole'];
 export type BannedIP = components['schemas']['BannedIpResponse'];
 export type ConnectedIP = components['schemas']['ConnectedIpResponse'];
+export type BotUsage = components['schemas']['BotUsage'];
 export type UserLimits = components['schemas']['UpdateLimitsRequest'];
 
 @Service()

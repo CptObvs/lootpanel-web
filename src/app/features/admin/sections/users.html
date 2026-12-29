@@ -1,5 +1,17 @@
-@if (users.error() || codes.error(); as error) {
+@if (users.error() || codes.error() || requests.error(); as error) {
   <app-error-view [message]="error" />
+}
+@if (requests.value(); as list) {
+  @if (list.length > 0) {
+    <section class="panel">
+      <h2 class="panel-title p-4">{{ t().admin.accountRequests.title }}</h2>
+      <app-account-request-list
+        [requests]="list"
+        (approve)="approve($event)"
+        (reject)="askToReject($event)"
+      />
+    </section>
+  }
 }
 <section class="panel">
   <div class="flex items-center gap-2 p-4">
@@ -56,6 +68,7 @@
   <app-new-password-dialog
     [username]="created.username"
     [password]="created.password"
+    [contact]="created.contact ?? ''"
     (close)="newPassword.set(null)"
   />
 }

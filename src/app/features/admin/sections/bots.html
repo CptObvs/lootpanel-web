@@ -21,74 +21,55 @@
   @if (list.loading()) {
     <app-loading-view />
   } @else {
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th appSort="name" [sort]="sort" text>{{ t().admin.bot }}</th>
-          <th appSort="owner" [sort]="sort" text>{{ t().admin.owner }}</th>
-          <th appSort="status" [sort]="sort" text>{{ t().updates.status }}</th>
-          <th class="number" appSort="cpu" [sort]="sort">CPU</th>
-          <th class="number" appSort="memory" [sort]="sort">RAM</th>
-          <th>
-            <span class="sr-only">{{ t().common.actions }}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (bot of rows(); track bot.instance.id) {
-          <tr>
-            <td>
-              <div class="flex min-w-0 items-center gap-3">
-                <app-bot-slot class="size-9" [type]="bot.instance.miner_type" />
-                <div class="min-w-0">
-                  <a
-                    [routerLink]="['/instances', bot.instance.id]"
-                    class="font-medium hover:text-brand"
-                    >{{ bot.name }}</a
-                  >
-                  @if (bot.name !== bot.type) {
-                    <p class="text-xs text-muted">{{ bot.type }}</p>
-                  }
-                  @if (bot.instance.last_error; as error) {
-                    <p
-                      class="max-w-prose text-xs break-words"
-                      [class]="bot.instance.retry_at ? 'text-warn' : 'text-bad'"
-                    >
-                      {{ translate(error) }}
-                      @if (bot.instance.retry_at; as time) {
-                        {{ t().bot.retriesAt(formatTime(time)) }}
-                      }
-                    </p>
-                  }
-                </div>
-              </div>
-            </td>
-            <td [attr.data-label]="t().admin.owner">{{ bot.owner }}</td>
-            <td [attr.data-label]="t().updates.status">
-              <app-status-badge [instance]="bot.instance" />
-            </td>
-            <td class="number" data-label="CPU">
-              {{ bot.usage ? formatPercent(bot.usage.cpu_percent) : '—' }}
-            </td>
-            <td class="number" data-label="RAM">
-              {{ bot.usage ? formatBytes(bot.usage.memory_bytes) : '—' }}
-            </td>
-            <td>
-              <app-instance-actions
-                class="md:justify-end"
-                role="group"
-                [attr.aria-label]="t().admin.actionsFor(bot.name)"
-                [instance]="bot.instance"
-                [prominent]="false"
-              />
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="6" class="text-muted">{{ t().admin.noBots }}</td>
-          </tr>
+    <div class="flex items-center gap-2 px-4 pb-4">
+      <div class="segments" role="group" [attr.aria-label]="t().twitch.view">
+        @for (option of views; track option) {
+          <button type="button" [attr.aria-pressed]="view() === option" (click)="setView(option)">
+            {{ t().admin.botViews[option] }}
+          </button>
         }
-      </tbody>
-    </table>
+      </div>
+    </div>
+    @if (view() === 'list') {
+      <app-bot-table [bots]="rows()" [sort]="sort" />
+    } @else {
+      @for (group of groups(); track group.userId) {
+        <details class="group border-t border-line">
+          <summary
+            class="flex min-h-14 list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm hover:bg-raised/50 [&::-webkit-details-marker]:hidden"
+          >
+            <app-icon
+              name="chevron-right"
+              class="text-muted transition-transform duration-150 group-open:rotate-90"
+            />
+            <span class="min-w-32 font-semibold break-all">{{ group.owner }}</span>
+            <span class="flex gap-1">
+              @for (bot of group.bots; track bot.instance.id) {
+                <app-bot-slot
+                  class="size-7"
+                  [class.opacity-40]="!isActive(bot.instance)"
+                  [title]="bot.type"
+                  [type]="bot.instance.miner_type"
+                />
+              }
+            </span>
+            @if (group.problems > 0) {
+              <span class="text-xs font-medium text-warn">{{
+                t().admin.botProblems(group.problems)
+              }}</span>
+            }
+            <span class="ml-auto text-xs text-muted tabular-nums max-sm:w-full max-sm:pl-7">
+              {{ t().admin.activeOf(group.active, group.bots.length) }}
+              @if (group.memory > 0) {
+                · {{ formatPercent(group.cpu) }} CPU · {{ formatBytes(group.memory) }} RAM
+              }
+            </span>
+          </summary>
+          <app-bot-table class="border-t border-line bg-canvas/50 md:pl-7" [bots]="group.bots" />
+        </details>
+      } @empty {
+        <p class="border-t border-line p-4 text-sm text-muted">{{ t().admin.noBots }}</p>
+      }
+    }
   }
 </section>

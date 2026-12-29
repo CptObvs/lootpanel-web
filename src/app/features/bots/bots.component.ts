@@ -10,7 +10,12 @@ import { PageHeader } from '../../shared/components/page-header';
 import { t } from '../../shared/i18n/i18n';
 import { InstanceList } from '../../shared/instance-list';
 import type { InstanceStatus } from '../../shared/instance-status';
-import { BOT_TYPE_NAMES, type InstanceCreate, instanceName } from '../../shared/miner-types';
+import {
+  BOT_TYPE_NAMES,
+  type InstanceCreate,
+  instanceName,
+  PLATFORMS,
+} from '../../shared/miner-types';
 import { InstanceCard } from '../../shared/components/instance-card';
 import { InstanceRow } from '../../shared/components/instance-row';
 import { EpicOffers } from '../../shared/components/epic-offers';
@@ -43,7 +48,7 @@ export class BotsComponent {
   protected readonly list = inject(InstanceList);
 
   protected readonly t = t;
-  protected readonly types = BOT_TYPE_NAMES;
+  protected readonly platforms = PLATFORMS;
   protected readonly statuses = STATUSES;
   protected readonly views = BOT_VIEWS;
   protected readonly view = botView;
@@ -68,7 +73,7 @@ export class BotsComponent {
     this.list.create(body, () => this.createType.set(null));
   }
 
-  protected openCreate(type = this.types[0]): void {
+  protected openCreate(type = BOT_TYPE_NAMES[0]): void {
     this.list.createError.set('');
     this.createType.set(type);
   }

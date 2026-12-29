@@ -18,13 +18,15 @@ export const de: Messages = {
   nav: {
     label: 'Hauptnavigation',
     bots: 'Bots',
-    leaderboard: 'Rangliste',
+    community: 'Community',
+    unread: (count) => (count === 1 ? '1 neue Nachricht' : `${count} neue Nachrichten`),
     settings: 'Einstellungen',
     admin: 'Admin',
     logout: 'Abmelden',
     needAttention: (count) =>
       count === 1 ? '1 Bot wartet auf dich' : `${count} Bots warten auf dich`,
     updates: (count) => (count === 1 ? '1 Update' : `${count} Updates`),
+    requests: (count) => (count === 1 ? '1 Anfrage' : `${count} Anfragen`),
   },
   preferences: {
     title: 'Darstellung',
@@ -42,23 +44,47 @@ export const de: Messages = {
     inviteCode: 'Einladungscode',
     noAccount: 'Einladungscode bekommen?',
     hasAccount: 'Schon registriert?',
+    noCode: 'Keinen Code?',
+    requests: {
+      access: {
+        title: 'Zugang anfragen',
+        note: 'Wer bist du?',
+        noteHint: 'Damit der Admin dich erkennt, zum Beispiel dein Discord-Name',
+        sent: 'Angefragt. Sobald ein Admin dich freischaltet, kannst du dich mit deinem Namen und Passwort anmelden.',
+      },
+      password: {
+        title: 'Passwort vergessen',
+        note: 'Wohin mit dem neuen Passwort?',
+        noteHint: 'Mail-Adresse oder zum Beispiel dein Discord-Name',
+        sent: 'Angefragt. Wenn es das Konto gibt, schickt dir ein Admin ein neues Passwort.',
+      },
+      send: 'Anfragen',
+      back: 'Zurück zum Login',
+    },
+  },
+  platforms: {
+    twitch: { name: 'Twitch', offers: 'Kanalpunkte und Drops' },
+    kick: { name: 'Kick', offers: 'Drops' },
+    games: { name: 'Games', offers: 'Gratis-Spiele von Epic, GOG und mehr' },
   },
   bots: {
     TwitchPointsMiner: {
-      label: 'Kanalpunkte',
-      description: 'Sammelt Punkte bei deinen Streamern.',
+      label: 'Twitch Punkte',
+      description:
+        'Schaut deinen Streamern zu und sammelt Kanalpunkte. Drops nimmt er dort nebenbei mit.',
       firstSteps: ['In etwa einer Minute erscheint hier ein Twitch-Code.'],
       uiLabel: '',
     },
     TwitchDropsMiner: {
       label: 'Twitch Drops',
-      description: 'Sammelt Drops auf Twitch.',
+      description:
+        'Nur für Drops. Sucht die Streams selbst und wechselt weiter, wenn jemand offline geht.',
       firstSteps: ['Bei Twitch einloggen', 'Spiele aussuchen'],
       uiLabel: 'Miner öffnen',
     },
     KickDropsMiner: {
       label: 'Kick Drops',
-      description: 'Sammelt Drops auf Kick.',
+      description: 'Sammelt Drops und sucht die Streams dafür selbst.',
       firstSteps: ['In ein paar Sekunden erscheint hier der Kick-Login.'],
       uiLabel: '',
     },
@@ -119,6 +145,8 @@ export const de: Messages = {
   },
   twitch: {
     subtitle: 'Was möchtest du sammeln?',
+    kind: 'Art des Bots',
+    runsOn: 'Läuft mit',
     new: 'Neuer Bot',
     twitchName: 'Dein Twitch-Name',
     streamers: 'Streamer',
@@ -368,6 +396,9 @@ export const de: Messages = {
     turnOff: 'Ausschalten',
     discordOn: 'Discord-Nachrichten sind an',
     discordOff: 'Discord-Nachrichten sind aus',
+    name: 'Name ändern',
+    nameHint: 'Damit meldest du dich auch an. Buchstaben, Ziffern und _ . -',
+    nameChanged: 'Name geändert',
     password: 'Passwort ändern',
     currentPassword: 'Aktuelles Passwort',
     newPassword: 'Neues Passwort',
@@ -457,6 +488,25 @@ export const de: Messages = {
       rules: 'Regeln',
     },
     noBots: 'Noch keine Bots.',
+    accountRequests: {
+      title: 'Anfragen',
+      types: { access: 'Zugang', password: 'Passwort vergessen' },
+      approve: { access: 'Freischalten', password: 'Neues Passwort' },
+      approved: (name) => `${name} kann sich jetzt anmelden`,
+      checkContact: (contact) =>
+        `Es soll an „${contact}“ gehen. Anfragen kann jeder: Prüfe vorher, ob das wirklich diese Person ist. Das alte Passwort gilt danach nicht mehr.`,
+      sendTo: 'Schick es an:',
+      reject: (name) => `Anfrage von ${name} löschen`,
+      rejectTitle: (name) => `Anfrage von ${name} löschen?`,
+      rejectText: 'Die Person erfährt davon nichts.',
+      rejected: 'Anfrage gelöscht',
+    },
+    botViews: { users: 'Nach Nutzer', list: 'Alle' },
+    activeOf: (active, total) => `${active} von ${total} aktiv`,
+    botProblems: (count) => (count === 1 ? '1 Problem' : `${count} Probleme`),
+    user: 'Nutzer',
+    lastThere: 'Zuletzt da',
+    justNow: 'Gerade eben',
     allBots: {
       label: 'alle Bots',
       start: {
@@ -555,6 +605,7 @@ export const de: Messages = {
   },
   backups: {
     title: 'Backups',
+    hint: 'Jede Nacht eine Kopie von Nutzern, Bots und Regeln, um einen alten Stand zurückzuholen.',
     create: 'Jetzt sichern',
     created: 'Backup erstellt',
     date: 'Datum',
@@ -574,6 +625,7 @@ export const de: Messages = {
   },
   storage: {
     title: 'Speicherplatz',
+    hint: 'Gleiche Bots teilen sich ein Programm. Alte Versionen löscht LootPanel selbst.',
     images: 'Programme',
     bots: 'Daten der Bots',
     leftovers: (count) => (count === 1 ? '1 alter Bot' : `${count} alte Bots`),
@@ -634,15 +686,39 @@ export const de: Messages = {
     unsupported:
       'In diesem Browser nicht möglich. Auf dem iPhone füge LootPanel erst zum Home-Bildschirm hinzu und öffne es dort.',
   },
-  leaderboard: {
-    description: 'Was die Bots aller Nutzer gesammelt haben.',
-    sortBy: 'Sortieren nach',
+  community: {
+    level: (level) => `Level ${level}`,
+    xpOf: (xp, goal) => `${xp} / ${goal} XP`,
+    openChest: 'Truhe öffnen',
+    chestHint: 'Jeden Tag eine neue',
+    chestXp: (xp) => (xp >= 150 ? `Jackpot! +${xp} XP` : `+${xp} XP heute`),
+    streak: (days) => (days === 1 ? '1 Tag in Folge' : `${days} Tage in Folge`),
+    achievements: {
+      games: 'Spielesammler',
+      drops: 'Dropjäger',
+      points: 'Dauergast',
+      stores: 'Ladenbummler',
+      streak: 'Truhenserie',
+    },
+    tiers: { bronze: 'Bronze', silver: 'Silber', gold: 'Gold', diamond: 'Diamant' },
+    showAchievements: 'Erfolge zeigen',
+    together: 'Alle zusammen',
+    recently: (count) => `+${count} in 30 Tagen`,
+    goal: (games) => `Gemeinsames Ziel: ${games} Spiele`,
+    leaderboard: 'Rangliste',
     values: { games: 'Spiele', drops: 'Drops', points: 'Kanalpunkte' },
     period: 'Zeitraum',
     periods: { last_thirty_days: '30 Tage', total: 'Gesamt' },
     rank: 'Platz',
     you: 'Du',
     empty: 'Noch nichts gesammelt.',
+    rules:
+      'XP gibt es für Spiele (50), Drops (20, zwei am Tag zählen), Kanalpunkte (1 je 100, höchstens 20 am Tag) und die Truhe. Mehr Streamer bringen also nicht mehr XP.',
+    chat: 'Chat',
+    message: 'Nachricht an alle',
+    send: 'Senden',
+    noMessages: 'Noch still hier. Sag Hallo!',
+    deleteMessage: 'Nachricht löschen',
   },
   notFound: {
     title: 'Hier ist nichts',
@@ -680,6 +756,13 @@ export const de: Messages = {
     'Current password is incorrect': 'Das aktuelle Passwort ist falsch.',
     'Too many attempts. Try again in a minute.':
       'Zu viele Versuche. Probier es in einer Minute noch mal.',
+    'Too many messages. Wait a moment.': 'Zu viele Nachrichten. Warte kurz.',
+    'Too many requests. Try again later.': 'Zu viele Anfragen. Versuch es später noch einmal.',
+    'An admin still has to approve your account': 'Ein Admin muss dich noch freischalten.',
+    'Another admin has to reset your password':
+      'Das muss ein anderer Admin machen, sonst sperrst du dich selbst aus.',
+    'Request not found': 'Diese Anfrage gibt es nicht mehr.',
+    'Message not found': 'Diese Nachricht gibt es nicht mehr.',
     'This is the last admin': 'Das ist der letzte Admin.',
     'You cannot delete your own account': 'Du kannst dich nicht selbst löschen.',
     'You cannot block your own account': 'Du kannst dich nicht selbst sperren.',
