@@ -12,8 +12,11 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { isBroken } from '../../shared/attention';
+import { isActive, isBroken, needsAttention } from '../../shared/attention';
 import { EpicOffers } from '../../shared/components/epic-offers';
+import { DropsSummary } from '../../shared/components/drops-summary';
+import { GamesSummary } from '../../shared/components/games-summary';
+import { PointsSummary } from '../../shared/components/points-summary';
 import { ErrorView } from '../../shared/components/error-view';
 import { isLive } from '../../shared/components/bot-slot';
 import { Button } from '../../shared/components/button';
@@ -52,7 +55,9 @@ import { StoresSetting } from './components/stores-setting';
     EpicOffers,
     ErrorView,
     DropsResults,
+    DropsSummary,
     GamesResults,
+    GamesSummary,
     Icon,
     InstanceActions,
     InstanceNotices,
@@ -63,6 +68,7 @@ import { StoresSetting } from './components/stores-setting';
     LoadingView,
     PointsResults,
     PointsSettingsForm,
+    PointsSummary,
     RouterLink,
     BotPicture,
     StatusBadge,
@@ -102,6 +108,15 @@ export class InstanceDetailComponent {
     const instance = this.instance();
     return instance && instanceName(instance);
   });
+  protected readonly active = computed(() => {
+    const instance = this.instance();
+    return !!instance && isActive(instance);
+  });
+  /** A login is too large to stay in view. */
+  protected readonly blocked = computed(() => {
+    const instance = this.instance();
+    return !!instance && needsAttention(instance);
+  });
   protected readonly live = computed(() => {
     const instance = this.instance();
     return !!instance && isLive(instance);
@@ -130,6 +145,8 @@ export class InstanceDetailComponent {
   });
   private readonly consoleBox = viewChild<ElementRef<HTMLElement>>('consoleBox');
 
+  private readonly settingsBox = viewChild<ElementRef<HTMLElement>>('settingsBox');
+
   constructor() {
     const router = inject(Router);
     // Also when the user has closed it before.
@@ -151,6 +168,11 @@ export class InstanceDetailComponent {
       if (instance) page = this.overview(instance);
       else if (page) router.navigateByUrl(page);
     });
+  }
+
+  /** On small screens they are below the results. */
+  protected showSettings(): void {
+    this.settingsBox()?.nativeElement.scrollIntoView();
   }
 
   /** The page that lists the bot. */

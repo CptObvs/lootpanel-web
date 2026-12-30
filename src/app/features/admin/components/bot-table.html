@@ -23,7 +23,7 @@
       <tr>
         <td>
           <div class="flex min-w-0 items-center gap-3">
-            <app-bot-slot class="size-9" [type]="bot.instance.miner_type" />
+            <app-bot-slot class="size-10" [type]="bot.instance.miner_type" />
             <div class="min-w-0">
               <a
                 [routerLink]="['/instances', bot.instance.id]"
@@ -65,7 +65,6 @@
             role="group"
             [attr.aria-label]="t().admin.actionsFor(bot.name)"
             [instance]="bot.instance"
-            [prominent]="false"
           />
         </td>
       </tr>

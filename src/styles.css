@@ -44,6 +44,13 @@
   --color-warn: light-dark(oklch(0.51 0.12 55), oklch(0.82 0.13 65));
   --color-bad: light-dark(oklch(0.51 0.19 20), oklch(0.76 0.14 18));
 
+  /* Panels lie on the page, their upper edge catches the light. Grooves are cut into them. */
+  --shadow-panel:
+    inset 0 1px 0 light-dark(oklch(1 0 0), oklch(1 0 0 / 0.05)),
+    0 1px 2px light-dark(oklch(0.2 0.05 300 / 0.08), oklch(0 0 0 / 0.4)),
+    0 10px 24px -16px light-dark(oklch(0.2 0.05 300 / 0.35), oklch(0 0 0 / 0.8));
+  --shadow-groove: inset 0 2px 3px light-dark(oklch(0.2 0.05 300 / 0.16), oklch(0 0 0 / 0.45));
+
   --animate-bob: bob 1.4s steps(1) infinite;
   @keyframes bob {
     50% {
@@ -82,7 +89,25 @@
     cursor: pointer;
   }
 
+  /* A bot's picture moves from the list to its own page. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 200ms;
+  }
+
+  ::view-transition-group(nav),
+  ::view-transition-group(toasts) {
+    z-index: 1;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+
     *,
     ::before,
     ::after {
@@ -100,7 +125,13 @@
 
 @layer components {
   .panel {
-    @apply rounded-xl border border-line bg-surface shadow-[0_1px_2px_oklch(0.2_0.05_300/0.06)];
+    @apply rounded-xl border border-line bg-surface;
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* A part of another panel. */
+  .panel > app-folded-panel {
+    @apply rounded-none border-0 bg-transparent shadow-none;
   }
 
   .panel-title {
@@ -114,24 +145,62 @@
     border-color: color-mix(in oklab, var(--tint) 65%, var(--color-surface));
   }
 
-  /* A bot's own night sky, in its colour. Its picture stands in there. */
+  /* The screen of a bot. Always dark, what is on it lies above its .stage. */
+  .screen {
+    @apply isolate grid grid-cols-1 text-ink;
+    color-scheme: dark;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > .stage {
+      z-index: -1;
+    }
+  }
+
+  /* A night sky in the colour of the bot, with a floor to stand on. It lies deeper than the page. */
   .stage {
     @apply relative overflow-hidden;
     background:
-      conic-gradient(from 270deg at 3px 3px, oklch(1 0 0 / 0.28) 90deg, transparent 0) 0 0 / 97px
+      linear-gradient(
+          color-mix(in oklab, var(--tint) 45%, oklch(0.3 0.05 300)) 2px,
+          color-mix(in oklab, var(--tint) 16%, oklch(0.16 0.04 300)) 0
+        )
+        bottom / 100% 0.75rem no-repeat,
+      conic-gradient(from 270deg at 3px 3px, oklch(1 0 0 / 0.16) 90deg, transparent 0) 0 0 / 97px
         53px,
-      conic-gradient(from 270deg at 2px 2px, oklch(1 0 0 / 0.2) 90deg, transparent 0) 31px 27px /
+      conic-gradient(from 270deg at 2px 2px, oklch(1 0 0 / 0.1) 90deg, transparent 0) 31px 27px /
         61px 41px,
       linear-gradient(
-        color-mix(in oklab, var(--tint) 30%, oklch(0.24 0.05 300)),
-        color-mix(in oklab, var(--tint) 52%, oklch(0.3 0.06 300))
+        color-mix(in oklab, var(--tint) 14%, oklch(0.18 0.04 300)),
+        color-mix(in oklab, var(--tint) var(--glow, 18%), oklch(0.24 0.05 300))
       );
+
+    /* While the bot is off. It wakes up from the bottom, in steps. */
+    &::before {
+      content: '';
+      @apply absolute inset-0;
+      background: oklch(0.24 0.015 300 / 0.92);
+      clip-path: inset(0 0 100%);
+      transition: clip-path 600ms steps(10);
+    }
+
+    &::after {
+      content: '';
+      @apply absolute inset-0;
+      box-shadow:
+        inset 0 3px 10px oklch(0 0 0 / 0.45),
+        inset 0 0 0 1px oklch(1 0 0 / 0.05);
+    }
   }
 
-  /* While the bot does not work. */
-  .stage-asleep {
-    background-color: oklch(0.3 0.03 300);
-    background-blend-mode: normal, normal, luminosity;
+  .stage-asleep::before {
+    clip-path: inset(0);
+  }
+
+  .stage-figure {
+    filter: drop-shadow(0 4px 0 oklch(0 0 0 / 0.35));
   }
 
   .slider {
@@ -140,7 +209,7 @@
 
   /* A checkbox that switches something on at once. */
   .switch {
-    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-raised transition-colors duration-150 disabled:cursor-default disabled:opacity-60;
+    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full border border-line-strong bg-raised shadow-groove transition-colors duration-150 disabled:cursor-default disabled:opacity-60;
 
     &::before {
       content: '';
@@ -157,6 +226,39 @@
 
     @media (forced-colors: active) {
       appearance: auto;
+    }
+  }
+
+  /* The switch of a bot: a key in a groove. The colours of the groove are in STATUS_STYLE. */
+  .power {
+    @apply relative block h-8 w-14 rounded-md border border-line-strong bg-raised shadow-groove transition-colors duration-150 aria-disabled:cursor-default;
+
+    &[aria-checked='true']:not([aria-busy]) {
+      @apply border-good bg-good;
+    }
+
+    /* Large enough for a finger. */
+    &::after {
+      content: '';
+      @apply absolute -inset-1.5;
+    }
+  }
+
+  .power-knob {
+    @apply absolute top-0.5 left-0.5 grid h-6 w-7 place-items-center rounded border border-line-strong bg-surface text-ink transition-transform duration-150;
+    box-shadow: 0 2px 0 var(--color-line-strong);
+
+    [data-knob='between'] > & {
+      @apply translate-x-2.75;
+    }
+
+    [data-knob='on'] > & {
+      @apply translate-x-5.5;
+    }
+
+    .power:active:not([aria-disabled]) > & {
+      translate: 0 1px;
+      box-shadow: 0 1px 0 var(--color-line-strong);
     }
   }
 
@@ -190,6 +292,7 @@
   /* The logos on their own colours. */
   .tint-twitch {
     --tint: #9146ff;
+    --glow: 34%; /* Text stays readable on this one. */
     --logo: #ffffff;
     --tile: #9146ff;
   }
@@ -211,10 +314,10 @@
 
   /* How far something is. The element inside has the width. */
   .progress {
-    @apply h-1.5 overflow-hidden rounded-full bg-raised;
+    @apply h-1.5 overflow-hidden rounded-full bg-line shadow-groove;
 
     > div {
-      @apply h-full rounded-full bg-brand;
+      @apply h-full rounded-full bg-brand forced-colors:bg-[Highlight];
     }
   }
 
@@ -348,14 +451,21 @@
     }
   }
 
+  /* Keys next to each other, of which one is down. */
   .segments {
-    @apply inline-flex gap-0.5 rounded-md bg-raised p-0.5;
+    @apply inline-flex gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-groove;
 
     button {
       @apply inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-xs font-semibold text-muted transition-colors duration-150 hover:text-ink pointer-coarse:h-10 pointer-coarse:min-w-10;
+      outline-offset: -3px;
 
       &[aria-pressed='true'] {
-        @apply bg-surface text-ink shadow-sm;
+        @apply bg-brand text-surface outline-surface;
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+        }
       }
     }
   }
@@ -373,6 +483,12 @@
     @apply flex overflow-x-auto border-b border-line;
     scrollbar-width: none;
 
+    /* Fades out, because there is more to the right. */
+    @media (width < 40rem) {
+      @apply pr-6;
+      mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+    }
+
     a {
       @apply inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 hover:text-ink max-sm:px-2 pointer-coarse:h-11;
       outline-offset: -2px;
@@ -383,17 +499,33 @@
     }
   }
 
-  /* A chart over time, with a ranking next to it */
+  /* Results in one panel: figures, below them a chart over time with a ranking next to it. */
+  .report {
+    @apply overflow-hidden rounded-xl border border-line bg-surface shadow-panel;
+
+    > * + * {
+      @apply border-t border-line;
+    }
+
+    .stats {
+      @apply rounded-none border-0 shadow-none;
+    }
+  }
+
   .chart-row {
-    @apply grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem];
+    @apply grid lg:grid-cols-[minmax(0,1fr)_17rem];
+
+    > * + * {
+      @apply border-line max-lg:border-t lg:border-l;
+    }
   }
 
   /* A <dl> panel of key figures: a <div> each, with <dt> and <dd>. The gaps are its lines. */
   .stats {
-    @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4;
+    @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line shadow-panel lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none;
 
     > div {
-      @apply bg-surface p-4;
+      @apply bg-surface p-4 max-lg:last:odd:col-span-2;
     }
 
     dt {
@@ -473,7 +605,7 @@
         }
 
         .sortable button {
-          @apply mx-0 h-9;
+          @apply mx-0 h-9 rounded-md border border-line bg-surface;
         }
       }
 

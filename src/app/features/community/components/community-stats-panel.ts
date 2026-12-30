@@ -16,7 +16,7 @@ import { addUp } from '../community-stats';
     <dl class="grid gap-4 p-4 sm:grid-cols-3">
       @for (item of stats().loot; track item.name) {
         <div class="flex items-center gap-3">
-          <app-sprite class="size-9 shrink-0" [name]="sprites[item.name]" />
+          <app-sprite class="size-8 shrink-0" [name]="sprites[item.name]" />
           <div class="flex min-w-0 flex-col-reverse">
             <dt class="text-xs text-muted">{{ t().community.values[item.name] }}</dt>
             <dd>

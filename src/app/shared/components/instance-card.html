@@ -1,38 +1,38 @@
-<div
-  [class]="'stage flex h-24 items-end px-4 pb-1 tint-' + info().tint"
-  [class.stage-asleep]="!live()"
->
-  <app-bot-picture
-    class="size-16"
-    [class.animate-bob]="live()"
-    [class.opacity-60]="!live()"
-    [type]="instance().miner_type"
-  />
-  <div class="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1">
-    <app-status-badge class="flex" [instance]="instance()" />
-    <app-uptime-timer
-      class="flex empty:hidden"
-      [startedAt]="instance().last_started_at"
-      [isRunning]="isRunning()"
+<div class="screen">
+  <div [class]="'stage tint-' + info().tint" [class.stage-asleep]="!active()"></div>
+  <div [class]="'flex items-center gap-4 p-4 tint-' + info().tint">
+    <app-bot-picture
+      class="stage-figure size-16"
+      [class.animate-bob]="live()"
+      [class.opacity-60]="!active()"
+      [type]="instance().miner_type"
+      [style.view-transition-name]="'bot-' + instance().id"
     />
+    <div class="min-w-0">
+      <h2 class="truncate text-lg leading-6 font-semibold">
+        <!-- The link covers the card. What can be used in there is relative, so that it is above. -->
+        <a
+          [routerLink]="['/instances', instance().id]"
+          class="underline-offset-4 after:absolute after:inset-0 hover:underline"
+          >{{ name() }}</a
+        >
+      </h2>
+      @if (name() !== info().label) {
+        <p class="truncate text-sm text-muted">{{ info().label }}</p>
+      }
+      <div class="mt-1 flex items-center gap-1.5">
+        <app-status-badge class="flex" [instance]="instance()" />
+        <app-uptime-timer
+          class="flex empty:hidden"
+          [startedAt]="instance().last_started_at"
+          [isRunning]="isRunning()"
+        />
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="flex grow flex-col gap-4 p-4">
-  <div>
-    <h2 class="truncate text-lg leading-6 font-semibold">
-      <!-- The link covers the card. What can be used in there is relative, so that it is above. -->
-      <a
-        [routerLink]="['/instances', instance().id]"
-        class="underline-offset-4 after:absolute after:inset-0 hover:underline"
-        >{{ name() }}</a
-      >
-    </h2>
-    @if (name() !== info().label) {
-      <p class="truncate text-sm text-muted">{{ info().label }}</p>
-    }
-  </div>
-
   <app-instance-notices class="relative" [instance]="instance()" />
   <app-instance-setup class="relative" [instance]="instance()" />
   @if (info().hasStreamers) {
@@ -45,13 +45,8 @@
     <app-games-summary [instance]="instance()" />
   }
 
-  <div class="mt-auto flex justify-end border-t border-line pt-3">
+  <div class="mt-auto flex items-center justify-end border-t border-line pt-3">
     <app-time-left class="relative mr-auto" [instance]="instance()" />
-    <app-instance-actions
-      class="relative"
-      [instance]="instance()"
-      [deletable]="false"
-      withNotices
-    />
+    <app-power-switch class="relative" [instance]="instance()" />
   </div>
 </div>

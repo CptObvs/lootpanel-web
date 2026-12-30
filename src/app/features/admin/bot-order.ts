@@ -1,3 +1,4 @@
+import { isActive } from '../../shared/attention';
 import type { Instance } from '../../shared/miner-types';
 
 export interface BotRow {
@@ -16,10 +17,6 @@ type BotState = Pick<
   Instance,
   'status' | 'waits_for_drops' | 'retry_at' | 'last_error' | 'crashing'
 >;
-
-/** It works, or will start by itself. */
-export const isActive = (bot: Pick<Instance, 'status' | 'waits_for_drops' | 'retry_at'>): boolean =>
-  bot.status !== 'stopped' || bot.waits_for_drops || !!bot.retry_at;
 
 /** One entry for each owner, with what their bots need together. The bots have to be in order. */
 export function groupByOwner<

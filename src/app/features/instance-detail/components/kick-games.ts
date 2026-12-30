@@ -22,17 +22,22 @@ const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
     @if (games().length === 0) {
       <p class="mb-3 text-sm">{{ t().kick.allGames }}</p>
     } @else {
-      <select
-        #mode
-        class="field mb-3"
-        [attr.aria-label]="t().kick.games"
-        [savedValue]="instance().skip_games ? 'skip' : 'only'"
-        [disabled]="saving()"
-        (change)="list.update(instance().id, { skip_games: mode.value === 'skip' })"
-      >
-        <option value="only">{{ t().kick.onlyThese }}</option>
-        <option value="skip">{{ t().kick.allBut }}</option>
-      </select>
+      <div class="segments mb-3 flex" role="group" [attr.aria-label]="t().kick.games">
+        @for (skip of [false, true]; track skip) {
+          <button
+            type="button"
+            class="flex-1"
+            [attr.aria-pressed]="!!instance().skip_games === skip"
+            [disabled]="saving()"
+            (click)="list.update(instance().id, { skip_games: skip })"
+          >
+            {{ skip ? t().kick.allBut : t().kick.onlyThese }}
+          </button>
+        }
+      </div>
+      <p class="mb-2 text-xs text-muted">
+        {{ instance().skip_games ? t().kick.allButHint : t().kick.onlyTheseHint }}
+      </p>
       <ol class="mb-3 divide-y divide-line rounded-lg border border-line text-sm">
         @for (game of games(); track game) {
           <li class="flex items-center gap-2 pl-3">
@@ -53,7 +58,7 @@ const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
               variant="ghost"
               [label]="t().twitch.remove(game)"
               [disabled]="saving()"
-              (click)="remove(game)"
+              (click)="list.removeEntry(instance(), 'games', game)"
               ><app-icon name="close"
             /></app-button>
           </li>
@@ -68,8 +73,8 @@ const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
         list="kick-games"
         autocomplete="off"
         [maxLength]="maxLength"
-        [attr.aria-label]="t().kick.addGame"
-        [placeholder]="t().kick.addGame"
+        [attr.aria-label]="instance().skip_games ? t().kick.skipGame : t().kick.addGame"
+        [placeholder]="instance().skip_games ? t().kick.skipGame : t().kick.addGame"
       />
       <datalist id="kick-games">
         @for (game of suggestions(); track game) {
@@ -152,10 +157,6 @@ export class KickGames {
     field.value = '';
   }
 
-  protected remove(game: string): void {
-    this.save(this.games().filter((other) => other !== game));
-  }
-
   protected moveToTop(game: string): void {
     this.save([game, ...this.games().filter((other) => other !== game)]);
   }
@@ -165,8 +166,6 @@ export class KickGames {
   }
 
   protected save(games: string[]): void {
-    // Without games the choice is hidden, so the next one must not be left out by surprise.
-    const reset = games.length === 0 ? { skip_games: false } : {};
-    this.list.update(this.instance().id, { games, ...reset });
+    this.list.update(this.instance().id, { games });
   }
 }

@@ -120,7 +120,7 @@ const NOT_LOADED: Settings = {
                   <span class="font-medium">{{ t().rules[name].label }}</span>
                   <span class="block text-xs text-muted">{{ t().rules[name].hint }}</span>
                 </span>
-                <input type="checkbox" role="switch" class="switch" [formField]="form[name]" />
+                <input type="checkbox" class="size-5 shrink-0" [formField]="form[name]" />
               </label>
             }
           </section>

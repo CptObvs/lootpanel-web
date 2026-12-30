@@ -9,7 +9,7 @@ const MILLISECONDS = 1000;
 export function checkText({ id, level, names, value, ...check }: Check): string {
   const texts = t().checks;
   const error = check.error && translateServerMessage(check.error);
-  const list = names.join(', ');
+  const list = names.map(translateServerMessage).join(', ');
   if (level === 'unknown') {
     return error ?? (id === 'updates' ? t().updates.notChecked : texts.unknown);
   }

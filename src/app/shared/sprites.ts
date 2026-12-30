@@ -148,19 +148,168 @@ kggk.kggggk.kggk
 ................
 ................
 ................`,
+  /** Raids */
+  flag: `
+................
+..kk............
+..kkkkkkk.......
+..kbkrrrrkkkkk..
+..kbkrrrrrrrrk..
+..kbkrrwwrrrrk..
+..kbkrrwwwwrrk..
+..kbkrrwwrrrrk..
+..kbkRRRRrrrrk..
+..kbkkkkkRRRRk..
+..kbk...kkkkkk..
+..kbk...........
+..kbk...........
+..kBk...........
+..kBk...........
+..kkk...........`,
+  /** Chat */
+  bubble: `
+................
+................
+..kkkkkkkkkkkk..
+.kwwwwwwwwwwwwk.
+.kwwwwwwwwwwwwk.
+.kwwkkwkkwkkwwk.
+.kwwkkwkkwkkwwk.
+.kwwwwwwwwwwwwk.
+.kllllllllllllk.
+..kkkkkllkkkkk..
+.....klllk......
+.....kllk.......
+.....klk........
+.....kk.........
+................
+................`,
+  /** Community goals */
+  heart: `
+................
+................
+..kkkk....kkkk..
+.krrrrk..krrrrk.
+krwwrrrkkrrrrrRk
+krwrrrrrrrrrrrRk
+krrrrrrrrrrrrrRk
+krrrrrrrrrrrrRRk
+.krrrrrrrrrrrRk.
+..krrrrrrrrrRk..
+...krrrrrrrRk...
+....krrrrrRk....
+.....krrrRk.....
+......krRk......
+.......kk.......
+................`,
+  /** Predictions */
+  dice: `
+................
+.kkkkkkkkkkkkkk.
+kwwwwwwwwwwwwwlk
+kwwwwwwwwwwwwwlk
+kwwkkwwwwwkkwwlk
+kwwkkwwwwwkkwwlk
+kwwwwwwwwwwwwwlk
+kwwwwwwkkwwwwwlk
+kwwwwwwkkwwwwwlk
+kwwwwwwwwwwwwwlk
+kwwkkwwwwwkkwwlk
+kwwkkwwwwwkkwwlk
+kwwwwwwwwwwwwwlk
+kllllllllllllllk
+.kkkkkkkkkkkkkk.
+................`,
 } as const;
+
+/** Symbols in the colour of the text, "#" is a pixel. */
+export const GLYPHS = {
+  bot: `
+............
+.....##.....
+.....##.....
+.##########.
+.##########.
+###..##..###
+###..##..###
+.##########.
+.###....###.
+.##########.
+.##########.
+............`,
+  cup: `
+............
+..########..
+############
+#.########.#
+#.########.#
+############
+..########..
+...######...
+.....##.....
+.....##.....
+...######...
+..########..`,
+  cog: `
+.....##.....
+.##.####.##.
+.##########.
+..########..
+.####..####.
+####....####
+####....####
+.####..####.
+..########..
+.##########.
+.##.####.##.
+.....##.....`,
+  key: `
+............
+............
+..####......
+.######.....
+###..#######
+##....######
+##....######
+###..#..#.##
+.######...##
+..####......
+............
+............`,
+  power: `
+...##...
+.#.##.#.
+##.##.##
+#..##..#
+#......#
+##....##
+.######.
+..####..`,
+} as const;
+
+export type GlyphName = keyof typeof GLYPHS;
+
+export function glyph(name: GlyphName): { size: number; path: string } {
+  const rows = GLYPHS[name].trim().split('\n');
+  return { size: rows.length, path: [...pixelPaths(rows).values()].join('') };
+}
 
 export type SpriteName = keyof typeof SPRITES;
 
 /** One SVG path for each colour of a picture. */
 export function spritePaths(name: SpriteName): { color: string; path: string }[] {
+  const paths = pixelPaths(SPRITES[name].trim().split('\n'));
+  return [...paths].map(([key, path]) => ({ color: PALETTE[key], path }));
+}
+
+/** The path of each character. Dots are empty. */
+function pixelPaths(rows: string[]): Map<string, string> {
   const paths = new Map<string, string>();
-  const rows = SPRITES[name].trim().split('\n');
   rows.forEach((row, y) => {
-    for (const { 0: run, index: x } of row.matchAll(/([a-z])\1*/gi)) {
+    for (const { 0: run, index: x } of row.matchAll(/([^.])\1*/g)) {
       const square = `M${x} ${y}h${run.length}v1h-${run.length}z`;
       paths.set(run[0], (paths.get(run[0]) ?? '') + square);
     }
   });
-  return [...paths].map(([key, path]) => ({ color: PALETTE[key], path }));
+  return paths;
 }

@@ -11,7 +11,7 @@ export const isLive = ({ status, crashing }: Instance): boolean =>
   selector: 'app-bot-slot',
   imports: [BotPicture],
   host: { '[class]': '"slot tint-" + info().tint' },
-  template: ` <app-bot-picture class="size-3/4" [type]="type()" /> `,
+  template: ` <app-bot-picture class="size-4/5" [type]="type()" /> `,
 })
 export class BotSlot {
   readonly type = input.required<string>();

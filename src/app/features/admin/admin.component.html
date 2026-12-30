@@ -1,6 +1,6 @@
 <app-page-header class="mb-4" [title]="t().admin.title" />
 
-<nav class="tabs mb-5" [attr.aria-label]="t().admin.sections">
+<nav #bar class="tabs mb-5" [attr.aria-label]="t().admin.sections">
   @for (id of tabs; track id) {
     <a [routerLink]="['/admin', id]" routerLinkActive ariaCurrentWhenActive="page">
       {{ t().admin.tabs[id] }}

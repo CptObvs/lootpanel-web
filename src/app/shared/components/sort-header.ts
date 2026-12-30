@@ -18,7 +18,7 @@ import { Icon } from './icon';
             ? '-rotate-90'
             : direction()
               ? 'rotate-90'
-              : 'rotate-90 opacity-0 group-hover:opacity-60'
+              : 'rotate-90 opacity-0 group-hover:opacity-60 max-md:hidden pointer-coarse:opacity-40'
         "
       />
     </button>

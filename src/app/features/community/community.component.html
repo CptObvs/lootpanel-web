@@ -54,11 +54,11 @@
             <tbody>
               @for (row of rows(); track row.entry.user_id) {
                 @let isOpen = opened() === row.entry.user_id;
-                <tr class="max-md:flex max-md:flex-col" [class.bg-raised]="row.isMe">
+                <tr class="max-md:grid max-md:grid-cols-2" [class.bg-raised]="row.isMe">
                   <td [attr.data-label]="t().community.rank" class="text-muted">
                     {{ row.rank }}
                   </td>
-                  <td class="max-md:order-first">
+                  <td class="max-md:order-first max-md:col-span-2">
                     <button
                       type="button"
                       class="flex min-w-0 items-center gap-2 text-left hover:text-brand pointer-coarse:min-h-10"
@@ -73,11 +73,13 @@
                       />
                       <span class="font-semibold break-all">{{ row.entry.username }}</span>
                       @if (row.rank === 1 && row.loot.xp > 0) {
-                        <app-sprite name="crown" class="size-5 shrink-0" />
+                        <app-sprite name="crown" class="size-4 shrink-0" />
                       }
-                      <span class="tag">{{ t().community.level(row.entry.level.number) }}</span>
+                      <span class="tag" [class.bg-surface]="row.isMe">{{
+                        t().community.level(row.entry.level.number)
+                      }}</span>
                       @if (row.isMe) {
-                        <span class="tag text-ink">{{ t().community.you }}</span>
+                        <span class="tag bg-surface text-ink">{{ t().community.you }}</span>
                       }
                     </button>
                   </td>

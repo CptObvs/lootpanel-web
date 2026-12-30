@@ -1,13 +1,14 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isActive } from '../attention';
 import { botTypeInfo, type Instance, instanceName } from '../miner-types';
 import { isLive } from './bot-slot';
 import { DropsSummary } from './drops-summary';
 import { GamesSummary } from './games-summary';
-import { InstanceActions } from './instance-actions';
 import { InstanceNotices } from './instance-notices';
 import { InstanceSetup } from './instance-setup';
 import { PointsSummary } from './points-summary';
+import { PowerSwitch } from './power-switch';
 import { BotPicture } from './bot-picture';
 import { StatusBadge } from './status-badge';
 import { TimeLeft } from './time-left';
@@ -19,10 +20,10 @@ import { UptimeTimer } from './uptime-timer';
   imports: [
     DropsSummary,
     GamesSummary,
-    InstanceActions,
     InstanceNotices,
     InstanceSetup,
     PointsSummary,
+    PowerSwitch,
     RouterLink,
     BotPicture,
     StatusBadge,
@@ -31,7 +32,7 @@ import { UptimeTimer } from './uptime-timer';
   ],
   host: {
     class:
-      'panel relative flex flex-col overflow-hidden transition-colors duration-150 hover:border-line-strong',
+      'panel relative flex flex-col overflow-hidden transition duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lg',
   },
 })
 export class InstanceCard {
@@ -39,6 +40,7 @@ export class InstanceCard {
 
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   protected readonly name = computed(() => instanceName(this.instance()));
+  protected readonly active = computed(() => isActive(this.instance()));
   protected readonly live = computed(() => isLive(this.instance()));
   protected readonly isRunning = computed(() => this.instance().status === 'running');
 }

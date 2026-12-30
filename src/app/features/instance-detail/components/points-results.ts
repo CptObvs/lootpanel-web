@@ -5,7 +5,7 @@ import { KeyFigures } from '../../../shared/components/key-figures';
 import { Ranking } from '../../../shared/components/ranking';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance, StreamerPoints } from '../../../shared/miner-types';
-import { formatChange, formatNumber, sum } from '../../../shared/numbers';
+import { formatChange, sum } from '../../../shared/numbers';
 import { injectPoints, pointsByDay } from '../../../shared/results';
 import { StreamerList } from './streamer-list';
 
@@ -15,34 +15,36 @@ import { StreamerList } from './streamer-list';
   imports: [BarChart, KeyFigures, Ranking, StreamerList],
   host: { class: 'block space-y-6' },
   template: `
-    @if (hasPoints()) {
-      <app-key-figures [figures]="figures()" />
-    }
     @if (points.error()) {
       <p class="text-sm text-bad" role="alert">{{ points.error() }}</p>
     }
 
-    @if (hasChart() || earned().length > 0) {
-      <div [class.chart-row]="hasChart() && earned().length > 0">
-        @if (hasChart()) {
-          <app-bar-chart
-            class="panel p-4"
-            [title]="t().results.pointsPerDay"
-            [bars]="days()"
-            [format]="formatChange"
-          />
-        }
-        @if (earned().length > 0) {
-          <app-ranking
-            class="panel p-4"
-            [title]="t().results.earned"
-            [hint]="t().results.sinceStart"
-            [rows]="earned()"
-            [format]="formatChange"
-          />
-        }
-      </div>
-    }
+    <div class="report empty:hidden">
+      @if (hasPoints()) {
+        <app-key-figures [figures]="figures()" />
+      }
+      @if (hasChart() || earned().length > 0) {
+        <div [class.chart-row]="hasChart() && earned().length > 0">
+          @if (hasChart()) {
+            <app-bar-chart
+              class="p-4"
+              [title]="t().results.pointsPerDay"
+              [bars]="days()"
+              [format]="formatChange"
+            />
+          }
+          @if (earned().length > 0) {
+            <app-ranking
+              class="p-4"
+              [title]="t().results.earned"
+              [hint]="t().results.sinceStart"
+              [rows]="earned()"
+              [format]="formatChange"
+            />
+          }
+        </div>
+      }
+    </div>
 
     <app-streamer-list [instance]="instance()" [streamers]="streamers()" />
   `,
@@ -75,9 +77,7 @@ export class PointsResults {
   );
   protected readonly figures = computed(() => {
     const streamers = this.streamers();
-    const known = streamers.flatMap(({ points }) => points ?? []);
     return [
-      { label: t().twitch.points, value: known.length > 0 ? formatNumber(sum(known)) : '–' },
       {
         label: t().results.todayTitle,
         value: formatChange(sum(streamers.map(({ today }) => today))),

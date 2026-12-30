@@ -35,7 +35,5 @@ describe('TimeLeft', () => {
     expect(show('running', null).textContent).toBe('');
     TestBed.resetTestingModule();
     expect(show('stopped', 5).textContent).toBe('');
-    TestBed.resetTestingModule();
-    expect(show('stopped', -5).textContent).toContain('Runtime over');
   });
 });

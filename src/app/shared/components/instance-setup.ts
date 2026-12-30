@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { RouterLink } from '@angular/router';
 import { captchaStore, waitingStore } from '../attention';
 import { t } from '../i18n/i18n';
+import { ClipboardService } from '../clipboard.service';
 import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance } from '../miner-types';
 import { storeName } from '../stores';
@@ -19,7 +20,15 @@ import { KickLogin } from './kick-login';
       @if (isOwner()) {
         <p class="text-sm font-semibold">{{ t().bot.enterCode }}</p>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <code class="text-2xl font-bold tracking-widest select-all">{{ code }}</code>
+          <span class="flex items-center gap-1">
+            <code class="text-2xl font-bold tracking-widest select-all">{{ code }}</code>
+            <app-button
+              variant="ghost"
+              [label]="clipboard.copied() === code ? t().common.copied : t().common.copy"
+              (click)="clipboard.copy(code)"
+              ><app-icon [name]="clipboard.copied() === code ? 'check' : 'copy'"
+            /></app-button>
+          </span>
           <a
             [href]="instance().activation_url"
             target="_blank"
@@ -40,6 +49,13 @@ import { KickLogin } from './kick-login';
           <p class="text-sm">{{ t().kick.loginOfOwner }}</p>
         }
       }
+    }
+    @if (mustStart()) {
+      <app-button
+        [disabled]="list.isBusy(instance().id)"
+        (click)="list.control(instance().id, 'start')"
+        >{{ t().bot.start }}</app-button
+      >
     }
     @if (isOwner()) {
       @if (waitingStore(); as store) {
@@ -104,6 +120,7 @@ import { KickLogin } from './kick-login';
 export class InstanceSetup {
   protected readonly t = t;
   protected readonly list = inject(InstanceList);
+  protected readonly clipboard = inject(ClipboardService);
 
   readonly instance = input.required<Instance>();
 
@@ -135,10 +152,10 @@ export class InstanceSetup {
   protected readonly showsLogin = computed(
     () => this.canLogIn() && (this.mustOpenWebUi() || this.showsSteps() || !!this.missingLogins()),
   );
-  protected readonly steps = computed(() =>
-    this.neverStarted() && !this.canLogIn()
-      ? [t().bot.pressStart, ...this.info().firstSteps]
-      : this.info().firstSteps,
+  protected readonly steps = computed(() => this.info().firstSteps);
+  /** Claimers log in first, which starts them, too. */
+  protected readonly mustStart = computed(
+    () => this.neverStarted() && !this.canLogIn() && !this.info().removed,
   );
   private readonly storageKey = computed(() => `first-steps-done:${this.instance().id}`);
   private readonly firstStepsDone = linkedSignal(
@@ -159,7 +176,7 @@ export class InstanceSetup {
     const { status, activation_code, kick_login, crashing } = this.instance();
     const { removed, firstSteps } = this.info();
     if (removed || activation_code || kick_login || crashing || this.waitingStore()) return false;
-    if (this.neverStarted()) return true;
+    if (this.neverStarted()) return this.canLogIn();
     return status === 'running' && firstSteps.length > 0 && this.showsFirstSteps();
   });
 

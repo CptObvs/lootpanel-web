@@ -1,10 +1,10 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { t } from '../i18n/i18n';
 import type { Instance } from '../miner-types';
 import { countSince, recentMonths } from '../periods';
 import { injectDrops } from '../results';
 import { BarChart, hasSeveral } from './bar-chart';
-import { CardFigure } from './card-figure';
+import { CardFigure, type FigureSize } from './card-figure';
 
 const LATEST = 2;
 
@@ -16,12 +16,17 @@ const LATEST = 2;
   template: `
     @if (drops.value(); as all) {
       @if (all.length > 0) {
-        <app-card-figure [compact]="compact()" [value]="all.length" [label]="t().drops.title">
+        <app-card-figure
+          sprite="parachute"
+          [size]="size()"
+          [value]="all.length"
+          [label]="t().drops.title"
+        >
           @if (thisWeek(); as count) {
             {{ t().results.thisWeek(count) }}
           }
         </app-card-figure>
-        @if (!compact()) {
+        @if (size() === 'card') {
           <ul class="space-y-1 text-sm">
             @for (drop of latest(); track $index) {
               <li class="flex gap-2">
@@ -34,7 +39,7 @@ const LATEST = 2;
             <app-bar-chart small [title]="t().drops.perMonth" [bars]="months()" />
           }
         }
-      } @else {
+      } @else if (size() !== 'screen') {
         <p class="text-sm text-muted">{{ t().drops.empty }}</p>
       }
     }
@@ -44,8 +49,8 @@ export class DropsSummary {
   protected readonly t = t;
   protected readonly hasSeveral = hasSeveral;
   readonly instance = input.required<Instance>();
-  /** Only the most important number. */
-  readonly compact = input(false, { transform: booleanAttribute });
+  /** Only a card has room for more than the number. */
+  readonly size = input<FigureSize>('card');
   protected readonly drops = injectDrops(computed(() => this.instance().id));
   protected readonly latest = computed(() => this.drops.value()?.slice(0, LATEST) ?? []);
   private readonly times = computed(

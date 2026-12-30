@@ -12,13 +12,13 @@ import { Ranking } from './ranking';
 @Component({
   selector: 'app-game-charts',
   imports: [BarChart, GameFigures, Ranking],
-  host: { class: 'block space-y-6' },
+  host: { class: 'report block' },
   template: `
     <app-game-figures [games]="games()" />
     @if (claimed().length > 0) {
       <div class="chart-row">
-        <app-bar-chart class="panel p-4" [title]="t().games.perMonth" [bars]="months()" />
-        <app-ranking class="panel p-4" [title]="t().games.perStore" [rows]="stores()" />
+        <app-bar-chart class="p-4" [title]="t().games.perMonth" [bars]="months()" />
+        <app-ranking class="p-4" [title]="t().games.perStore" [rows]="stores()" />
       </div>
     }
   `,

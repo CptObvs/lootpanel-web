@@ -27,8 +27,11 @@ Commits auf Englisch nach [Conventional Commits](https://www.conventionalcommits
 
 ## Design
 
-- Farben nur aus `src/styles.css`, immer für hell und dunkel. Gold ist für die eine nächste Aktion, Grün, Orange und Rot nur für Status.
-- Vorhandene Klassen nutzen: `panel`, `stats`, `data-table`, `tag`, `field`, `button`, `menu`, `tabs`.
+- Farben nur aus `src/styles.css`, immer für hell und dunkel. Gold ist für die eine nächste Aktion, Lila für alles, was man bedient oder ausgewählt hat, Grün, Orange und Rot nur für Status. Zahlen und Diagramme bleiben neutral.
+- Vorhandene Klassen nutzen: `panel`, `report`, `segments`, `stats`, `data-table`, `tag`, `field`, `button`, `menu`, `tabs`.
 - Eine Komponente mit Abstand nach außen braucht `host: { class: 'block' }`.
 - Jede Seite bei 390 und 1440 Pixeln prüfen, hell und dunkel. Tabellen werden auf dem Handy zu Listen (`data-label`).
-- Pixel-Grafiken stehen in `sprites.ts`. Die Pixel-Schrift gibt es nur im Logo.
+- Pixel-Grafiken stehen in `sprites.ts`. Die Pixel-Schrift gibt es nur im Logo und bei der großen Zahl eines Bots.
+- An und aus ist ein Bot nur über `PowerSwitch`. Was er gerade macht, steht als Text daneben.
+- Tiefe gibt es nur an drei Stellen: Tasten zum Drücken, Schalter in ihrer Rille und der Bildschirm eines Bots (`screen`, `stage`).
+- Effekte (`effects.ts`) laufen einmal, nur nach einem echten Ereignis, bewegen nur `transform` und achten auf `prefers-reduced-motion`.

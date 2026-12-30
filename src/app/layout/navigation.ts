@@ -1,11 +1,11 @@
 import type { Permission } from '../api/session';
-import type { IconName } from '../shared/components/icon';
 import type { Messages } from '../shared/i18n/i18n';
+import type { GlyphName } from '../shared/sprites';
 
 interface NavigationItem {
   path: string;
   label: keyof Pick<Messages['nav'], 'bots' | 'community' | 'settings' | 'admin'>;
-  icon: IconName;
+  glyph: GlyphName;
   permission?: Permission;
 }
 
@@ -15,8 +15,8 @@ export const ADMIN_PATH = '/admin';
 
 /** The main navigation: on the left, on phones at the bottom. */
 export const NAVIGATION: NavigationItem[] = [
-  { path: BOTS_PATH, label: 'bots', icon: 'grid' },
-  { path: COMMUNITY_PATH, label: 'community', icon: 'trophy' },
-  { path: '/settings', label: 'settings', icon: 'gear' },
-  { path: ADMIN_PATH, label: 'admin', icon: 'shield', permission: 'manage_server' },
+  { path: BOTS_PATH, label: 'bots', glyph: 'bot' },
+  { path: COMMUNITY_PATH, label: 'community', glyph: 'cup' },
+  { path: '/settings', label: 'settings', glyph: 'cog' },
+  { path: ADMIN_PATH, label: 'admin', glyph: 'key', permission: 'manage_server' },
 ];

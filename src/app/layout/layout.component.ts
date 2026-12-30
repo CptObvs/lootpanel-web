@@ -7,6 +7,7 @@ import { needsAttention } from '../shared/attention';
 import { Chat } from '../shared/chat';
 import { CodesService } from '../shared/codes.service';
 import { Button } from '../shared/components/button';
+import { Glyph } from '../shared/components/glyph';
 import { Icon } from '../shared/components/icon';
 import { InviteCodes } from '../shared/components/invite-codes';
 import { Sprite } from '../shared/components/sprite';
@@ -21,7 +22,7 @@ const REQUESTS_REFRESH_MS = 300_000;
 
 @Component({
   selector: 'app-layout',
-  imports: [Button, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
+  imports: [Button, Glyph, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
   providers: [Chat, InstanceList],
   templateUrl: './layout.component.html',
 })
@@ -37,6 +38,8 @@ export class LayoutComponent {
 
   protected readonly t = t;
   protected readonly appName = APP_NAME;
+  /** Unread messages are nothing to do, so they are not gold. */
+  protected readonly chatPath = COMMUNITY_PATH;
   protected readonly navigation = computed(() =>
     NAVIGATION.filter((item) => !item.permission || this.auth.can(item.permission)).map((item) => ({
       ...item,

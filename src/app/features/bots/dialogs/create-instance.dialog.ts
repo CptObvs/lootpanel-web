@@ -70,7 +70,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
                   />
                   <span class="flex gap-1">
                     @for (sprite of info(option).collects; track sprite) {
-                      <app-sprite class="size-10" [name]="sprite" />
+                      <app-sprite class="size-8" [name]="sprite" />
                     }
                   </span>
                   <span>

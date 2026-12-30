@@ -63,7 +63,7 @@ export class Overview {
     const texts = t().admin;
     const space = (label: string, free: number, total: number) => ({
       label,
-      value: t().checks.free(formatBytes(free)),
+      value: t().checks.used(formatBytes(total - free), formatBytes(total)),
       used: 1 - free / total,
       link: '/admin/server',
     });

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Button } from '../../../shared/components/button';
+import { Icon } from '../../../shared/components/icon';
 import { trackLoading } from '../../../shared/loading';
 import { ToastService } from '../../../shared/toast.service';
 import { NotificationsService } from '../notifications.service';
@@ -13,7 +14,7 @@ const DISCORD_WEBHOOK =
 
 @Component({
   selector: 'app-notification-settings',
-  imports: [Button, FormField, FormRoot],
+  imports: [Button, FormField, FormRoot, Icon],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="panel-title">{{ t().settings.discord }}</h2>
@@ -31,12 +32,15 @@ const DISCORD_WEBHOOK =
           t().settings.test
         }}</app-button>
         <app-button variant="ghost" [disabled]="busy()" (click)="remove()">{{
-          t().settings.turnOff
+          t().settings.disconnect
         }}</app-button>
       </div>
     }
-    <details class="mt-3 text-sm">
-      <summary class="link w-fit">
+    <details class="group mt-3 text-sm">
+      <summary
+        class="flex min-h-9 w-fit list-none items-center gap-1.5 font-medium hover:text-brand pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden"
+      >
+        <app-icon name="chevron-right" class="text-muted group-open:rotate-90" />
         {{ enabled() ? t().settings.changeWebhook : t().settings.setUp }}
       </summary>
       <form class="mt-3" [formRoot]="url">

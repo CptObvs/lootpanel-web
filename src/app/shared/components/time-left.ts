@@ -26,8 +26,6 @@ const SOON_MS = 3 * DAY_MS;
           {{ t().bot.extend }}
         </button>
       }
-    } @else if (expired()) {
-      <span class="text-muted">{{ t().bot.expired }}</span>
     }
   `,
 })
@@ -43,11 +41,6 @@ export class TimeLeft {
     const { status, expires_at } = this.instance();
     if (status !== 'running' || !expires_at) return null;
     return Math.max(0, new Date(expires_at).getTime() - this.now());
-  });
-  protected readonly expired = computed(() => {
-    const { status, expires_at, last_stopped_at } = this.instance();
-    if (status !== 'stopped' || !expires_at || !last_stopped_at) return false;
-    return new Date(expires_at) <= new Date(last_stopped_at);
   });
   protected readonly soon = computed(() => (this.left() ?? Infinity) < SOON_MS);
   protected readonly duration = computed(() => formatDuration(this.left() ?? 0));

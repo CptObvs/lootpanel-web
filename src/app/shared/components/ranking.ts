@@ -33,7 +33,10 @@ const MAX_ROWS = 6;
           </dt>
           <dd class="font-medium tabular-nums">{{ format()(row.value) }}</dd>
           <div class="col-span-2 h-1.5" aria-hidden="true">
-            <div class="h-full rounded-r bg-brand/75" [style.width.%]="row.share"></div>
+            <div
+              class="h-full bg-muted/70 forced-colors:bg-[CanvasText]"
+              [style.width.%]="row.share"
+            ></div>
           </div>
         </div>
       }

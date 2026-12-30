@@ -1,4 +1,11 @@
-import { Component, inject, input } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  type ElementRef,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AccountRequestsService } from '../../shared/account-requests.service';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog';
@@ -41,4 +48,20 @@ export class AdminComponent {
   /** Part of the URL */
   readonly tab = input.required<string>();
   protected readonly tabs = ['overview', 'bots', 'users', 'updates', 'server', 'rules'] as const;
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
+
+  constructor() {
+    // On a phone the last ones are out of view, more so once the counts are there.
+    afterRenderEffect(() => {
+      this.availableUpdates();
+      this.openRequests();
+      const bar = this.bar().nativeElement;
+      const link = bar.children[this.tabs.findIndex((id) => id === this.tab())];
+      // scrollIntoView would move the page, too.
+      if (link instanceof HTMLElement) {
+        bar.scrollLeft =
+          link.offsetLeft - bar.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
+      }
+    });
+  }
 }

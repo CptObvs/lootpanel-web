@@ -25,10 +25,12 @@ const INITIAL_COUNT = 10;
       <p class="text-sm text-bad" role="alert">{{ drops.error() }}</p>
     }
     @if (all().length > 0) {
-      <app-key-figures [figures]="figures()" />
-      <div class="chart-row">
-        <app-bar-chart class="panel p-4" [title]="t().drops.perMonth" [bars]="months()" />
-        <app-ranking class="panel p-4" [title]="t().drops.perGame" [rows]="games()" />
+      <div class="report">
+        <app-key-figures [figures]="figures()" />
+        <div class="chart-row">
+          <app-bar-chart class="p-4" [title]="t().drops.perMonth" [bars]="months()" />
+          <app-ranking class="p-4" [title]="t().drops.perGame" [rows]="games()" />
+        </div>
       </div>
       <div class="panel overflow-hidden">
         <h2 class="panel-title p-4">{{ t().drops.claimed }}</h2>
@@ -96,7 +98,6 @@ export class DropsResults {
     countBy(this.all().map(({ game }) => game)).map(([label, value]) => ({ label, value })),
   );
   protected readonly figures = computed(() => [
-    { label: t().drops.title, value: formatNumber(this.all().length) },
     { label: t().results.sevenDays, value: formatNumber(countSince(this.times(), 7)) },
     { label: t().results.thirtyDays, value: formatNumber(countSince(this.times(), 30)) },
     {

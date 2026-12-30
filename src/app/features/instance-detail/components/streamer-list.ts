@@ -91,7 +91,9 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
                   >{{ streamer.name }}</a
                 >
                 @if (streamer.online) {
-                  <span class="text-xs text-good md:ml-2">{{ t().results.live }}</span>
+                  <span class="text-xs text-good max-md:sr-only md:ml-2">{{
+                    t().results.live
+                  }}</span>
                 }
                 <!-- Instead of the other columns -->
                 <span
@@ -129,7 +131,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
                   variant="ghost"
                   [label]="t().twitch.remove(streamer.name)"
                   [disabled]="saving()"
-                  (click)="remove(streamer.name)"
+                  (click)="list.removeEntry(instance(), 'streamers', streamer.name)"
                   ><app-icon name="close"
                 /></app-button>
               </td>
@@ -177,7 +179,7 @@ export class StreamerList {
   protected readonly formatNumber = formatNumber;
   protected readonly formatChange = formatChange;
   protected readonly priorities = PRIORITIES;
-  private readonly list = inject(InstanceList);
+  protected readonly list = inject(InstanceList);
   private readonly injector = inject(Injector);
   readonly instance = input.required<Instance>();
   readonly streamers = input.required<StreamerPoints[]>();
@@ -220,10 +222,6 @@ export class StreamerList {
     // The row moves in the page, which takes the focus away, and the first row has no such button.
     const link = target instanceof Element ? target.closest('tr')?.querySelector('a') : null;
     this.save(names, () => afterNextRender(() => link?.focus(), { injector: this.injector }));
-  }
-
-  protected remove(name: string): void {
-    this.save(this.instance().streamers.filter((other) => other !== name));
   }
 
   private add(): void {

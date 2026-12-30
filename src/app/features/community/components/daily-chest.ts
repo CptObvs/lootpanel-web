@@ -1,5 +1,6 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { Button } from '../../../shared/components/button';
+import { burst } from '../../../shared/effects';
 import { Sprite } from '../../../shared/components/sprite';
 import { t } from '../../../shared/i18n/i18n';
 import { InstancesService } from '../../../shared/instances.service';
@@ -18,7 +19,7 @@ const REFRESH_MS = 300_000;
   host: { class: 'flex items-center gap-3' },
   template: `
     @if (chest.value(); as today) {
-      <app-sprite class="size-12 shrink-0" [name]="today.xp === null ? 'chest' : 'coin'" />
+      <app-sprite #picture class="size-12 shrink-0" [name]="today.xp === null ? 'chest' : 'coin'" />
       <div class="min-w-0">
         @if (today.xp === null) {
           <app-button [loading]="opening()" (click)="open()">{{
@@ -43,6 +44,7 @@ export class DailyChest {
   readonly opened = output();
   protected readonly chest = lastingResource({ loader: () => this.api.chest() });
   protected readonly opening = signal(false);
+  private readonly picture = viewChild('picture', { read: ElementRef<HTMLElement> });
 
   constructor() {
     pollWhileVisible(this.chest, REFRESH_MS);
@@ -51,6 +53,7 @@ export class DailyChest {
   protected open(): void {
     if (this.opening()) return;
     trackLoading(this.opening, this.api.openChest()).then(() => {
+      burst(this.picture()?.nativeElement);
       this.chest.reload();
       this.opened.emit();
     }, this.toast.showError);

@@ -1,18 +1,28 @@
 import type { Instance } from '../../shared/miner-types';
-import { matchesMiner } from './miner-filter';
+import { matchesMiner, type MinerFilter } from './miner-filter';
 
 describe('matchesMiner', () => {
-  const miner = { id: '1', twitch_username: 'Alice_TV', status: 'running' };
-  const matches = (text: string, status: 'all' | 'running' | 'stopped' = 'all') =>
-    matchesMiner(miner as Instance, 'Main', { text, status });
+  const miner = {
+    id: '1',
+    twitch_username: 'Alice_TV',
+    status: 'running',
+    last_error: null,
+    activation_code: null,
+    kick_login: null,
+    login_store: null,
+    store_logins: [] as object[],
+  };
+  const matches = (text: string, state: MinerFilter['state'] = 'all') =>
+    matchesMiner(miner as Instance, 'Main', { text, state });
 
   it('finds the name and Twitch name', () => {
     expect(['', ' main ', 'ALICE'].every((text) => matches(text))).toBe(true);
     expect(matches('carol')).toBe(false);
   });
 
-  it('needs text and status to match', () => {
-    expect(matches('main', 'running')).toBe(true);
-    expect(matches('main', 'stopped')).toBe(false);
+  it('needs text and state to match', () => {
+    expect(matches('main', 'on')).toBe(true);
+    expect(matches('main', 'off')).toBe(false);
+    expect(matches('main', 'attention')).toBe(false);
   });
 });

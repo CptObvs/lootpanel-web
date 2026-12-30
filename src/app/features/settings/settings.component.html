@@ -3,19 +3,19 @@
   [description]="t().settings.signedInAs(auth.currentUser()?.username ?? '')"
 />
 
-<div class="max-w-2xl space-y-4">
-  <section class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+<div class="panel max-w-2xl divide-y divide-line">
+  <section class="flex flex-wrap items-center justify-between gap-3 p-4">
     <h2 class="panel-title">{{ t().preferences.title }}</h2>
     <app-preferences />
   </section>
   @if (codes.canInvite()) {
-    <section class="panel p-4 md:hidden">
+    <section class="p-4 md:hidden">
       <h2 class="panel-title mb-3">{{ t().codes.invite }}</h2>
       <app-invite-codes />
     </section>
   }
-  <app-push-settings class="panel block p-4" />
-  <app-notification-settings class="panel block p-4" />
+  <app-push-settings class="block p-4" />
+  <app-notification-settings class="block p-4" />
 
   <app-folded-panel [title]="t().settings.name">
     <app-name-settings />

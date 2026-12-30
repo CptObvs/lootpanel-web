@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { sinceFirstValue } from '../bars';
 import { t } from '../i18n/i18n';
@@ -6,7 +6,7 @@ import type { Instance } from '../miner-types';
 import { formatChange, formatNumber, sum } from '../numbers';
 import { injectPoints, pointsByDay } from '../results';
 import { BarChart, hasSeveral } from './bar-chart';
-import { CardFigure } from './card-figure';
+import { CardFigure, type FigureSize } from './card-figure';
 
 const MAX_NAMES = 3;
 
@@ -23,15 +23,15 @@ const MAX_NAMES = 3;
           t().twitch.addStreamers
         }}</a>
       </p>
-    } @else {
-      <app-card-figure [compact]="compact()" [value]="total()" [label]="t().twitch.points">
+    } @else if (total(); as points) {
+      <app-card-figure sprite="coin" [size]="size()" [value]="points" [label]="t().twitch.points">
         @if (today(); as change) {
           <span [class.text-ink]="change < 0"
             >{{ formatChange(change) }} {{ t().results.today }}</span
           >
         }
       </app-card-figure>
-      @if (!compact()) {
+      @if (size() === 'card') {
         <ul class="flex flex-wrap gap-1.5" [attr.aria-label]="t().twitch.streamers">
           @for (streamer of shown(); track streamer.name) {
             <li class="tag">
@@ -63,8 +63,8 @@ export class PointsSummary {
   protected readonly hasSeveral = hasSeveral;
   protected readonly formatChange = formatChange;
   readonly instance = input.required<Instance>();
-  /** Only the most important number. */
-  readonly compact = input(false, { transform: booleanAttribute });
+  /** Only a card has room for more than the number. */
+  readonly size = input<FigureSize>('card');
 
   private readonly points = injectPoints(computed(() => this.instance().id));
   protected readonly days = computed(() => sinceFirstValue(pointsByDay(this.points.value())));
@@ -74,9 +74,10 @@ export class PointsSummary {
   );
   protected readonly shown = computed(() => this.streamers().slice(0, MAX_NAMES));
   protected readonly hidden = computed(() => this.streamers().length - this.shown().length);
+  /** Nothing before the first login. */
   protected readonly total = computed(() => {
     const known = this.streamers().flatMap(({ points }) => points ?? []);
-    return known.length > 0 ? formatNumber(sum(known)) : '–';
+    return known.length > 0 ? formatNumber(sum(known)) : '';
   });
   protected readonly today = computed(() => sum(this.streamers().map(({ today }) => today)));
 }

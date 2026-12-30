@@ -10,6 +10,18 @@ type Points = Awaited<ReturnType<InstancesService['points']>>;
 
 const REFRESH_MS = 60_000;
 
+/** The header and the results of a page ask for the same at the same time. Not for games: they are
+ * loaded again after a change, which must not get an answer from before it. */
+const pending = new Map<string, Promise<unknown>>();
+
+function once<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const running = pending.get(key) as Promise<T> | undefined;
+  if (running) return running;
+  const answer = load().finally(() => pending.delete(key));
+  pending.set(key, answer);
+  return answer;
+}
+
 /** What a bot has achieved, always up to date. Only call it where Angular can inject. */
 function injectResults<T>(
   id: Signal<string>,
@@ -25,13 +37,13 @@ function injectResults<T>(
 }
 
 export const injectPoints = (id: Signal<string>) =>
-  injectResults(id, (service, bot) => service.points(bot));
+  injectResults(id, (service, bot) => once(`points ${bot}`, () => service.points(bot)));
 
 export const pointsByDay = (points: Points | undefined): Bar[] =>
   (points?.days ?? []).map(({ day, change }) => ({ label: formatDay(day), value: change }));
 
 export const injectDrops = (id: Signal<string>) =>
-  injectResults(id, (service, bot) => service.drops(bot));
+  injectResults(id, (service, bot) => once(`drops ${bot}`, () => service.drops(bot)));
 
 /** Games that have drops on Kick now. */
 export const injectKickGames = (id: Signal<string>) =>

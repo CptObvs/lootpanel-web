@@ -39,8 +39,8 @@
         </td>
         <td [attr.data-label]="t().admin.bots" class="whitespace-nowrap">
           @let counts = botCounts();
-          @let bots = counts?.get(user.id) ?? { running: 0, total: 0 };
-          {{ counts ? t().admin.botsOfLimit(bots.running, bots.total, user.max_bots) : '—' }}
+          @let bots = counts?.get(user.id) ?? { active: 0, total: 0 };
+          {{ counts ? t().admin.botsOfLimit(bots.active, bots.total, user.max_bots) : '—' }}
         </td>
         <td [attr.data-label]="t().admin.inviteLimit">
           @if (isUnlimited(user)) {

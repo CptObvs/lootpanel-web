@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { summarize } from '../../shared/attention';
+import { attentionFirst, summarize } from '../../shared/attention';
 import { BotOffer } from '../../shared/components/bot-offer';
 import { Button } from '../../shared/components/button';
 import { ErrorView } from '../../shared/components/error-view';
@@ -9,7 +9,6 @@ import { LoadingView } from '../../shared/components/loading-view';
 import { PageHeader } from '../../shared/components/page-header';
 import { t } from '../../shared/i18n/i18n';
 import { InstanceList } from '../../shared/instance-list';
-import type { InstanceStatus } from '../../shared/instance-status';
 import {
   BOT_TYPE_NAMES,
   type InstanceCreate,
@@ -21,11 +20,10 @@ import { InstanceRow } from '../../shared/components/instance-row';
 import { EpicOffers } from '../../shared/components/epic-offers';
 import { BOT_VIEWS, botView, setBotView } from '../../shared/bot-view';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
-import { matchesMiner, type MinerFilter } from './miner-filter';
+import { BOT_STATES, matchesMiner, type MinerFilter } from './miner-filter';
 
 /** With more bots than this they can be filtered. */
 const MAX_WITHOUT_FILTER = 6;
-const STATUSES: InstanceStatus[] = ['running', 'stopped', 'starting', 'stopping'];
 
 @Component({
   selector: 'app-bots',
@@ -49,21 +47,40 @@ export class BotsComponent {
 
   protected readonly t = t;
   protected readonly platforms = PLATFORMS;
-  protected readonly statuses = STATUSES;
+  protected readonly states = BOT_STATES;
   protected readonly views = BOT_VIEWS;
   protected readonly view = botView;
   protected readonly setView = setBotView;
 
-  protected readonly description = computed(() =>
-    this.list.own().length > 0 ? summarize(this.list.own()) : t().twitch.subtitle,
+  protected readonly summary = computed(() =>
+    this.list.own().length > 0
+      ? summarize(this.list.own())
+      : { attention: '', state: this.list.loading() ? '' : t().twitch.subtitle },
   );
 
   protected readonly showFilter = computed(() => this.list.own().length > MAX_WITHOUT_FILTER);
-  protected readonly filter = form(signal<MinerFilter>({ text: '', status: 'all' }));
+  protected readonly filter = form(signal<MinerFilter>({ text: '', state: 'all' }));
   protected readonly visibleBots = computed(() => {
-    if (!this.showFilter()) return this.list.own();
+    const place = this.places();
+    const bots = [...this.list.own()].sort(
+      (a, b) => (place.get(a.id) ?? 0) - (place.get(b.id) ?? 0),
+    );
+    if (!this.showFilter()) return bots;
     const filter = this.filter().value();
-    return this.list.own().filter((bot) => matchesMiner(bot, instanceName(bot), filter));
+    return bots.filter((bot) => matchesMiner(bot, instanceName(bot), filter));
+  });
+  /** Bots that need the user come first. Only decided anew when there are other bots, so that
+   * nothing moves under a finger. */
+  private readonly places = linkedSignal<string, Map<string, number>>({
+    source: () =>
+      this.list
+        .own()
+        .map(({ id }) => id)
+        .join(),
+    computation: () =>
+      untracked(() => {
+        return new Map(attentionFirst(this.list.own()).map(({ id }, place) => [id, place]));
+      }),
   });
 
   /** The type chosen first in the dialog for a new bot, null while it is closed. */

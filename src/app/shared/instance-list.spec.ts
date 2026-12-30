@@ -6,12 +6,17 @@ import { AdminService } from './admin.service';
 import { InstanceList } from './instance-list';
 import { type ServerUpdate, InstancesService } from './instances.service';
 import type { Instance } from './miner-types';
+import { ToastService } from './toast.service';
 
 const bot = (id: string, status: Instance['status']) => ({ id, status }) as Instance;
 
 describe('InstanceList', () => {
   const events = new Subject<ServerUpdate>();
   const response = new Subject<Instance>();
+  const update = vi.fn(async (id: string, changes: object) => ({
+    ...bot(id, 'running'),
+    ...changes,
+  }));
   let onServer: Instance[];
   let answer: () => Promise<Instance[]>;
   let list: InstanceList;
@@ -32,6 +37,7 @@ describe('InstanceList', () => {
             events$: events,
             list: () => answer(),
             control: () => firstValueFrom(response),
+            update,
           },
         },
         { provide: AdminService, useValue: {} },
@@ -70,6 +76,22 @@ describe('InstanceList', () => {
     await settle();
     expect(list.isBusy('a')).toBe(false);
     expect(statuses()).toEqual(['a running']);
+  });
+
+  it('puts a removed entry back into the list as it is then', async () => {
+    const { toasts } = TestBed.inject(ToastService);
+    const undos = () => toasts().flatMap((toast) => toast.undo ?? []);
+    const before = { ...bot('a', 'running'), games: ['x', 'y', 'z'] };
+    list.removeEntry(before, 'games', 'z');
+    await settle();
+    list.removeEntry(before, 'games', 'y');
+    await settle();
+    expect(undos()).toHaveLength(1);
+    events.next({ type: 'changed', instance: { ...before, games: ['x', 'new'] } });
+    undos()[0]();
+    await settle();
+    expect(update).toHaveBeenLastCalledWith('a', { games: ['x', 'y', 'new'] });
+    expect(undos()).toEqual([]);
   });
 
   it('keeps events that arrive while the list is loading', async () => {

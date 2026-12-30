@@ -4,12 +4,13 @@ import { formatTime } from '../dates';
 import { t, translateServerMessage } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance } from '../miner-types';
+import { Button } from './button';
 import { Icon } from './icon';
 
 /** What the user should know about an instance's status, if there is anything. */
 @Component({
   selector: 'app-instance-notices',
-  imports: [Icon, RouterLink],
+  imports: [Button, Icon, RouterLink],
   host: { class: 'flex flex-col gap-2 text-sm empty:hidden' },
   template: `
     @if (removed()) {
@@ -30,19 +31,39 @@ import { Icon } from './icon';
       </p>
     }
     @if (instance().status === 'stopped' && instance().last_error; as lastError) {
-      <p
-        class="flex items-start gap-1.5"
-        [class]="instance().retry_at ? 'text-warn' : 'text-bad'"
-        role="alert"
-      >
-        <app-icon name="alert" class="mt-0.5" />
-        <span class="min-w-0 break-words"
-          >{{ translate(lastError) }}
-          @if (instance().retry_at; as time) {
-            {{ t().bot.retriesAt(formatTime(time)) }}
-          }
-        </span>
-      </p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p
+          class="flex min-w-0 flex-1 basis-48 items-start gap-1.5"
+          [class]="instance().retry_at ? 'text-warn' : 'text-bad'"
+          role="alert"
+        >
+          <app-icon name="alert" class="mt-0.5" />
+          <span class="min-w-0 break-words"
+            >{{ translate(lastError) }}
+            @if (instance().retry_at; as time) {
+              {{ t().bot.retriesAt(formatTime(time)) }}
+            }
+          </span>
+        </p>
+        @if (!removed()) {
+          <app-button
+            [variant]="instance().retry_at ? 'secondary' : 'primary'"
+            [disabled]="list.isBusy(instance().id)"
+            (click)="list.control(instance().id, 'start')"
+            >{{ instance().retry_at ? t().bot.tryNow : t().bot.startAgain }}</app-button
+          >
+        }
+      </div>
+    } @else if (expired()) {
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-muted">{{ t().bot.expired }}</p>
+        <app-button
+          variant="secondary"
+          [disabled]="list.isBusy(instance().id)"
+          (click)="list.control(instance().id, 'start')"
+          >{{ t().bot.startAgain }}</app-button
+        >
+      </div>
     }
     @if (
       instance().status === 'running' &&
@@ -71,4 +92,10 @@ export class InstanceNotices {
   protected readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
   protected readonly removed = computed(() => botTypeInfo(this.instance().miner_type).removed);
+  /** The bot has stopped because its time was over, not because the user wanted it. */
+  protected readonly expired = computed(() => {
+    const { status, expires_at, last_stopped_at } = this.instance();
+    if (status !== 'stopped' || !expires_at || !last_stopped_at || this.removed()) return false;
+    return new Date(expires_at) <= new Date(last_stopped_at);
+  });
 }

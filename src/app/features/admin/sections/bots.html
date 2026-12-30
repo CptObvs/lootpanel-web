@@ -46,7 +46,7 @@
             <span class="flex gap-1">
               @for (bot of group.bots; track bot.instance.id) {
                 <app-bot-slot
-                  class="size-7"
+                  class="size-5 rounded-sm"
                   [class.opacity-40]="!isActive(bot.instance)"
                   [title]="bot.type"
                   [type]="bot.instance.miner_type"

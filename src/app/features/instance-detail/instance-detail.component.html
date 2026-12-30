@@ -6,47 +6,71 @@
   </a>
 
   <header class="panel overflow-hidden">
-    <div
-      class="stage flex h-28 items-end px-6 sm:h-32"
-      [class]="'tint-' + type.tint"
-      [class.stage-asleep]="!live()"
-    >
-      <app-bot-picture
-        class="size-20 sm:size-24"
-        [class.animate-bob]="live()"
-        [class.opacity-60]="!live()"
-        [type]="instance.miner_type"
-      />
+    <div class="screen">
+      <div [class]="'stage tint-' + type.tint" [class.stage-asleep]="!active()"></div>
       <div
-        class="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1"
+        class="flex flex-wrap items-center gap-x-5 gap-y-4 p-4 pb-5 sm:px-6 sm:pb-4"
+        [class]="'tint-' + type.tint"
       >
-        <app-status-badge class="flex" [instance]="instance" />
-        <app-uptime-timer
-          class="flex empty:hidden"
-          [startedAt]="instance.last_started_at"
-          [isRunning]="isRunning()"
+        <app-bot-picture
+          class="stage-figure size-16 sm:size-24"
+          [class.animate-bob]="live()"
+          [class.opacity-60]="!active()"
+          [type]="instance.miner_type"
+          [style.view-transition-name]="'bot-' + instance.id"
         />
+        <div class="min-w-0 flex-1 basis-48">
+          <app-instance-title [instance]="instance" />
+          <div class="flex flex-wrap items-center gap-x-3 text-sm">
+            @if (name() !== type.label) {
+              <span class="text-muted">{{ type.label }}</span>
+            }
+            @if (owner(); as name) {
+              <span class="font-medium">{{ name }}</span>
+            }
+          </div>
+          <div class="mt-1 flex items-center gap-1.5">
+            <app-status-badge class="flex" [instance]="instance" />
+            <app-uptime-timer
+              class="flex empty:hidden"
+              [startedAt]="instance.last_started_at"
+              [isRunning]="isRunning()"
+            />
+          </div>
+        </div>
+        @if (type.hasStreamers) {
+          <app-points-summary size="screen" [instance]="instance" />
+        } @else if (type.hasDrops) {
+          <app-drops-summary size="screen" [instance]="instance" />
+        } @else if (type.hasStoreLogins) {
+          <app-games-summary size="screen" [instance]="instance" />
+        }
       </div>
     </div>
-    <div class="flex flex-wrap items-center gap-4 p-4 sm:px-6">
-      <div class="min-w-0 flex-1 basis-48">
-        <app-instance-title [instance]="instance" />
-        <div class="flex flex-wrap items-center gap-x-3 text-sm">
-          @if (name() !== type.label) {
-            <span class="text-muted">{{ type.label }}</span>
-          }
-          @if (owner(); as name) {
-            <span class="font-medium">{{ name }}</span>
-          }
-        </div>
+    <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+      <app-time-left class="mr-auto" [instance]="instance" [extendable]="true" />
+      <div class="flex items-center gap-2">
+        @if (hasSettings() && !type.hasKickGames) {
+          <app-button
+            class="xl:hidden"
+            variant="ghost"
+            [label]="t().options.title"
+            (click)="showSettings()"
+            ><app-icon name="gear"
+          /></app-button>
+        }
+        <app-instance-actions [instance]="instance" />
       </div>
-      <app-time-left [instance]="instance" [extendable]="true" />
-      <app-instance-actions [instance]="instance" withNotices />
     </div>
   </header>
 
-  <!-- Hidden while both have nothing to say -->
-  <div class="panel mt-5 flex flex-col gap-4 p-4 not-has-[>*>*]:hidden sm:p-5">
+  <!-- Hidden while both have nothing to say. A restart stays in view while the settings change. -->
+  <div
+    class="panel mt-5 flex flex-col gap-4 p-4 not-has-[>*>*]:hidden sm:p-5"
+    [class]="
+      instance.restart_required && isRunning() && !blocked() ? 'sticky top-2 z-10 shadow-lg' : ''
+    "
+  >
     <app-instance-notices [instance]="instance" />
     <app-instance-setup [instance]="instance" />
   </div>
@@ -126,7 +150,11 @@
     </div>
 
     @if (hasSettings()) {
-      <div class="space-y-6">
+      <div
+        #settingsBox
+        class="scroll-mt-4 space-y-6"
+        [class.max-xl:order-first]="type.hasKickGames"
+      >
         @if (instance.points_settings; as settings) {
           <app-points-settings
             class="panel p-4 sm:p-5"

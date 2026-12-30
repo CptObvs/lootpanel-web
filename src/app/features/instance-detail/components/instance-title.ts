@@ -41,7 +41,7 @@ import { type Instance, instanceName, MAX_NAME_LENGTH } from '../../../shared/mi
       </form>
     } @else {
       <div class="flex items-center gap-1.5">
-        <h1 class="truncate text-2xl font-bold tracking-tight">{{ name() }}</h1>
+        <h1 class="min-w-0 text-2xl font-bold tracking-tight break-words">{{ name() }}</h1>
         <app-button variant="ghost" [label]="t().bot.rename" (click)="editing.set(true)"
           ><app-icon name="pencil"
         /></app-button>

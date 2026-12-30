@@ -9,6 +9,8 @@ import { trackLoading } from './loading';
 import type { GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 import { ToastService } from './toast.service';
 
+type EntryList = 'streamers' | 'games';
+
 /**
  * All instances the user can see and their actions, kept up to date by the server's events.
  * The layout provides it for the pages and the components for one instance.
@@ -158,16 +160,37 @@ export class InstanceList {
     );
   }
 
-  update(id: string, changes: InstanceUpdate, onSuccess: () => void = () => {}): void {
+  update(
+    id: string,
+    changes: InstanceUpdate,
+    onSuccess: () => void = () => this.toast.show(t().bot.saved, 'success'),
+  ): void {
     const replace = this.replaceUnlessChanged(id);
     this.run(
       id,
       () => this.instancesService.update(id, changes),
       (instance) => {
         replace(instance);
-        this.toast.show(t().bot.saved, 'success');
+        this.toast.dismissUndo();
         onSuccess();
       },
+    );
+  }
+
+  /** Take an entry off a list of the bot. The user can undo it. */
+  removeEntry({ id, skip_games, ...lists }: Instance, field: EntryList, entry: string): void {
+    const rest = lists[field].filter((other) => other !== entry);
+    // Without games the choice is hidden, so the next one must not be left out by surprise.
+    const resets = field === 'games' && rest.length === 0 && skip_games;
+    const place = lists[field].indexOf(entry);
+    const undo = () => {
+      const now = this.all().find((bot) => bot.id === id)?.[field];
+      if (!now || now.includes(entry)) return this.toast.dismissUndo();
+      const entries = [...now.slice(0, place), entry, ...now.slice(place)];
+      this.update(id, { [field]: entries, ...(resets && { skip_games }) });
+    };
+    this.update(id, { [field]: rest, ...(resets && { skip_games: false }) }, () =>
+      this.toast.show(t().bot.removedEntry(entry), 'success', undo),
     );
   }
 
@@ -177,6 +200,7 @@ export class InstanceList {
       () => this.instancesService.delete(id),
       () => {
         this.remove(id);
+        this.toast.dismissUndo();
         this.toast.show(t().bot.deleted, 'success');
       },
     );

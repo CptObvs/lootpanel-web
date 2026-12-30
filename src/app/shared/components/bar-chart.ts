@@ -41,14 +41,18 @@ const percent = (share: number) => `${share * 100}%`;
     >
       @for (bar of drawn(); track $index) {
         <li
-          class="group relative flex-1"
+          class="relative flex-1"
           (pointerenter)="pointedAt.set($index)"
           (pointerdown)="pointedAt.set($index)"
         >
           <span class="sr-only">{{ bar.label }}: {{ format()(bar.value) }}</span>
           <span
-            class="absolute inset-x-px mx-auto max-w-6 bg-brand/75 group-hover:bg-brand"
-            [class]="bar.value < 0 ? 'rounded-b' : 'rounded-t'"
+            class="absolute inset-x-px mx-auto max-w-6"
+            [class]="
+              $index === (pointedAt() ?? $count - 1)
+                ? 'bg-ink forced-colors:bg-[Highlight]'
+                : 'bg-muted/70 forced-colors:bg-[CanvasText]'
+            "
             [style.top]="bar.top"
             [style.height]="bar.height"
           ></span>

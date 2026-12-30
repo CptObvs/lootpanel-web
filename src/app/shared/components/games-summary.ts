@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { filterGames, sortGames } from '../game-selection';
 import { t } from '../i18n/i18n';
 import type { Instance } from '../miner-types';
@@ -6,7 +6,7 @@ import { countSince, recentMonths } from '../periods';
 import { injectFreeGames } from '../results';
 import { storeName } from '../stores';
 import { BarChart, hasSeveral } from './bar-chart';
-import { CardFigure } from './card-figure';
+import { CardFigure, type FigureSize } from './card-figure';
 import { StoreIcon } from './store-icon';
 
 const LATEST = 2;
@@ -18,12 +18,17 @@ const LATEST = 2;
   host: { class: 'block space-y-3' },
   template: `
     @if (claimed().length > 0) {
-      <app-card-figure [compact]="compact()" [value]="claimed().length" [label]="t().games.title">
+      <app-card-figure
+        sprite="handheld"
+        [size]="size()"
+        [value]="claimed().length"
+        [label]="t().games.title"
+      >
         @if (thisWeek(); as count) {
           {{ t().results.thisWeek(count) }}
         }
       </app-card-figure>
-      @if (!compact()) {
+      @if (size() === 'card') {
         <ul class="space-y-1 text-sm">
           @for (game of latest(); track $index) {
             <li class="truncate">{{ game.title }}</li>
@@ -36,7 +41,7 @@ const LATEST = 2;
     } @else if (loot.loaded()) {
       <p class="text-sm text-muted">{{ loot.error() || t().games.empty }}</p>
     }
-    @if (!compact()) {
+    @if (size() === 'card') {
       <ul class="flex flex-wrap gap-3 text-muted" [attr.aria-label]="t().games.stores">
         @for (store of instance().stores; track store) {
           <li class="relative" [title]="storeName(store)">
@@ -53,8 +58,8 @@ export class GamesSummary {
   protected readonly storeName = storeName;
   protected readonly hasSeveral = hasSeveral;
   readonly instance = input.required<Instance>();
-  /** Only the most important number. */
-  readonly compact = input(false, { transform: booleanAttribute });
+  /** Only a card has room for more than the number. */
+  readonly size = input<FigureSize>('card');
 
   protected readonly loot = injectFreeGames(computed(() => [this.instance().id]));
   protected readonly claimed = computed(() => filterGames(this.loot.games(), 'claimed'));
