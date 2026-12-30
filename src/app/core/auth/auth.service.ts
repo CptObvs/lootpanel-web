@@ -19,6 +19,8 @@ type TokenResponse = components['schemas']['TokenResponse'];
 @Service()
 export class AuthService {
   private readonly router = inject(Router);
+  /** Where to go after the login. */
+  wantedPage = '/bots';
   private readonly push = inject(PushService);
   private readonly userSignal = signal<SessionUser | null>(loadUser());
   readonly currentUser = this.userSignal.asReadonly();
@@ -99,6 +101,7 @@ export class AuthService {
     // Needs the session. Without an answer of the server, the browser has still stopped listening.
     await this.push.turnOff().catch(() => {});
     this.endSession();
+    this.wantedPage = '/bots';
     this.router.navigate(['/login']);
   }
 

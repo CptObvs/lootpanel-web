@@ -12,6 +12,7 @@ import { Preferences } from '../../shared/components/preferences';
 import { t } from '../../shared/i18n/i18n';
 import { PageHeader } from '../../shared/components/page-header';
 import { NameSettings } from './components/name-settings';
+import { NotificationKinds } from './components/notification-kinds';
 import { NotificationSettings } from './components/notification-settings';
 import { PushSettings } from './components/push-settings';
 
@@ -28,6 +29,7 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: ''
     Icon,
     InviteCodes,
     NameSettings,
+    NotificationKinds,
     NotificationSettings,
     PageHeader,
     Preferences,

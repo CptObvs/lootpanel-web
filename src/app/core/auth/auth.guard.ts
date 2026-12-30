@@ -2,10 +2,11 @@ import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
-export const authGuard: CanActivateFn = async () => {
+export const authGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  auth.wantedPage = state.url;
   if (!auth.isLoggedIn()) return router.createUrlTree(['/login']);
 
   // Validate token only once per session (on first navigation after reload)

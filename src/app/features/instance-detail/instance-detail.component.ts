@@ -94,12 +94,15 @@ export class InstanceDetailComponent {
   protected readonly instance = computed(() =>
     this.list.instances().find((instance) => instance.id === this.id()),
   );
+  protected readonly shown = computed(() => [this.instance()].filter((instance) => !!instance));
   /** Set for the bots of others, which admins open from the admin area. */
   protected readonly owner = computed(() => {
     const instance = this.instance();
     return instance && !this.list.isOwn(instance) ? this.list.ownerName(instance) : null;
   });
   protected readonly isRunning = computed(() => this.instance()?.status === 'running');
+  /** For example "JustArchiNET/ArchiSteamFarm". */
+  protected readonly projectName = (homepage: string) => new URL(homepage).pathname.slice(1);
   protected readonly consoleTail = 2_000;
   protected readonly t = t;
   protected readonly info = computed(() => botTypeInfo(this.instance()?.miner_type ?? ''));

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { t } from '../i18n/i18n';
-import { InstancesService } from '../instances.service';
+import { type Giveaway, InstancesService } from '../instances.service';
 import { lastingResource } from '../lasting-resource';
 import { formatDay } from '../periods';
 import { pollWhileVisible } from '../polling';
@@ -10,6 +10,7 @@ import { Icon } from './icon';
 
 const REFRESH_MS = 30 * 60_000;
 const INITIAL_COUNT = 10;
+const KINDS: Giveaway['kind'][] = ['game', 'extra'];
 
 /** What all stores give away now, for everyone without a bot for it. Hidden while nobody knows. */
 @Component({
@@ -19,6 +20,22 @@ const INITIAL_COUNT = 10;
   template: `
     @if (all().length > 0) {
       <app-folded-panel [title]="t().giveaways.title" [note]="all().length">
+        <div class="border-t border-line px-4 py-3">
+          <div class="segments w-fit" role="group" [attr.aria-label]="t().games.filter">
+            @for (option of kinds; track option) {
+              <button
+                type="button"
+                class="gap-1.5"
+                [attr.aria-pressed]="kind() === option"
+                [disabled]="!count(option)"
+                (click)="choose(option)"
+              >
+                {{ t().giveaways.kinds[option] }}
+                <span class="font-normal tabular-nums">{{ count(option) }}</span>
+              </button>
+            }
+          </div>
+        </div>
         <ul class="divide-y divide-line border-t border-line">
           @for (game of visible(); track game.url) {
             <li>
@@ -46,9 +63,9 @@ const INITIAL_COUNT = 10;
           }
         </ul>
         <div class="flex flex-wrap items-center gap-3 border-t border-line p-4">
-          @if (visible().length < all().length) {
+          @if (visible().length < chosen().length) {
             <app-button variant="secondary" (click)="showsAll.set(true)">{{
-              t().games.showAll(all().length)
+              t().games.showAll(chosen().length)
             }}</app-button>
           }
           <!-- GamerPower asks for this link. -->
@@ -69,12 +86,27 @@ export class GiveawayList {
   private readonly service = inject(InstancesService);
   private readonly games = lastingResource({ loader: () => this.service.giveaways() });
   protected readonly all = computed(() => this.games.value() ?? []);
+  protected readonly kinds = KINDS;
+  private readonly choice = signal<Giveaway['kind'] | undefined>(undefined);
+  /** The first kind that has something, until the user chooses. */
+  protected readonly kind = computed(
+    () => this.choice() ?? KINDS.find((kind) => this.count(kind) > 0) ?? 'game',
+  );
+  protected readonly chosen = computed(() => this.all().filter(({ kind }) => kind === this.kind()));
   protected readonly showsAll = signal(false);
   protected readonly visible = computed(() =>
-    this.showsAll() ? this.all() : this.all().slice(0, INITIAL_COUNT),
+    this.showsAll() ? this.chosen() : this.chosen().slice(0, INITIAL_COUNT),
   );
 
   constructor() {
     pollWhileVisible(this.games, REFRESH_MS);
+  }
+
+  protected readonly count = (kind: Giveaway['kind']) =>
+    this.all().filter((giveaway) => giveaway.kind === kind).length;
+
+  protected choose(kind: Giveaway['kind']): void {
+    this.choice.set(kind);
+    this.showsAll.set(false);
   }
 }

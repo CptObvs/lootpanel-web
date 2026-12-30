@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.1.0" },
+  "info": { "title": "LootPanel", "version": "1.2.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -1386,6 +1386,33 @@
         ],
         "responses": { "204": { "description": "No Content" } }
       }
+    },
+    "/account/notifications": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "getNotifications",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationChoice" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Account"],
+        "operationId": "chooseNotifications",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NotificationChoice" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
     }
   },
   "components": {
@@ -1958,7 +1985,7 @@
           "games": {
             "type": "array",
             "items": { "type": "string", "maxLength": 100, "minLength": 0 },
-            "maxItems": 1000,
+            "maxItems": 5000,
             "minItems": 0
           },
           "skip_games": { "type": "boolean" },
@@ -2136,12 +2163,13 @@
       "Giveaway": {
         "properties": {
           "title": { "type": "string" },
+          "kind": { "$ref": "#/components/schemas/GiveawayKind" },
           "platforms": { "type": "array", "items": { "type": "string" } },
           "worth": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "ends_on": { "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }] },
           "url": { "type": "string" }
         },
-        "required": ["ends_on", "platforms", "title", "url", "worth"]
+        "required": ["ends_on", "kind", "platforms", "title", "url", "worth"]
       },
       "EpicGame": {
         "properties": {
@@ -2352,6 +2380,21 @@
       "PushEndpointRequest": {
         "properties": { "endpoint": { "type": "string" } },
         "required": ["endpoint"]
+      },
+      "GiveawayKind": { "type": "string", "enum": ["game", "extra"] },
+      "NotificationKind": {
+        "type": "string",
+        "enum": ["games", "drops", "codes", "logins", "bots", "admin"]
+      },
+      "NotificationChoice": {
+        "properties": {
+          "muted": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationKind" },
+            "uniqueItems": true
+          }
+        },
+        "required": ["muted"]
       }
     },
     "securitySchemes": {

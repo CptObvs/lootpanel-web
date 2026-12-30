@@ -109,6 +109,7 @@ export const de: Messages = {
     waiting: 'Wartet auf Drops',
   },
   bot: {
+    project: 'Projekt des Bots bei GitHub',
     start: 'Starten',
     startAgain: 'Wieder starten',
     tryNow: 'Jetzt versuchen',
@@ -366,6 +367,7 @@ export const de: Messages = {
     next: (titles, date) => `Danach: ${titles}, ab ${date}`,
   },
   giveaways: {
+    kinds: { game: 'Spiele', extra: 'DLCs und Extras' },
     title: 'Gerade gratis',
     until: (date) => `bis ${date}`,
     source: 'Quelle:',
@@ -469,7 +471,17 @@ export const de: Messages = {
     title: 'Einstellungen',
     signedInAs: (name) => `Eingeloggt als ${name}`,
     discord: 'Discord-Nachrichten',
-    discordText: 'Bei neuen Spielen, Abstürzen und Logins.',
+    discordText: 'In einen Kanal deiner Wahl.',
+    kindsTitle: 'Benachrichtigen bei',
+    kindsText: 'Gilt für Push und Discord.',
+    kinds: {
+      logins: 'Logins und Captchas',
+      bots: 'Bot gestoppt',
+      games: 'Neue Spiele',
+      drops: 'Neue Drops',
+      codes: 'Offene Codes',
+      admin: 'Server und Anfragen',
+    },
     on: 'An',
     off: 'Aus',
     webhook: 'Webhook-URL',
@@ -766,7 +778,7 @@ export const de: Messages = {
   },
   push: {
     title: 'Push auf diesem Gerät',
-    text: 'Bei fälligen Logins, Ausfällen und neuen Spielen.',
+    text: 'Auch wenn LootPanel geschlossen ist.',
     blocked: 'Dein Browser blockiert Benachrichtigungen für diese Seite.',
     failed: 'Das hat dein Browser nicht zugelassen.',
     unsupported: 'Dieser Browser kann das nicht. iPhone: erst zum Home-Bildschirm hinzufügen.',
