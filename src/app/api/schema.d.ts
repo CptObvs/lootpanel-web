@@ -164,6 +164,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stores/{store}/login/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['checkStoreLogin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/stores/{store}/check': {
     parameters: {
       query?: never;
@@ -1888,7 +1904,10 @@ export interface components {
     };
     StoreLoginResponse: {
       url: string;
-      redirect: string;
+      redirect: string | null;
+    };
+    StoreLoginState: {
+      connected: boolean;
     };
     BuyRequest: {
       /** Format: int64 */
@@ -2924,6 +2943,28 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  checkStoreLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StoreLoginState'];
+        };
       };
     };
   };

@@ -419,9 +419,13 @@ export const en = {
         `I know that ${store} does not provide for this and could block my account.`,
       open: (store: string) => `Log in at ${store}.`,
       openAction: (store: string) => `Open ${store}`,
-      copy: 'Then you see a page that is empty or does not load. Copy its address and paste it here.',
+      copy: 'Then you see a page that is empty or does not load. Copy its address and paste it here, then LootPanel connects.',
       gog: 'Whoever claims a giveaway at GOG agrees to advertising by email. You can turn that off in your GOG account.',
       connect: 'Connect',
+      confirm: (store: string) =>
+        `Log in at ${store} and confirm. When you come back, your account is connected.`,
+      epic: 'Epic may call it “Fortnite” instead of LootPanel. That is right.',
+      waiting: 'Waiting for you to confirm',
     },
   },
   giveaways: {

@@ -28,6 +28,11 @@ export class StoresService {
     );
   }
 
+  /** Whether the user has confirmed the login at the store. */
+  checkLogin(store: GameStore) {
+    return request(api.POST('/stores/{store}/login/check', { params: { path: { store } } }));
+  }
+
   setOptions(store: GameStore, options: StoreOptions) {
     return request(
       api.PUT('/stores/{store}/options', { params: { path: { store } }, body: options }),

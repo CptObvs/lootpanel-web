@@ -223,6 +223,23 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/stores/{store}/login/check": {
+      "post": {
+        "tags": ["Stores"],
+        "operationId": "checkStoreLogin",
+        "parameters": [
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/StoreLoginState" } }
+            }
+          }
+        }
+      }
+    },
     "/stores/{store}/check": {
       "post": {
         "tags": ["Stores"],
@@ -2307,8 +2324,15 @@
         "required": ["url"]
       },
       "StoreLoginResponse": {
-        "properties": { "url": { "type": "string" }, "redirect": { "type": "string" } },
+        "properties": {
+          "url": { "type": "string" },
+          "redirect": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
         "required": ["redirect", "url"]
+      },
+      "StoreLoginState": {
+        "properties": { "connected": { "type": "boolean" } },
+        "required": ["connected"]
       },
       "BuyRequest": {
         "properties": { "price": { "type": "integer", "format": "int64" } },

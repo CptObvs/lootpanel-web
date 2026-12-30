@@ -424,9 +424,13 @@ export const de: Messages = {
         `Mir ist klar, dass ${store} das nicht vorsieht und mein Konto sperren könnte.`,
       open: (store) => `Logge dich bei ${store} ein.`,
       openAction: (store) => `${store} öffnen`,
-      copy: 'Danach siehst du eine Seite, die leer ist oder nicht lädt. Kopiere ihre Adresse und füge sie hier ein.',
+      copy: 'Danach siehst du eine Seite, die leer ist oder nicht lädt. Kopiere ihre Adresse und füge sie hier ein, dann verbindet sich LootPanel.',
       gog: 'Wer bei GOG ein Geschenk abholt, stimmt Werbung per E-Mail zu. Abstellen kannst du sie in deinem GOG-Konto.',
       connect: 'Verbinden',
+      confirm: (store) =>
+        `Logge dich bei ${store} ein und bestätige. Zurück hier ist dein Konto dann verbunden.`,
+      epic: 'Vielleicht nennt Epic dabei „Fortnite“ statt LootPanel. Das ist richtig so.',
+      waiting: 'Wartet auf deine Bestätigung',
     },
   },
   giveaways: {

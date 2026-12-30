@@ -6,7 +6,7 @@ import type { LastingResource } from './lasting-resource';
  * an answer is pending. Only call it where Angular can inject.
  */
 export function pollWhileVisible(
-  { isLoading, reload }: LastingResource<unknown>,
+  { isLoading, reload }: Pick<LastingResource<unknown>, 'isLoading' | 'reload'>,
   intervalMs: number,
 ): void {
   const poll = () => {
