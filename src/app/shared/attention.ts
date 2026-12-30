@@ -18,6 +18,10 @@ export const waitingStore = (instance: Instance): GameStore | undefined =>
 /** The Kick miner runs, but nobody has logged it in. */
 export const waitsForKick = ({ kick_login }: Instance): boolean => kick_login?.signed_in === false;
 
+/** The Steam bot runs, but nobody has logged it in. */
+export const waitsForSteam = ({ steam_state }: Instance): boolean =>
+  steam_state?.signed_in === false;
+
 /** It is switched on: it works, or will start by itself. */
 export const isActive = (bot: Pick<Instance, 'status' | 'waits_for_drops' | 'retry_at'>): boolean =>
   bot.status !== 'stopped' || bot.waits_for_drops || !!bot.retry_at;
@@ -26,6 +30,7 @@ export const isActive = (bot: Pick<Instance, 'status' | 'waits_for_drops' | 'ret
 export const needsAttention = (instance: Instance): boolean =>
   instance.activation_code !== null ||
   waitsForKick(instance) ||
+  waitsForSteam(instance) ||
   !!waitingStore(instance) ||
   isBroken(instance);
 

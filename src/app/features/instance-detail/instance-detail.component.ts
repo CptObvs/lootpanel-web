@@ -28,6 +28,7 @@ import { InstanceUsage } from '../../shared/components/instance-usage';
 import { LoadingView } from '../../shared/components/loading-view';
 import { BotPicture } from '../../shared/components/bot-picture';
 import { StatusBadge } from '../../shared/components/status-badge';
+import { SteamSummary } from '../../shared/components/steam-summary';
 import { TimeLeft } from '../../shared/components/time-left';
 import { UptimeTimer } from '../../shared/components/uptime-timer';
 import { ClipboardService } from '../../shared/clipboard.service';
@@ -44,6 +45,8 @@ import { InstanceTitle } from './components/instance-title';
 import { KickGames } from './components/kick-games';
 import { PointsResults } from './components/points-results';
 import { PointsSettingsForm } from './components/points-settings';
+import { SteamGames } from './components/steam-games';
+import { SteamSettingsForm } from './components/steam-settings';
 import { StoresSetting } from './components/stores-setting';
 
 @Component({
@@ -72,6 +75,9 @@ import { StoresSetting } from './components/stores-setting';
     RouterLink,
     BotPicture,
     StatusBadge,
+    SteamGames,
+    SteamSettingsForm,
+    SteamSummary,
     StoresSetting,
     TimeLeft,
     UptimeTimer,
@@ -99,7 +105,12 @@ export class InstanceDetailComponent {
   protected readonly info = computed(() => botTypeInfo(this.instance()?.miner_type ?? ''));
   protected readonly hasSettings = computed(() => {
     const instance = this.instance();
-    return !!instance?.points_settings || !!instance?.claim_settings || !!this.info().hasKickGames;
+    return (
+      !!instance?.points_settings ||
+      !!instance?.claim_settings ||
+      !!instance?.steam_settings ||
+      !!this.info().hasKickGames
+    );
   });
   protected readonly loot = injectFreeGames(
     computed(() => (this.info().hasStoreLogins ? [this.id()] : [])),

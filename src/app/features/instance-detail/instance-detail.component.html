@@ -44,6 +44,8 @@
           <app-drops-summary size="screen" [instance]="instance" />
         } @else if (type.hasStoreLogins) {
           <app-games-summary size="screen" [instance]="instance" />
+        } @else if (type.hasSteamCards) {
+          <app-steam-summary class="min-w-0" size="screen" [instance]="instance" />
         }
       </div>
     </div>
@@ -58,6 +60,17 @@
             (click)="showSettings()"
             ><app-icon name="gear"
           /></app-button>
+        }
+        @if (instance.steam_state; as state) {
+          @if (state.signed_in) {
+            <app-button
+              variant="secondary"
+              [title]="t().steam.pauseHint"
+              [disabled]="list.isBusy(instance.id)"
+              (click)="list.controlSteam(instance.id, state.paused ? 'resume' : 'pause')"
+              >{{ state.paused ? t().steam.resume : t().steam.pause }}</app-button
+            >
+          }
         }
         <app-instance-actions [instance]="instance" />
       </div>
@@ -143,6 +156,9 @@
           [alongside]="type.hasStreamers"
         />
       }
+      @if (type.hasSteamCards) {
+        <app-steam-games [instance]="instance" />
+      }
       @if (type.hasStoreLogins) {
         <app-epic-offers class="mb-6" />
         <app-games-results
@@ -168,6 +184,13 @@
         }
         @if (type.hasKickGames) {
           <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
+        }
+        @if (instance.steam_settings; as settings) {
+          <app-steam-settings
+            class="panel p-4 sm:p-5"
+            [instance]="instance"
+            [settings]="settings"
+          />
         }
         @if (instance.claim_settings; as settings) {
           <app-stores-setting

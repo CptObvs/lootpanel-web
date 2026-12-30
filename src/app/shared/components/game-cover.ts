@@ -25,7 +25,7 @@ import { StoreIcon } from './store-icon';
   `,
 })
 export class GameCover {
-  readonly game = input.required<FreeGame>();
+  readonly game = input.required<Pick<FreeGame, 'store' | 'cover_url'>>();
   protected readonly tint = computed(() => storeStyle(this.game().store).tint);
   private readonly url = computed(() => this.game().cover_url);
   protected readonly failed = linkedSignal({ source: this.url, computation: () => false });

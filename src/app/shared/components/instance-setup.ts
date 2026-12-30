@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { captchaStore, waitingStore } from '../attention';
+import { captchaStore, waitingStore, waitsForSteam } from '../attention';
 import { t } from '../i18n/i18n';
 import { ClipboardService } from '../clipboard.service';
 import { InstanceList } from '../instance-list';
@@ -9,11 +9,12 @@ import { storeName } from '../stores';
 import { Button } from './button';
 import { Icon } from './icon';
 import { KickLogin } from './kick-login';
+import { SteamLogin } from './steam-login';
 
 /** What the user has to do after creating or starting the bot, mostly to log it in. */
 @Component({
   selector: 'app-instance-setup',
-  imports: [Button, Icon, KickLogin, RouterLink],
+  imports: [Button, Icon, KickLogin, RouterLink, SteamLogin],
   host: { class: 'flex flex-col items-start gap-3 empty:hidden' },
   template: `
     @if (instance().activation_code; as code) {
@@ -48,6 +49,13 @@ import { KickLogin } from './kick-login';
         } @else {
           <p class="text-sm">{{ t().kick.loginOfOwner }}</p>
         }
+      }
+    }
+    @if (waitsForSteam()) {
+      @if (isOwner()) {
+        <app-steam-login [instance]="instance()" />
+      } @else {
+        <p class="text-sm">{{ t().steam.loginOfOwner }}</p>
       }
     }
     @if (mustStart()) {
@@ -126,6 +134,7 @@ export class InstanceSetup {
 
   protected readonly storeName = storeName;
   protected readonly waitingStore = computed(() => waitingStore(this.instance()));
+  protected readonly waitsForSteam = computed(() => waitsForSteam(this.instance()));
   protected readonly hasCaptcha = computed(() => !!captchaStore(this.instance()));
 
   /** Admins cannot open the web UIs of others: the pages could steal their login. */
@@ -173,9 +182,10 @@ export class InstanceSetup {
   );
 
   protected readonly showsSteps = computed(() => {
-    const { status, activation_code, kick_login, crashing } = this.instance();
+    const { status, activation_code, kick_login, steam_state, crashing } = this.instance();
     const { removed, firstSteps } = this.info();
-    if (removed || activation_code || kick_login || crashing || this.waitingStore()) return false;
+    if (removed || crashing || this.waitingStore()) return false;
+    if (activation_code || kick_login || steam_state) return false;
     if (this.neverStarted()) return this.canLogIn();
     return status === 'running' && firstSteps.length > 0 && this.showsFirstSteps();
   });

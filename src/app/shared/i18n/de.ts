@@ -62,6 +62,7 @@ export const de: Messages = {
     twitch: { name: 'Twitch', offers: 'Kanalpunkte und Drops' },
     kick: { name: 'Kick', offers: 'Drops' },
     games: { name: 'Gratis-Spiele', offers: 'Von Epic, GOG und mehr' },
+    steam: { name: 'Steam', offers: 'Sammelkarten' },
   },
   bots: {
     TwitchPointsMiner: {
@@ -89,6 +90,12 @@ export const de: Messages = {
       description: 'Holt dir Spiele, die gerade gratis sind.',
       firstSteps: ['„Einloggen“ anklicken', 'In jeden Store einloggen, dann läuft der Bot'],
       uiLabel: 'Einloggen',
+    },
+    SteamCardFarmer: {
+      label: 'Steam Karten',
+      description: 'Sammelt Steam-Karten, ohne dass du spielst.',
+      firstSteps: ['In etwa einer halben Minute erscheint hier der Steam-Login.'],
+      uiLabel: '',
     },
   },
   status: {
@@ -296,6 +303,62 @@ export const de: Messages = {
     dropsOnly: 'Nur bei Drops laufen',
     dropsOnlyHint: 'Startet und stoppt von selbst.',
     suggestions: 'Haben gerade Drops:',
+  },
+  steam: {
+    accountName: 'Dein Steam-Accountname',
+    accountHint:
+      'Womit du dich einloggst, nicht dein Profilname. Dein Passwort braucht LootPanel nie.',
+    accountMissing: 'Gib deinen Steam-Accountnamen ein.',
+    risk: 'Steam verbietet Bots. Sperren sind selten, aber möglich. Das Risiko ist mir klar.',
+    riskMissing: 'Bestätige zuerst das Risiko.',
+    login: 'Bei Steam einloggen',
+    loginHint: 'Du brauchst die Steam-App und musst dort eingeloggt sein.',
+    loginOfOwner: 'Wartet auf den Steam-Login des Besitzers',
+    showCode: 'QR-Code anzeigen',
+    qrCode: 'QR-Code für den Steam-Login',
+    scan: (account) => `In der Steam-App unter Steam Guard scannen, eingeloggt als ${account}.`,
+    onThisPhone: 'Steam-App auf diesem Gerät öffnen',
+    ofCards: (total) => `von ${total} Karten`,
+    farming: (game, others, hours) =>
+      `${game}${others > 0 ? ` und ${others} weitere` : ''}${hours > 0 ? `, noch etwa ${hours} Std.` : ''}`,
+    paused: 'Pausiert',
+    accountInUse: 'Wartet, weil auf dem Account gespielt wird',
+    nothingLeft: 'Gerade keine Karten offen',
+    pause: 'Pausieren',
+    resume: 'Fortsetzen',
+    pauseHint: 'Zum Spielen. Gilt, bis du fortsetzt oder der Bot neu startet.',
+    games: 'Spiele mit Karten',
+    noGames: 'Hier erscheinen Spiele mit offenen Karten, sobald der Bot welche findet.',
+    running: 'Läuft',
+    cards: (left, collected) =>
+      [left > 0 && `${left} offen`, collected > 0 && `${collected} geholt`]
+        .filter(Boolean)
+        .join(', ') || 'Fertig',
+    allOn: 'Alle an',
+    allOff: 'Alle aus',
+    newGames: 'Neue Spiele automatisch dazunehmen',
+    order: 'Was zuerst?',
+    orders: {
+      most_cards: 'Meiste Karten',
+      fewest_cards: 'Wenigste Karten',
+      most_played: 'Längste Spielzeit',
+      least_played: 'Kürzeste Spielzeit',
+    },
+    options: {
+      skip_refundable: {
+        label: 'Rückgabe schützen',
+        hint: 'Lässt neu gekaufte Spiele aus, solange du sie zurückgeben kannst.',
+      },
+      skip_unplayed: {
+        label: 'Ungespielte auslassen',
+        hint: 'Spiele ohne Spielzeit bleiben unberührt.',
+      },
+      show_online: { label: 'Online anzeigen', hint: 'Freunde sehen dich dann im Spiel.' },
+      cards_at_once: {
+        label: 'Karten fallen sofort',
+        hint: 'Nur für alte Accounts ohne Rückgaben. Sonst wird es langsamer.',
+      },
+    },
   },
   epic: {
     freeUntil: (date) => `Gratis bei Epic bis ${date}`,
@@ -814,6 +877,17 @@ export const de: Messages = {
     'The bot could not start the login. The console may show why.':
       'Der Bot konnte den Login nicht starten. Vielleicht zeigt die Konsole den Grund.',
     'The bot did not answer in time': 'Der Bot hat nicht rechtzeitig geantwortet.',
+    'There is already a bot for this Steam account':
+      'Für diesen Steam-Account gibt es schon einen Bot.',
+    'This server already has # Steam bots, which is the limit':
+      'Auf diesem Server gibt es schon # Steam-Bots. Mehr sind nicht erlaubt.',
+    'steam_login: is not a valid Steam account name': 'Das ist kein Steam-Accountname.',
+    'Steam did not answer in time. Try again in a moment.':
+      'Steam hat nicht rechtzeitig geantwortet. Probier es gleich noch mal.',
+    "The bot's web interface is not reachable":
+      'Der Bot ist gerade nicht erreichbar. Probier es gleich noch mal.',
+    'The bot gave an unexpected answer. The console may show why.':
+      'Der Bot hat unerwartet geantwortet. Vielleicht zeigt die Konsole den Grund.',
     'The bot is not running': 'Der Bot läuft nicht.',
     'The server was restarted meanwhile.': 'Der Server wurde zwischendurch neu gestartet.',
     'The bot was deleted': 'Dieser Bot wurde gelöscht.',

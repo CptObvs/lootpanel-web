@@ -10,6 +10,7 @@ import { InstanceSetup } from './instance-setup';
 import { PointsSummary } from './points-summary';
 import { PowerSwitch } from './power-switch';
 import { StatusBadge } from './status-badge';
+import { SteamSummary } from './steam-summary';
 import { TimeLeft } from './time-left';
 
 /** A bot in one line. Only what the user has to do takes more space. */
@@ -25,6 +26,7 @@ import { TimeLeft } from './time-left';
     PowerSwitch,
     RouterLink,
     StatusBadge,
+    SteamSummary,
     TimeLeft,
   ],
   host: { class: 'relative block px-4 py-3 transition-colors duration-150 hover:bg-raised/50' },
@@ -60,6 +62,8 @@ import { TimeLeft } from './time-left';
           <app-drops-summary size="row" [instance]="instance()" />
         } @else if (info().hasStoreLogins) {
           <app-games-summary size="row" [instance]="instance()" />
+        } @else if (info().hasSteamCards) {
+          <app-steam-summary size="row" [instance]="instance()" />
         }
       </div>
       <app-power-switch class="relative" [instance]="instance()" />

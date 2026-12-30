@@ -303,7 +303,13 @@
     --tile: #101411;
   }
 
-  .slot:is(.tint-twitch, .tint-kick) {
+  .tint-steam {
+    --tint: #66c0f4;
+    --logo: #ffffff;
+    --tile: #1b2838;
+  }
+
+  .slot:is(.tint-twitch, .tint-kick, .tint-steam) {
     @apply border-transparent;
     background: var(--tile);
   }

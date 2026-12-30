@@ -12,6 +12,7 @@ import { PowerSwitch } from './power-switch';
 import { BotPicture } from './bot-picture';
 import { StatusBadge } from './status-badge';
 import { TimeLeft } from './time-left';
+import { SteamSummary } from './steam-summary';
 import { UptimeTimer } from './uptime-timer';
 
 @Component({
@@ -27,6 +28,7 @@ import { UptimeTimer } from './uptime-timer';
     RouterLink,
     BotPicture,
     StatusBadge,
+    SteamSummary,
     TimeLeft,
     UptimeTimer,
   ],

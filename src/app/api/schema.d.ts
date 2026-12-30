@@ -148,6 +148,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/steam/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['resumeSteam'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/instances/{id}/steam/pause': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['pauseSteam'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/instances/{id}/steam/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['startSteamLogin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/start': {
     parameters: {
       query?: never;
@@ -676,6 +724,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/steam/games': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getSteamGames'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/stats': {
     parameters: {
       query?: never;
@@ -1170,6 +1234,8 @@ export interface components {
     /** @enum {string} */
     DropsOrder: 'ending_soonest' | 'lowest_availability';
     /** @enum {string} */
+    FarmingOrder: 'most_cards' | 'fewest_cards' | 'most_played' | 'least_played';
+    /** @enum {string} */
     GameStore:
       | 'epic'
       | 'prime'
@@ -1194,6 +1260,9 @@ export interface components {
       activation_url: string | null;
       kick_login: components['schemas']['KickLogin'] | null;
       streamers: string[];
+      steam_state: components['schemas']['SteamState'] | null;
+      steam_login: string | null;
+      steam_settings: components['schemas']['SteamSettings'] | null;
       games: string[];
       skip_games: boolean | null;
       drops_order: components['schemas']['DropsOrder'] | null;
@@ -1241,6 +1310,24 @@ export interface components {
       bet_min_balance: number;
       bet_max_users: number | null;
     };
+    SteamSettings: {
+      farming_order: components['schemas']['FarmingOrder'];
+      skip_refundable: boolean;
+      skip_unplayed: boolean;
+      show_online: boolean;
+      cards_at_once: boolean;
+    };
+    SteamState: {
+      signed_in: boolean;
+      qr_url: string | null;
+      farming: string[];
+      paused: boolean;
+      account_in_use: boolean;
+      /** Format: int32 */
+      cards_left: number;
+      /** Format: int32 */
+      hours_left: number;
+    };
     StoreLogin: {
       store: components['schemas']['GameStore'];
       state: components['schemas']['LoginState'];
@@ -1282,6 +1369,7 @@ export interface components {
       twitch_username?: string;
       streamers?: string[];
       stores?: components['schemas']['GameStore'][];
+      steam_login?: string;
     };
     UiSessionResponse: {
       url: string;
@@ -1406,6 +1494,7 @@ export interface components {
       drops_only?: boolean;
       points_settings?: components['schemas']['PointsSettings'];
       claim_settings?: components['schemas']['ClaimSettings'];
+      steam_settings?: components['schemas']['SteamSettings'];
     };
     UpdateRoleRequest: {
       role: components['schemas']['UserRole'];
@@ -1447,6 +1536,16 @@ export interface components {
       points: number;
       /** Format: int32 */
       xp: number;
+    };
+    SteamGame: {
+      /** Format: int64 */
+      app_id: number;
+      name: string;
+      /** Format: int32 */
+      cards_left: number;
+      /** Format: int32 */
+      cards_collected: number;
+      cover: string;
     };
     InstanceStats: {
       /** Format: double */
@@ -1968,6 +2067,72 @@ export interface operations {
     responses: {
       /** @description Accepted */
       202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  resumeSteam: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  pauseSteam: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  startSteamLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown;
         };
@@ -2828,6 +2993,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['LeaderboardEntry'][];
+        };
+      };
+    };
+  };
+  getSteamGames: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SteamGame'][];
         };
       };
     };

@@ -13,11 +13,13 @@ export type ClaimSettings = components['schemas']['ClaimSettings'];
 /** A game with the bot that found it. */
 export type FoundGame = FreeGame & { instance_id: string };
 export type KickLogin = components['schemas']['KickLogin'];
+export type SteamSettings = components['schemas']['SteamSettings'];
+export type SteamGame = components['schemas']['SteamGame'];
 export type LoginState = components['schemas']['LoginState'];
 export type FreeGames = components['schemas']['FreeGamesResponse'];
 
 type BotType = keyof Messages['bots'];
-export type Tint = 'gold' | 'violet' | 'mint' | 'sky' | 'twitch' | 'kick';
+export type Tint = 'gold' | 'violet' | 'mint' | 'sky' | 'twitch' | 'kick' | 'steam';
 /** Where the bots collect something. */
 export type Platform = keyof Messages['platforms'];
 
@@ -35,6 +37,8 @@ interface BotTypeStyle {
   hasDrops?: boolean;
   /** The user can choose the games on Kick. */
   hasKickGames?: boolean;
+  /** It collects trading cards on Steam. */
+  hasSteamCards?: boolean;
   /** The user logs in to several stores, one after the other, with the help of a page of its own. */
   hasStoreLogins?: boolean;
 }
@@ -73,6 +77,13 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     tint: 'sky',
     hasStoreLogins: true,
   },
+  SteamCardFarmer: {
+    homepage: 'https://github.com/JustArchiNET/ArchiSteamFarm',
+    platform: 'steam',
+    sprite: 'cards',
+    tint: 'steam',
+    hasSteamCards: true,
+  },
 };
 
 export interface BotTypeInfo extends BotTypeStyle {
@@ -107,7 +118,7 @@ export function botTypeInfo(type: string): BotTypeInfo {
 }
 
 export const BOT_TYPE_NAMES: string[] = Object.keys(BOT_TYPES);
-export const PLATFORMS: Platform[] = ['twitch', 'kick', 'games'];
+export const PLATFORMS: Platform[] = ['twitch', 'kick', 'games', 'steam'];
 
 /** The first one is what most users want. */
 export const typesOf = (platform: Platform): string[] =>

@@ -6,6 +6,7 @@ import { request } from '../api/request';
 import type { components } from '../api/schema';
 import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
+type SteamGame = components['schemas']['SteamGame'];
 type Points = components['schemas']['PointsResponse'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
 type EpicGames = components['schemas']['EpicGames'];
@@ -15,6 +16,7 @@ export type ChatMessage = components['schemas']['ChatMessage'];
 export type Chest = components['schemas']['ChestResponse'];
 export type InstanceStats = components['schemas']['InstanceStats'];
 
+export type SteamAction = 'login' | 'pause' | 'resume';
 export type InstanceAction = 'start' | 'stop' | 'restart';
 
 export type ServerUpdate =
@@ -114,6 +116,15 @@ export class InstancesService {
 
   kickGames(id: string): Promise<string[]> {
     return request(api.GET('/instances/{id}/kick/games', path(id)));
+  }
+
+  /** Log the bot in with the Steam app, or let the owner play in peace. */
+  controlSteam(id: string, action: SteamAction): Promise<Instance> {
+    return request(api.POST(`/instances/{id}/steam/${action}`, path(id)));
+  }
+
+  steamGames(id: string): Promise<SteamGame[]> {
+    return request(api.GET('/instances/{id}/steam/games', path(id)));
   }
 
   /** What the bots of all users have collected. */

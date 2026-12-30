@@ -32,7 +32,7 @@
 } @else if (list.error()) {
   <app-error-view [message]="list.error()" />
 } @else if (list.own().length === 0) {
-  <div class="grid gap-5 sm:grid-cols-3">
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
     @for (platform of platforms; track platform) {
       <app-bot-offer
         [platform]="platform"

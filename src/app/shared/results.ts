@@ -49,6 +49,10 @@ export const injectDrops = (id: Signal<string>) =>
 export const injectKickGames = (id: Signal<string>) =>
   injectResults(id, (service, bot) => service.kickGames(bot));
 
+/** Games with trading cards that a Steam bot has found. */
+export const injectSteamGames = (id: Signal<string>) =>
+  injectResults(id, (service, bot) => once(`steam ${bot}`, () => service.steamGames(bot)));
+
 /** The games and store accounts of some bots. */
 export function injectFreeGames(instanceIds: Signal<string[]>) {
   // As text, because a new array with the same ids is no reason to load again.

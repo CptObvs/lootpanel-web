@@ -34,7 +34,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
         <h2 id="create-title" class="panel-title text-lg">{{ t().twitch.new }}</h2>
 
         <div
-          class="grid grid-cols-3 gap-3"
+          class="grid grid-cols-2 gap-3 sm:grid-cols-4"
           role="radiogroup"
           [attr.aria-label]="t().twitch.platform"
         >
@@ -121,6 +121,26 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           <app-store-picker [(selected)]="stores" />
         }
 
+        @if (chosen().hasSteamCards) {
+          <div>
+            <label for="steam-login" class="field-label">{{ t().steam.accountName }}</label>
+            <input
+              id="steam-login"
+              type="text"
+              autocapitalize="none"
+              autocomplete="off"
+              aria-describedby="steam-hint"
+              [formField]="form.steamLogin"
+              class="field"
+            />
+            <p id="steam-hint" class="mt-1 text-xs text-muted">{{ t().steam.accountHint }}</p>
+          </div>
+          <label class="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" class="mt-0.5 size-4 shrink-0" [formField]="form.knowsRisk" />
+            <span>{{ t().steam.risk }}</span>
+          </label>
+        }
+
         @if (validationError() || error()) {
           <p class="text-sm break-words text-bad" role="alert">
             {{ validationError() || error() }}
@@ -155,6 +175,8 @@ export class CreateInstanceDialog {
       minerType: this.type(),
       twitchUsername: '',
       streamers: [] as string[],
+      steamLogin: '',
+      knowsRisk: false,
     })),
     { submission: { action: async () => this.create() } },
   );
@@ -178,13 +200,18 @@ export class CreateInstanceDialog {
 
   private create(): void {
     this.validationError.set('');
-    const { minerType, streamers, twitchUsername } = this.form().value();
+    const { minerType, streamers, twitchUsername, steamLogin, knowsRisk } = this.form().value();
     const body: InstanceCreate = { miner_type: minerType };
-    const { hasStreamers, hasStoreLogins } = botTypeInfo(minerType);
+    const { hasStreamers, hasSteamCards, hasStoreLogins } = botTypeInfo(minerType);
 
     if (hasStoreLogins) {
       if (this.stores().length === 0) return this.validationError.set(t().games.chooseStore);
       body.stores = this.stores();
+    }
+    if (hasSteamCards) {
+      body.steam_login = steamLogin.trim();
+      if (!body.steam_login) return this.validationError.set(t().steam.accountMissing);
+      if (!knowsRisk) return this.validationError.set(t().steam.riskMissing);
     }
     if (hasStreamers) {
       const username = toTwitchName(twitchUsername);

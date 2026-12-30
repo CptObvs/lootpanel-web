@@ -4,7 +4,12 @@ import { t } from './i18n/i18n';
 import { catchError, EMPTY, from, Subject, switchMap } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { AdminService } from './admin.service';
-import { type InstanceAction, InstancesService, type ServerUpdate } from './instances.service';
+import {
+  type InstanceAction,
+  InstancesService,
+  type ServerUpdate,
+  type SteamAction,
+} from './instances.service';
 import { trackLoading } from './loading';
 import type { GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 import { ToastService } from './toast.service';
@@ -136,6 +141,14 @@ export class InstanceList {
 
   startKickLogin(id: string): void {
     this.run(id, () => this.instancesService.startKickLogin(id), this.replaceUnlessChanged(id));
+  }
+
+  controlSteam(id: string, action: SteamAction): void {
+    this.run(
+      id,
+      () => this.instancesService.controlSteam(id, action),
+      this.replaceUnlessChanged(id),
+    );
   }
 
   setKickToken(id: string, token: string): void {

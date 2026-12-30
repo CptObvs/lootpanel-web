@@ -94,6 +94,24 @@ kGGBBBBBBBBBBGGk
 ..ksssssSsSsSk..
 ..kSSSSSSSSSSk..
 ...kkkkkkkkkk...`,
+  /** Trading cards */
+  cards: `
+................
+.....kkkkkkkkkk.
+.....kvvvvvvvVk.
+.....kvvvvvvvVk.
+.kkkkkkkkkkvvVk.
+.kwwwwwwwwkvvVk.
+.kwssssssskvvVk.
+.kwsswwsswkvvVk.
+.kwswggwswkvvVk.
+.kwswggwswkvvVk.
+.kwsswwsswkvvVk.
+.kwssssssskvVVk.
+.kwwwwwwwwkkkkk.
+.kwllllllwk.....
+.kkkkkkkkkk.....
+................`,
   /** First place */
   crown: `
 ................

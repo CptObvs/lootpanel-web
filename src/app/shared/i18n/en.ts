@@ -61,6 +61,7 @@ export const en = {
     twitch: { name: 'Twitch', offers: 'Channel points and drops' },
     kick: { name: 'Kick', offers: 'Drops' },
     games: { name: 'Free games', offers: 'From Epic, GOG and more' },
+    steam: { name: 'Steam', offers: 'Trading cards' },
   },
   bots: {
     TwitchPointsMiner: {
@@ -88,6 +89,12 @@ export const en = {
       description: 'Claims games while they are free.',
       firstSteps: ['Click “Log in”', 'Sign in to each store, then the bot starts by itself'],
       uiLabel: 'Log in',
+    },
+    SteamCardFarmer: {
+      label: 'Steam cards',
+      description: 'Collects Steam trading cards without you playing.',
+      firstSteps: ['In about half a minute the Steam login appears here.'],
+      uiLabel: '',
     },
   },
   status: {
@@ -293,6 +300,63 @@ export const en = {
     dropsOnly: 'Only run while there are drops',
     dropsOnlyHint: 'Starts and stops by itself.',
     suggestions: 'Have drops now:',
+  },
+  steam: {
+    accountName: 'Your Steam account name',
+    accountHint:
+      'What you log in with, not your profile name. LootPanel never needs your password.',
+    accountMissing: 'Enter your Steam account name.',
+    risk: 'Steam forbids bots. Bans are rare, but possible. I understand the risk.',
+    riskMissing: 'Confirm the risk first.',
+    login: 'Log in to Steam',
+    loginHint: 'You need the Steam app and have to be logged in there.',
+    loginOfOwner: 'Waits for the Steam login of its owner',
+    showCode: 'Show QR code',
+    qrCode: 'QR code for the Steam login',
+    scan: (account: string) =>
+      `Scan it in the Steam app under Steam Guard, logged in as ${account}.`,
+    onThisPhone: 'Open the Steam app on this device',
+    ofCards: (total: number) => `of ${total} cards`,
+    farming: (game: string, others: number, hours: number) =>
+      `${game}${others > 0 ? ` and ${others} more` : ''}${hours > 0 ? `, about ${hours} h left` : ''}`,
+    paused: 'Paused',
+    accountInUse: 'Waits because the account is in use',
+    nothingLeft: 'No cards left for now',
+    pause: 'Pause',
+    resume: 'Resume',
+    pauseHint: 'For playing. Lasts until you resume it or the bot restarts.',
+    games: 'Games with cards',
+    noGames: 'Games with cards appear here as soon as the bot finds some.',
+    running: 'Running',
+    cards: (left: number, collected: number) =>
+      [left > 0 && `${left} left`, collected > 0 && `${collected} collected`]
+        .filter(Boolean)
+        .join(', ') || 'Done',
+    allOn: 'All on',
+    allOff: 'All off',
+    newGames: 'Add new games automatically',
+    order: 'What first?',
+    orders: {
+      most_cards: 'Most cards',
+      fewest_cards: 'Fewest cards',
+      most_played: 'Most played',
+      least_played: 'Least played',
+    },
+    options: {
+      skip_refundable: {
+        label: 'Protect refunds',
+        hint: 'Leaves out new games as long as you can return them.',
+      },
+      skip_unplayed: {
+        label: 'Skip unplayed games',
+        hint: 'Games without playtime stay untouched.',
+      },
+      show_online: { label: 'Appear online', hint: 'Friends then see you in the game.' },
+      cards_at_once: {
+        label: 'Cards drop at once',
+        hint: 'Only for old accounts without refunds. Otherwise it gets slower.',
+      },
+    },
   },
   epic: {
     freeUntil: (date: string) => `Free at Epic until ${date}`,

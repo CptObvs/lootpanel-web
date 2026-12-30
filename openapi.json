@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.0.0" },
+  "info": { "title": "LootPanel", "version": "1.1.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -213,6 +213,57 @@
         "responses": {
           "202": {
             "description": "Accepted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/steam/resume": {
+      "post": {
+        "tags": ["Steam"],
+        "operationId": "resumeSteam",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/steam/pause": {
+      "post": {
+        "tags": ["Steam"],
+        "operationId": "pauseSteam",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/steam/login": {
+      "post": {
+        "tags": ["Steam"],
+        "operationId": "startSteamLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
             }
@@ -877,6 +928,25 @@
         }
       }
     },
+    "/instances/{id}/steam/games": {
+      "get": {
+        "tags": ["Steam"],
+        "operationId": "getSteamGames",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SteamGame" } }
+              }
+            }
+          }
+        }
+      }
+    },
     "/instances/{id}/stats": {
       "get": {
         "tags": ["Bots"],
@@ -1373,6 +1443,10 @@
         ]
       },
       "DropsOrder": { "type": "string", "enum": ["ending_soonest", "lowest_availability"] },
+      "FarmingOrder": {
+        "type": "string",
+        "enum": ["most_cards", "fewest_cards", "most_played", "least_played"]
+      },
       "GameStore": {
         "type": "string",
         "enum": [
@@ -1404,6 +1478,13 @@
             "anyOf": [{ "$ref": "#/components/schemas/KickLogin" }, { "type": "null" }]
           },
           "streamers": { "type": "array", "items": { "type": "string" } },
+          "steam_state": {
+            "anyOf": [{ "$ref": "#/components/schemas/SteamState" }, { "type": "null" }]
+          },
+          "steam_login": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "steam_settings": {
+            "anyOf": [{ "$ref": "#/components/schemas/SteamSettings" }, { "type": "null" }]
+          },
           "games": { "type": "array", "items": { "type": "string" } },
           "skip_games": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
           "drops_order": {
@@ -1469,6 +1550,9 @@
           "shortest_interval_hours",
           "skip_games",
           "status",
+          "steam_login",
+          "steam_settings",
+          "steam_state",
           "store_logins",
           "stores",
           "streamers",
@@ -1539,6 +1623,42 @@
           "join_chat",
           "predictions",
           "priority"
+        ]
+      },
+      "SteamSettings": {
+        "properties": {
+          "farming_order": { "$ref": "#/components/schemas/FarmingOrder" },
+          "skip_refundable": { "type": "boolean" },
+          "skip_unplayed": { "type": "boolean" },
+          "show_online": { "type": "boolean" },
+          "cards_at_once": { "type": "boolean" }
+        },
+        "required": [
+          "cards_at_once",
+          "farming_order",
+          "show_online",
+          "skip_refundable",
+          "skip_unplayed"
+        ]
+      },
+      "SteamState": {
+        "properties": {
+          "signed_in": { "type": "boolean" },
+          "qr_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "farming": { "type": "array", "items": { "type": "string" } },
+          "paused": { "type": "boolean" },
+          "account_in_use": { "type": "boolean" },
+          "cards_left": { "type": "integer", "format": "int32" },
+          "hours_left": { "type": "integer", "format": "int32" }
+        },
+        "required": [
+          "account_in_use",
+          "cards_left",
+          "farming",
+          "hours_left",
+          "paused",
+          "qr_url",
+          "signed_in"
         ]
       },
       "StoreLogin": {
@@ -1641,7 +1761,8 @@
             "items": { "$ref": "#/components/schemas/GameStore" },
             "maxItems": 2147483647,
             "minItems": 1
-          }
+          },
+          "steam_login": { "type": "string", "pattern": "[A-Za-z0-9_.@+-]{2,64}" }
         },
         "required": ["miner_type"]
       },
@@ -1837,14 +1958,15 @@
           "games": {
             "type": "array",
             "items": { "type": "string", "maxLength": 100, "minLength": 0 },
-            "maxItems": 100,
+            "maxItems": 1000,
             "minItems": 0
           },
           "skip_games": { "type": "boolean" },
           "drops_order": { "$ref": "#/components/schemas/DropsOrder" },
           "drops_only": { "type": "boolean" },
           "points_settings": { "$ref": "#/components/schemas/PointsSettings" },
-          "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" }
+          "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" },
+          "steam_settings": { "$ref": "#/components/schemas/SteamSettings" }
         }
       },
       "UpdateRoleRequest": {
@@ -1903,6 +2025,16 @@
           "xp": { "type": "integer", "format": "int32" }
         },
         "required": ["drops", "games", "points", "xp"]
+      },
+      "SteamGame": {
+        "properties": {
+          "app_id": { "type": "integer", "format": "int64" },
+          "name": { "type": "string" },
+          "cards_left": { "type": "integer", "format": "int32" },
+          "cards_collected": { "type": "integer", "format": "int32" },
+          "cover": { "type": "string" }
+        },
+        "required": ["app_id", "cards_collected", "cards_left", "cover", "name"]
       },
       "InstanceStats": {
         "properties": {
