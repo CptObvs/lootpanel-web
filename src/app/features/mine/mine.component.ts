@@ -3,7 +3,7 @@ import { CommunityTabs } from '../../shared/components/community-tabs';
 import { ErrorView } from '../../shared/components/error-view';
 import { LoadingView } from '../../shared/components/loading-view';
 import { PageHeader } from '../../shared/components/page-header';
-import { Sprite } from '../../shared/components/sprite';
+import { UserName } from '../../shared/components/user-name';
 import { t } from '../../shared/i18n/i18n';
 import { formatShort } from '../../shared/numbers';
 import { ToastService } from '../../shared/toast.service';
@@ -26,7 +26,7 @@ const SHOWS_STARS_FROM = 10;
     MineShop,
     MineStars,
     PageHeader,
-    Sprite,
+    UserName,
   ],
   providers: [MineGame],
   template: `
@@ -53,10 +53,7 @@ const SHOWS_STARS_FROM = 10;
               <ol class="mt-2 space-y-1.5 text-sm">
                 @for (score of mine.best; track score.username) {
                   <li class="flex items-center gap-2">
-                    <span class="min-w-0 truncate">{{ score.username }}</span>
-                    @if (score.flair; as flair) {
-                      <app-sprite class="size-4 shrink-0" [name]="flair" />
-                    }
+                    <app-user-name [user]="score" />
                     <span class="ml-auto shrink-0 text-muted tabular-nums">{{
                       t().mine.chest(score.depth)
                     }}</span>

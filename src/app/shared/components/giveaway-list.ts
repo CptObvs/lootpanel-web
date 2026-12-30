@@ -12,7 +12,7 @@ const REFRESH_MS = 30 * 60_000;
 const INITIAL_COUNT = 10;
 const KINDS: Giveaway['kind'][] = ['game', 'extra'];
 
-/** What all stores give away now, for everyone without a bot for it. Hidden while nobody knows. */
+/** What all stores give away now, also where no bot goes. Hidden while nobody knows. */
 @Component({
   selector: 'app-giveaway-list',
   imports: [Button, FoldedPanel, Icon],

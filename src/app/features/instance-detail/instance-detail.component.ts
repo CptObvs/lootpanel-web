@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   Component,
@@ -54,6 +55,7 @@ import { StoresSetting } from './components/stores-setting';
 @Component({
   selector: 'app-instance-detail',
   imports: [
+    NgTemplateOutlet,
     Button,
     ClaimSettingsForm,
     Console,

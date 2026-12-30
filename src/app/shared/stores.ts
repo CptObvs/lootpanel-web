@@ -54,7 +54,7 @@ const STORES: Record<GameStore, StoreStyle> = {
 };
 
 export const ALL_STORES = Object.keys(STORES) as GameStore[];
-/** The others need an account that few people have. Same as in the backend. */
+/** Where LootPanel claims games for now. The others are only there for bots that already use them. */
 export const DEFAULT_STORES: GameStore[] = ['epic', 'prime', 'gog', 'steam'];
 
 export const storeStyle = (store: GameStore): StoreStyle => STORES[store];

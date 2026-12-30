@@ -8,6 +8,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { type BlackjackRound, CasinoService } from '../../../shared/casino.service';
 import { Button } from '../../../shared/components/button';
@@ -17,12 +18,15 @@ import { trackLoading } from '../../../shared/loading';
 import { formatNumber } from '../../../shared/numbers';
 import { ToastService } from '../../../shared/toast.service';
 import { ChipChoice } from './chip-choice';
+import { playSound } from '../sounds';
+import { celebrate } from '../wins';
 import { PlayingCard } from './playing-card';
+import { WinBanner } from './win-banner';
 
 /** One round after the other against the dealer. An open round is still there after a reload. */
 @Component({
   selector: 'app-blackjack-table',
-  imports: [Button, ChipChoice, PlayingCard, Sprite],
+  imports: [Button, ChipChoice, PlayingCard, Sprite, WinBanner],
   host: { class: 'block' },
   template: `
     @if (round(); as round) {
@@ -41,26 +45,28 @@ import { PlayingCard } from './playing-card';
           </section>
         }
       </div>
-      <p class="flex min-h-12 items-center justify-center gap-2 px-4 text-sm" role="status">
+      <div #outcome class="flex h-16 items-center justify-center gap-3 px-4 text-sm" role="status">
         @if (round.result; as result) {
-          <span class="font-semibold" [class]="colors[result]">{{
+          <span class="text-base font-bold" [class]="colors[result]">{{
             t().casino.results[result]
           }}</span>
-          @if (round.won > 0) {
-            <span class="text-muted">{{ t().casino.won(formatNumber(round.won)) }}</span>
+          @if (round.won > round.bet) {
+            <app-win-banner [gain]="round.won - round.bet" />
+          } @else if (round.won === 0) {
+            <span class="text-muted">{{ t().casino.lost(formatNumber(round.bet)) }}</span>
           }
         } @else {
           <span class="text-muted">{{ t().casino.yourBet(formatNumber(round.bet)) }}</span>
           <span class="sr-only">{{ t().casino.yourTotal(round.player_total) }}</span>
         }
-      </p>
+      </div>
     } @else {
       <div class="grid justify-items-center gap-3 bg-canvas px-4 py-10 text-center shadow-groove">
         <app-sprite class="size-16" name="cards" />
         <p class="max-w-sm text-sm text-muted">{{ t().casino.blackjackRules }}</p>
       </div>
     }
-    <div class="flex flex-wrap items-center gap-3 border-t border-line p-4">
+    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line p-4">
       @if (isOpen()) {
         <app-button
           variant="ghost"
@@ -106,9 +112,12 @@ export class BlackjackTable {
   readonly coins = input.required<number>();
   readonly round = input.required<BlackjackRound | null>();
   readonly played = output<BlackjackRound>();
+  /** Where the user has won something. */
+  readonly won = output<Element>();
   /** The table may no longer show what the server knows. */
   readonly failed = output();
 
+  private readonly outcome = viewChild<ElementRef<HTMLElement>>('outcome');
   protected readonly chip = signal(5);
   protected readonly busy = signal(false);
   protected readonly isOpen = computed(() => this.round()?.result === null);
@@ -129,7 +138,11 @@ export class BlackjackTable {
   protected play(move: Promise<BlackjackRound>): void {
     trackLoading(this.busy, move)
       .then(
-        (round) => this.played.emit(round),
+        (round) => {
+          this.played.emit(round);
+          playSound('card');
+          if (round.result) afterNextRender(() => this.finish(round), { injector: this.injector });
+        },
         (error: Error) => {
           this.toast.showError(error);
           this.failed.emit();
@@ -137,6 +150,13 @@ export class BlackjackTable {
       )
       // The buttons change with the round, so the keyboard would lose its place.
       .finally(() => afterNextRender(() => this.focusMainButton(), { injector: this.injector }));
+  }
+
+  private finish({ won, bet }: BlackjackRound): void {
+    const outcome = this.outcome()?.nativeElement;
+    if (!outcome) return;
+    celebrate(won - bet, outcome);
+    if (won > bet) this.won.emit(outcome);
   }
 
   private focusMainButton(): void {

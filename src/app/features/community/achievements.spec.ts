@@ -8,6 +8,7 @@ describe('achievementsOf', () => {
       user_id: '1',
       username: 'mira',
       flair: null,
+      name_color: null,
       level: { number: 1, starts_at: 0, ends_at: 100 },
       total: loot,
       last_thirty_days: loot,

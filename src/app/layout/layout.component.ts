@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { PushService } from '../core/push.service';
 import { AccountRequestsService } from '../shared/account-requests.service';
-import { APP_NAME } from '../shared/app-name';
+import { APP_NAME, APP_VERSION, RELEASE_URL } from '../shared/app-name';
 import { needsAttention } from '../shared/attention';
 import { Chat } from '../shared/chat';
 import { CodesService } from '../shared/codes.service';
@@ -15,6 +15,7 @@ import { Sprite } from '../shared/components/sprite';
 import { t } from '../shared/i18n/i18n';
 import { InstanceList } from '../shared/instance-list';
 import { pollWhileVisible } from '../shared/polling';
+import { RouletteRound } from '../shared/roulette-round';
 import { ToastService } from '../shared/toast.service';
 import { UpdatesService } from '../shared/updates.service';
 import { ADMIN_PATH, BOTS_PATH, COMMUNITY_PATH, NAVIGATION } from './navigation';
@@ -24,7 +25,7 @@ const REQUESTS_REFRESH_MS = 300_000;
 @Component({
   selector: 'app-layout',
   imports: [Button, Glyph, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
-  providers: [Chat, InstanceList],
+  providers: [Chat, InstanceList, RouletteRound],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
@@ -40,6 +41,8 @@ export class LayoutComponent {
 
   protected readonly t = t;
   protected readonly appName = APP_NAME;
+  protected readonly version = APP_VERSION;
+  protected readonly releaseUrl = RELEASE_URL;
   protected readonly navigation = computed(() =>
     NAVIGATION.filter((item) => !item.permission || this.auth.can(item.permission)).map((item) => ({
       ...item,

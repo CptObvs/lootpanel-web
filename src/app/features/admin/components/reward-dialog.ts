@@ -51,10 +51,12 @@ const MAX_KEY_LENGTH = 500;
               type="number"
               class="field"
               required
-              min="1"
+              min="0"
               max="1000000"
               value="500"
+              aria-describedby="reward-price-hint"
             />
+            <p id="reward-price-hint" class="mt-1 text-xs text-muted">{{ t().shop.priceHint }}</p>
           </div>
         }
         <div>

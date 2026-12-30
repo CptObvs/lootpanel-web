@@ -64,6 +64,13 @@
     (close)="limitsOf.set(null)"
   />
 }
+@if (giftFor(); as user) {
+  <app-gift-dialog
+    [user]="user"
+    (given)="giftFor.set(null); giveCoins(user, $event)"
+    (close)="giftFor.set(null)"
+  />
+}
 @if (newPassword(); as created) {
   <app-new-password-dialog
     [username]="created.username"

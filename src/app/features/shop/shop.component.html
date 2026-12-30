@@ -4,6 +4,33 @@
   <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
     <div class="min-w-0 space-y-5">
       <section class="panel">
+        <h2 class="panel-title p-4">{{ t().shop.extras }}</h2>
+        <ul class="divide-y divide-line border-t border-line">
+          @for (item of value.extras; track item.extra) {
+            @let texts = t().shop.extraTexts[item.extra];
+            <li class="flex items-center gap-3 p-4">
+              <app-sprite class="size-10 shrink-0" [name]="extraSprites[item.extra]" />
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold">
+                  {{ texts.name }}
+                  @if (item.left) {
+                    <span class="tag ml-1">{{ t().shop.shieldsLeft(item.left) }}</span>
+                  }
+                </p>
+                <p class="text-xs text-muted">{{ texts.text }}</p>
+              </div>
+              <app-button
+                variant="secondary"
+                [disabled]="item.price > value.coins || busy()"
+                (click)="buyingExtra.set(item)"
+                ><app-sprite class="size-4" name="coin" />{{ formatNumber(item.price)
+                }}<span class="sr-only">{{ t().shop.buyNamed(texts.name) }}</span></app-button
+              >
+            </li>
+          }
+        </ul>
+      </section>
+      <section class="panel">
         <div class="flex flex-wrap items-center gap-2 p-4">
           <h2 class="panel-title mr-auto">{{ t().shop.rewards }}</h2>
           <app-button variant="secondary" (click)="offering.set(true)"
@@ -28,7 +55,8 @@
                   variant="secondary"
                   [disabled]="reward.price > value.coins || busy()"
                   (click)="buying.set(reward)"
-                  ><app-sprite class="size-4" name="coin" />{{ formatNumber(reward.price)
+                  ><app-sprite class="size-4" name="coin" />{{
+                    reward.price > 0 ? formatNumber(reward.price) : t().shop.free
                   }}<span class="sr-only">{{ t().shop.buyNamed(reward.title) }}</span></app-button
                 >
               }
@@ -62,12 +90,12 @@
         </section>
       }
     </div>
-    <div class="space-y-5">
-      <section class="panel flex items-center gap-3 p-4">
+    <div class="contents lg:grid lg:gap-5">
+      <section class="panel flex max-lg:order-first items-center gap-3 p-4">
         <app-sprite class="size-12 shrink-0" name="coin" />
         <div>
           <h2 class="text-xs text-muted">{{ t().casino.yourCoins }}</h2>
-          <p class="font-pixel text-3xl leading-none tabular-nums" role="status">
+          <p class="text-3xl leading-none font-extrabold tabular-nums" role="status">
             {{ formatNumber(value.coins) }}
           </p>
         </div>
@@ -85,11 +113,37 @@
                 class="dig-closed grid w-full justify-items-center gap-1 rounded-md px-1 py-2 text-xs font-semibold tabular-nums aria-pressed:border-brand aria-pressed:bg-brand/15"
                 [disabled]="busy() || (!item.owned && item.price > value.coins)"
                 [attr.aria-pressed]="item.owned ? value.wearing === item.flair : null"
-                [attr.aria-label]="t().shop.flairNames[item.flair] + ', ' + flairState(item, value)"
+                [attr.aria-label]="
+                  t().shop.flairNames[item.flair] +
+                  ', ' +
+                  stateOf(item, value.wearing === item.flair)
+                "
                 (click)="useFlair(item, value.wearing)"
               >
                 <app-sprite class="size-9" [name]="item.flair" />
-                {{ flairState(item, value) }}
+                {{ stateOf(item, value.wearing === item.flair) }}
+              </button>
+            </li>
+          }
+        </ul>
+        <h3 class="border-t border-line px-4 pt-4 text-sm font-semibold">
+          {{ t().shop.nameColors }}
+        </h3>
+        <ul class="space-y-2 p-4 pt-3">
+          @for (item of value.name_colors; track item.color) {
+            <li>
+              <button
+                type="button"
+                class="dig-closed flex h-10 w-full items-center justify-between gap-3 rounded-md px-3 text-sm tabular-nums aria-pressed:border-brand aria-pressed:bg-brand/15 pointer-coarse:h-11"
+                [disabled]="busy() || (!item.owned && item.price > value.coins)"
+                [attr.aria-pressed]="item.owned ? value.name_color === item.color : null"
+                (click)="useNameColor(item, value.name_color)"
+              >
+                <span [class]="'truncate font-bold name-' + item.color">{{ username() }}</span>
+                <span class="sr-only">{{ t().shop.colorNames[item.color] }}</span>
+                <span class="shrink-0 text-xs font-semibold">{{
+                  stateOf(item, value.name_color === item.color)
+                }}</span>
               </button>
             </li>
           }
@@ -105,8 +159,8 @@
 @if (buying(); as reward) {
   <app-confirm-dialog
     [title]="t().shop.buyTitle(reward.title)"
-    [message]="t().shop.buyText(formatNumber(reward.price))"
-    [action]="t().shop.buy"
+    [message]="reward.price > 0 ? t().shop.buyText(formatNumber(reward.price)) : t().shop.freeText"
+    [action]="reward.price > 0 ? t().shop.buy : t().shop.take"
     variant="primary"
     (confirmed)="buy(reward)"
     (close)="buying.set(null)"
@@ -122,6 +176,34 @@
     (close)="buyingFlair.set(null)"
   />
 }
+@if (buyingColor(); as item) {
+  <app-confirm-dialog
+    [title]="t().shop.buyTitle(t().shop.colorNames[item.color])"
+    [message]="t().shop.flairPrice(formatNumber(item.price))"
+    [action]="t().shop.buy"
+    variant="primary"
+    (confirmed)="buyNameColor(item.color)"
+    (close)="buyingColor.set(null)"
+  />
+}
+@if (buyingExtra(); as item) {
+  @if (item.extra === 'megaphone') {
+    <app-megaphone-dialog
+      [price]="item.price"
+      (sent)="bought(t().shop.shouted)"
+      (close)="buyingExtra.set(null)"
+    />
+  } @else {
+    <app-confirm-dialog
+      [title]="t().shop.buyTitle(t().shop.extraTexts[item.extra].name)"
+      [message]="t().shop.flairPrice(formatNumber(item.price))"
+      [action]="t().shop.buy"
+      variant="primary"
+      (confirmed)="buyExtra(item.extra)"
+      (close)="buyingExtra.set(null)"
+    />
+  }
+}
 @if (offering()) {
-  <app-offer-dialog (offered)="showOffer()" (close)="offering.set(false)" />
+  <app-offer-dialog (offered)="bought(t().shop.offered)" (close)="offering.set(false)" />
 }

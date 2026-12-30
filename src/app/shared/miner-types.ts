@@ -33,8 +33,8 @@ interface BotTypeStyle {
   tint: Tint;
   /** It collects the channel points of streamers. */
   hasStreamers?: boolean;
-  /** Pictures of what it collects, to tell it from other bots of the same platform. */
-  collects?: SpriteName[];
+  /** Pictures of what it collects. */
+  collects: SpriteName[];
   hasDrops?: boolean;
   /** The user can choose the games on Kick. */
   hasKickGames?: boolean;
@@ -70,6 +70,7 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     tint: 'kick',
     hasDrops: true,
     hasKickGames: true,
+    collects: ['parachute'],
   },
   GamesClaimer: {
     homepage: 'https://github.com/P-Adamiec/Free-Games-Claimer-Remaster',
@@ -77,6 +78,7 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     sprite: 'handheld',
     tint: 'sky',
     hasStoreLogins: true,
+    collects: ['handheld'],
   },
   SteamCardFarmer: {
     homepage: 'https://github.com/JustArchiNET/ArchiSteamFarm',
@@ -84,14 +86,15 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     sprite: 'cards',
     tint: 'steam',
     hasSteamCards: true,
+    collects: ['cards'],
   },
 };
 
 export interface BotTypeInfo extends BotTypeStyle {
   label: string;
-  /** What it collects, next to other bots of the same platform. */
-  kind?: string;
-  /** What the bot does for the user, in one sentence. */
+  /** What it does in a few words, to choose one. */
+  kind: string;
+  /** The same in one sentence. */
   description: string;
   /** What the user has to do after the first start. */
   firstSteps: string[];
@@ -111,6 +114,8 @@ export function botTypeInfo(type: string): BotTypeInfo {
     platform: 'games',
     sprite: 'ghost',
     tint: 'violet',
+    collects: [],
+    kind: '',
     description: '',
     firstSteps: [],
     uiLabel: '',

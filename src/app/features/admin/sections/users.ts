@@ -14,10 +14,12 @@ import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import { lastingResource } from '../../../shared/lasting-resource';
 import { trackLoading } from '../../../shared/loading';
+import { formatNumber } from '../../../shared/numbers';
 import { ToastService } from '../../../shared/toast.service';
 import { countBots } from '../bot-counts';
 import { AccountRequestList } from '../components/account-request-list';
 import { CodeList } from '../components/code-list';
+import { GiftDialog } from '../components/gift-dialog';
 import { NewPasswordDialog } from '../components/new-password-dialog';
 import { NewUserDialog } from '../components/new-user-dialog';
 import { UserLimitsDialog } from '../components/user-limits-dialog';
@@ -32,6 +34,7 @@ import { Confirmation } from '../confirmation';
     CodeList,
     ErrorView,
     FormField,
+    GiftDialog,
     LoadingView,
     NewPasswordDialog,
     NewUserDialog,
@@ -57,6 +60,7 @@ export class UsersSection {
 
   protected readonly creatingUser = signal(false);
   protected readonly limitsOf = signal<User | null>(null);
+  protected readonly giftFor = signal<User | null>(null);
   protected readonly newPassword = signal<{
     username: string;
     password: string;
@@ -67,6 +71,7 @@ export class UsersSection {
   protected readonly expiryOptions = expiryOptions;
 
   private readonly actions: Record<UserAction, (user: User) => void> = {
+    coins: (user) => this.giftFor.set(user),
     limits: (user) => this.limitsOf.set(user),
     password: (user) => this.askToResetPassword(user),
     role: (user) =>
@@ -119,6 +124,13 @@ export class UsersSection {
 
   protected updateLimits({ id }: User, limits: UserLimits): void {
     this.report(this.adminService.updateLimits(id, limits), t().admin.limitUpdated);
+  }
+
+  protected giveCoins({ id, username }: User, amount: number): void {
+    this.confirmation.report(
+      this.adminService.giveCoins(id, amount),
+      t().admin.coinsGiven(username, formatNumber(amount)),
+    );
   }
 
   protected generateCode(): void {

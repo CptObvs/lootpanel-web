@@ -405,11 +405,92 @@
   }
 
   .roulette-field {
-    @apply relative min-h-10 min-w-0 rounded px-1 text-sm font-semibold pointer-coarse:min-h-11;
+    @apply relative min-h-12 min-w-0 rounded px-1 text-base font-bold tabular-nums;
   }
 
   .roulette-chip {
-    @apply pointer-events-none absolute -top-1.5 -right-1.5 z-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-accent-edge bg-accent px-0.5 text-[0.6875rem] leading-none text-on-accent tabular-nums;
+    @apply pointer-events-none absolute -top-2 -right-1.5 z-1 grid h-7 min-w-7 place-items-center rounded-full border-2 border-accent-edge bg-accent px-1 text-sm leading-none font-extrabold text-on-accent tabular-nums;
+  }
+
+  /* What the others have bet. */
+  .roulette-chip-others {
+    @apply top-auto right-auto -bottom-1.5 -left-1.5 h-6 min-w-6 border-[#fff8e7] bg-[#7446d8] text-xs text-[#fff8e7];
+  }
+
+  /* A chip to bet with. Its edge has the notches of a real one. */
+  .chip {
+    --edge: #fff8e7;
+    @apply grid size-11 shrink-0 place-items-center rounded-full border-4 border-dashed text-sm font-extrabold tabular-nums transition-transform duration-150;
+    border-color: var(--edge);
+    background: var(--chip);
+    color: #fff8e7;
+    box-shadow: 0 0 0 2px var(--chip);
+
+    &[aria-pressed='true'] {
+      @apply -translate-y-1 outline-3 outline-offset-4 outline-brand;
+    }
+
+    &:focus-visible {
+      @apply outline-3 outline-offset-4 outline-ink;
+    }
+  }
+
+  .chip-white {
+    --chip: #fff8e7;
+    --edge: #a39bc0;
+    color: #2b2140;
+  }
+
+  .chip-red {
+    --chip: #bd3449;
+  }
+
+  .chip-green {
+    --chip: #1f7a58;
+  }
+
+  .chip-black {
+    --chip: #2b2140;
+  }
+
+  /* What a round has brought. */
+  .win {
+    @apply flex items-center gap-2 rounded-lg bg-good/15 px-4 py-2 text-good;
+    animation: win 0.4s steps(6) backwards;
+  }
+
+  .win-big {
+    @apply bg-accent text-on-accent;
+  }
+
+  @keyframes win {
+    from {
+      transform: scale(0.4);
+    }
+    60% {
+      transform: scale(1.15);
+    }
+  }
+
+  /* Names in a colour from the shop, readable on light and dark. */
+  .name-mint {
+    color: light-dark(oklch(0.47 0.11 165), oklch(0.82 0.13 165));
+  }
+
+  .name-sky {
+    color: light-dark(oklch(0.48 0.14 245), oklch(0.8 0.1 240));
+  }
+
+  .name-coral {
+    color: light-dark(oklch(0.52 0.18 25), oklch(0.77 0.13 25));
+  }
+
+  .name-violet {
+    color: light-dark(oklch(0.48 0.2 295), oklch(0.79 0.13 300));
+  }
+
+  .name-gold {
+    color: light-dark(oklch(0.52 0.11 75), oklch(0.86 0.16 88));
   }
 
   .playing-card {

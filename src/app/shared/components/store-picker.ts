@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input, model, TemplateRef } from '@angular/core';
+import { Component, input, linkedSignal, model, TemplateRef } from '@angular/core';
 import { t } from '../i18n/i18n';
 import type { GameStore } from '../miner-types';
-import { ALL_STORES, storeName } from '../stores';
+import { ALL_STORES, DEFAULT_STORES, storeName } from '../stores';
 import { StoreIcon } from './store-icon';
 
 @Component({
@@ -12,11 +12,11 @@ import { StoreIcon } from './store-icon';
   template: `
     <div
       class="grid gap-2"
-      [class]="options() ? '' : 'grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]'"
+      [class]="options() ? '' : 'grid-cols-2'"
       role="group"
       [attr.aria-label]="t().games.stores"
     >
-      @for (store of stores; track store) {
+      @for (store of stores(); track store) {
         @let isSelected = selected().includes(store);
         <div
           class="rounded-md border transition-colors duration-150"
@@ -58,7 +58,14 @@ export class StorePicker {
   readonly options = input<TemplateRef<{ $implicit: GameStore }>>();
   readonly disabled = input(false);
   protected readonly t = t;
-  protected readonly stores = ALL_STORES;
+  /** The others stay as long as somebody still uses them. */
+  protected readonly stores = linkedSignal<GameStore[], GameStore[]>({
+    source: this.selected,
+    computation: (selected, previous) =>
+      ALL_STORES.filter((store) =>
+        [...DEFAULT_STORES, ...selected, ...(previous?.value ?? [])].includes(store),
+      ),
+  });
   protected readonly storeName = storeName;
 
   protected toggle(store: GameStore): void {

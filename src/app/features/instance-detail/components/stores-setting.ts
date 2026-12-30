@@ -4,7 +4,6 @@ import { StorePicker } from '../../../shared/components/store-picker';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { ClaimSettings, FreeGames, GameStore, Instance } from '../../../shared/miner-types';
-import { usesBrowser } from '../../../shared/stores';
 import { SavedValue } from '../../../shared/components/saved-value';
 
 const SWITCHES = {
@@ -12,10 +11,7 @@ const SWITCHES = {
   steam: ['steam_dlcs', 'steam_search'],
   microsoft: ['microsoft_dlcs'],
 } as const satisfies Partial<Record<GameStore, (keyof ClaimSettings)[]>>;
-/** Whoever has logged in to Epic with the browser of the bot. */
-const EPIC_IN_BROWSER = ['epic_dlcs', 'epic_android', 'epic_ios'] as const;
-type StoreSwitch =
-  (typeof SWITCHES)[keyof typeof SWITCHES][number] | (typeof EPIC_IN_BROWSER)[number];
+type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
 
 /** The stores of a bot and what to claim there, with the accounts that are logged in there. */
 @Component({
@@ -94,20 +90,16 @@ export class StoresSetting {
     ),
   );
 
-  private readonly usesBrowserForEpic = computed(() => usesBrowser(this.instance(), 'epic'));
-
   /** The context of the template has no type. */
   protected switchesOf(store: GameStore): readonly StoreSwitch[] | undefined {
-    if (store === 'epic' && this.usesBrowserForEpic()) return EPIC_IN_BROWSER;
     const switches: Partial<Record<GameStore, readonly StoreSwitch[]>> = SWITCHES;
     return switches[store];
   }
 
   /** Which DLCs a store hands out, once they are wanted. */
   protected hintFor(store: GameStore): string | undefined {
-    const { epic_dlcs, steam_dlcs, microsoft_dlcs } = this.settings();
+    const { steam_dlcs, microsoft_dlcs } = this.settings();
     const texts = t().storeOptions.dlcHints;
-    if (store === 'epic' && epic_dlcs && this.usesBrowserForEpic()) return texts.epic;
     if (store === 'steam' && steam_dlcs) return texts.steam;
     if (store === 'microsoft' && microsoft_dlcs) return texts.microsoft;
     return undefined;

@@ -4,6 +4,19 @@
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
+    "/shop/name-color": {
+      "put": {
+        "tags": ["Shop"],
+        "operationId": "chooseNameColor",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NameColorRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/shop/flair": {
       "put": {
         "tags": ["Shop"],
@@ -99,6 +112,26 @@
             "description": "OK",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/casino/roulette/bets": {
+      "put": {
+        "tags": ["Casino"],
+        "operationId": "placeBets",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RouletteRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/RouletteTable" } }
             }
           }
         }
@@ -252,6 +285,19 @@
         }
       }
     },
+    "/shop/name-colors": {
+      "post": {
+        "tags": ["Shop"],
+        "operationId": "buyNameColor",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BuyNameColorRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/shop/flairs": {
       "post": {
         "tags": ["Shop"],
@@ -263,6 +309,39 @@
           "required": true
         },
         "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/shop/extras": {
+      "post": {
+        "tags": ["Shop"],
+        "operationId": "buyExtra",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BuyExtraRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/shop/codes": {
+      "post": {
+        "tags": ["Shop"],
+        "operationId": "shareCode",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ShareCodeRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/RewardResponse" } }
+            }
+          }
+        }
       }
     },
     "/mine/tool": {
@@ -734,26 +813,6 @@
         }
       }
     },
-    "/casino/roulette": {
-      "post": {
-        "tags": ["Casino"],
-        "operationId": "spinRoulette",
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/RouletteRequest" } }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/RouletteResponse" } }
-            }
-          }
-        }
-      }
-    },
     "/casino/blackjack": {
       "post": {
         "tags": ["Casino"],
@@ -994,6 +1053,22 @@
             }
           }
         }
+      }
+    },
+    "/admin/users/{id}/coins": {
+      "post": {
+        "tags": ["Admin"],
+        "operationId": "giveCoins",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/GiveCoinsRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
       }
     },
     "/admin/users/requests/{id}/approve": {
@@ -1592,6 +1667,20 @@
         }
       }
     },
+    "/casino/roulette": {
+      "get": {
+        "tags": ["Casino"],
+        "operationId": "getRoulette",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/RouletteTable" } }
+            }
+          }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "tags": ["Account"],
@@ -1876,9 +1965,25 @@
   },
   "components": {
     "schemas": {
+      "NameColor": { "type": "string", "enum": ["mint", "sky", "coral", "violet", "gold"] },
+      "NameColorRequest": {
+        "properties": { "color": { "allOf": [{ "$ref": "#/components/schemas/NameColor" }] } }
+      },
       "Flair": {
         "type": "string",
-        "enum": ["heart", "ticket", "ghost", "handheld", "chest", "crown"]
+        "enum": [
+          "heart",
+          "ticket",
+          "mole",
+          "bat",
+          "ghost",
+          "handheld",
+          "robot",
+          "chest",
+          "golem",
+          "crown",
+          "dragon"
+        ]
       },
       "WearRequest": {
         "properties": { "flair": { "allOf": [{ "$ref": "#/components/schemas/Flair" }] } }
@@ -2199,6 +2304,85 @@
         "enum": ["list_order", "fewest_points", "most_points"]
       },
       "UnlinkedCampaigns": { "type": "string", "enum": ["include", "last", "skip"] },
+      "RouletteBet": {
+        "properties": {
+          "field": { "$ref": "#/components/schemas/RouletteField" },
+          "pick": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
+          "amount": { "type": "integer", "format": "int64", "maximum": 500, "minimum": 1 }
+        },
+        "required": ["amount", "field", "pick"]
+      },
+      "RouletteField": {
+        "type": "string",
+        "enum": ["number", "dozen", "red", "black", "even", "odd", "low", "high"]
+      },
+      "RouletteRequest": {
+        "properties": {
+          "bets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RouletteBet" },
+            "maxItems": 20,
+            "minItems": 0
+          },
+          "ready": { "type": "boolean" }
+        },
+        "required": ["bets", "ready"]
+      },
+      "RoulettePlayer": {
+        "properties": {
+          "user_id": { "type": "string" },
+          "username": { "type": "string" },
+          "flair": {
+            "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
+          },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
+          "bets": { "type": "array", "items": { "$ref": "#/components/schemas/RouletteBet" } },
+          "ready": { "type": "boolean" }
+        },
+        "required": ["bets", "flair", "name_color", "ready", "user_id", "username"]
+      },
+      "RouletteResult": {
+        "properties": {
+          "user_id": { "type": "string" },
+          "username": { "type": "string" },
+          "flair": {
+            "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
+          },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
+          "stake": { "type": "integer", "format": "int64" },
+          "won": { "type": "integer", "format": "int64" }
+        },
+        "required": ["flair", "name_color", "stake", "user_id", "username", "won"]
+      },
+      "RouletteSpin": {
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "integer", "format": "int32" },
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/RouletteResult" } }
+        },
+        "required": ["id", "number", "results"]
+      },
+      "RouletteTable": {
+        "properties": {
+          "version": { "type": "integer", "format": "int64" },
+          "closes_in_ms": {
+            "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }]
+          },
+          "players": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RoulettePlayer" }
+          },
+          "last_spin": {
+            "anyOf": [{ "$ref": "#/components/schemas/RouletteSpin" }, { "type": "null" }]
+          },
+          "numbers": { "type": "array", "items": { "type": "integer", "format": "int32" } }
+        },
+        "required": ["closes_in_ms", "last_spin", "numbers", "players", "version"]
+      },
       "SettingsDto": {
         "properties": {
           "max_bots_per_user": {
@@ -2300,7 +2484,7 @@
         "properties": {
           "title": { "type": "string", "maxLength": 100, "minLength": 0 },
           "note": { "type": "string", "maxLength": 300, "minLength": 0 },
-          "price": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 1 },
+          "price": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 0 },
           "content": { "type": "string", "maxLength": 500, "minLength": 0 }
         },
         "required": ["content", "note", "price", "title"]
@@ -2318,9 +2502,29 @@
         },
         "required": ["approved", "id", "mine", "note", "price", "seller", "stock", "title"]
       },
+      "BuyNameColorRequest": {
+        "properties": { "color": { "$ref": "#/components/schemas/NameColor" } },
+        "required": ["color"]
+      },
       "BuyFlairRequest": {
         "properties": { "flair": { "$ref": "#/components/schemas/Flair" } },
         "required": ["flair"]
+      },
+      "BuyExtraRequest": {
+        "properties": {
+          "extra": { "$ref": "#/components/schemas/ShopExtra" },
+          "message": { "type": "string", "maxLength": 300, "minLength": 0 }
+        },
+        "required": ["extra"]
+      },
+      "ShopExtra": { "type": "string", "enum": ["streak_shield", "gold_vein", "megaphone"] },
+      "ShareCodeRequest": {
+        "properties": {
+          "instance_id": { "type": "string" },
+          "code": { "type": "string" },
+          "price": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 0 }
+        },
+        "required": ["code", "instance_id", "price"]
       },
       "AwayResponse": {
         "properties": {
@@ -2415,9 +2619,12 @@
           "flair": {
             "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
           },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
           "depth": { "type": "integer", "format": "int32" }
         },
-        "required": ["depth", "flair", "username"]
+        "required": ["depth", "flair", "name_color", "username"]
       },
       "MineTool": {
         "type": "string",
@@ -2575,41 +2782,23 @@
           "flair": {
             "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
           },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
           "message": { "type": "string" },
+          "loud": { "type": "boolean" },
           "sent_at": { "type": "string", "format": "date-time" }
         },
-        "required": ["flair", "id", "message", "sent_at", "user_id", "username"]
-      },
-      "RouletteBet": {
-        "properties": {
-          "field": { "$ref": "#/components/schemas/RouletteField" },
-          "pick": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
-          "amount": { "type": "integer", "format": "int64", "maximum": 500, "minimum": 1 }
-        },
-        "required": ["amount", "field", "pick"]
-      },
-      "RouletteField": {
-        "type": "string",
-        "enum": ["number", "dozen", "red", "black", "even", "odd", "low", "high"]
-      },
-      "RouletteRequest": {
-        "properties": {
-          "bets": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/RouletteBet" },
-            "maxItems": 20,
-            "minItems": 1
-          }
-        },
-        "required": ["bets"]
-      },
-      "RouletteResponse": {
-        "properties": {
-          "number": { "type": "integer", "format": "int32" },
-          "won": { "type": "integer", "format": "int64" },
-          "coins": { "type": "integer", "format": "int64" }
-        },
-        "required": ["coins", "number", "won"]
+        "required": [
+          "flair",
+          "id",
+          "loud",
+          "message",
+          "name_color",
+          "sent_at",
+          "user_id",
+          "username"
+        ]
       },
       "BlackjackRequest": {
         "properties": {
@@ -2741,6 +2930,12 @@
         "properties": { "password": { "type": "string" } },
         "required": ["password"]
       },
+      "GiveCoinsRequest": {
+        "properties": {
+          "amount": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 1 }
+        },
+        "required": ["amount"]
+      },
       "ApprovalResponse": {
         "properties": { "password": { "anyOf": [{ "type": "string" }, { "type": "null" }] } },
         "required": ["password"]
@@ -2749,7 +2944,7 @@
         "properties": {
           "title": { "type": "string", "maxLength": 100, "minLength": 0 },
           "note": { "type": "string", "maxLength": 300, "minLength": 0 },
-          "price": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 1 },
+          "price": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 0 },
           "items": {
             "type": "array",
             "items": { "type": "string", "maxLength": 500, "minLength": 0 },
@@ -2846,6 +3041,14 @@
         "properties": { "blocked": { "type": "boolean" } },
         "required": ["blocked"]
       },
+      "ExtraResponse": {
+        "properties": {
+          "extra": { "$ref": "#/components/schemas/ShopExtra" },
+          "price": { "type": "integer", "format": "int64" },
+          "left": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] }
+        },
+        "required": ["extra", "left", "price"]
+      },
       "FlairResponse": {
         "properties": {
           "flair": { "$ref": "#/components/schemas/Flair" },
@@ -2853,6 +3056,14 @@
           "owned": { "type": "boolean" }
         },
         "required": ["flair", "owned", "price"]
+      },
+      "NameColorResponse": {
+        "properties": {
+          "color": { "$ref": "#/components/schemas/NameColor" },
+          "price": { "type": "integer", "format": "int64" },
+          "owned": { "type": "boolean" }
+        },
+        "required": ["color", "owned", "price"]
       },
       "ShopResponse": {
         "properties": {
@@ -2868,9 +3079,26 @@
           "flairs": { "type": "array", "items": { "$ref": "#/components/schemas/FlairResponse" } },
           "wearing": {
             "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
-          }
+          },
+          "name_colors": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NameColorResponse" }
+          },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
+          "extras": { "type": "array", "items": { "$ref": "#/components/schemas/ExtraResponse" } }
         },
-        "required": ["coins", "flairs", "purchases", "rewards", "wearing"]
+        "required": [
+          "coins",
+          "extras",
+          "flairs",
+          "name_color",
+          "name_colors",
+          "purchases",
+          "rewards",
+          "wearing"
+        ]
       },
       "LeaderboardEntry": {
         "properties": {
@@ -2878,6 +3106,9 @@
           "username": { "type": "string" },
           "flair": {
             "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
+          },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
           },
           "level": { "$ref": "#/components/schemas/Level" },
           "total": { "$ref": "#/components/schemas/Loot" },
@@ -2890,6 +3121,7 @@
           "last_thirty_days",
           "level",
           "longest_streak",
+          "name_color",
           "stores",
           "total",
           "user_id",
@@ -3039,10 +3271,13 @@
           "flair": {
             "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
           },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
           "game": { "$ref": "#/components/schemas/CasinoGame" },
           "amount": { "type": "integer", "format": "int64" }
         },
-        "required": ["amount", "flair", "game", "username"]
+        "required": ["amount", "flair", "game", "name_color", "username"]
       },
       "CasinoGame": { "type": "string", "enum": ["roulette", "blackjack"] },
       "CasinoResponse": {
@@ -3079,7 +3314,8 @@
           "roulette",
           "blackjack",
           "shop",
-          "sales"
+          "sales",
+          "gift"
         ]
       },
       "AccountRequestResponse": {

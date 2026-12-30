@@ -21,6 +21,7 @@ import { Button } from './button';
 import { CopyableCode } from './copyable-code';
 import { GameCover } from './game-cover';
 import { Icon } from './icon';
+import { ShareCodeDialog } from './share-code-dialog';
 import { Sprite } from './sprite';
 import { StoreIcon } from './store-icon';
 
@@ -29,7 +30,7 @@ const PAGE_SIZE = 24;
 /** Games that the bots have found, as tiles or as a list. Closed at first, because there can be many. */
 @Component({
   selector: 'app-game-list',
-  imports: [Button, CopyableCode, GameCover, Icon, Sprite, StoreIcon],
+  imports: [Button, CopyableCode, GameCover, Icon, ShareCodeDialog, Sprite, StoreIcon],
   host: { class: 'block' },
   template: `
     @if (error()) {
@@ -199,6 +200,15 @@ const PAGE_SIZE = 24;
                       />
                       {{ t().games.redeemed }}
                     </label>
+                    @if (canShare() && !game.redeemed) {
+                      <button
+                        type="button"
+                        class="link relative z-1 py-1 pointer-coarse:min-h-11"
+                        (click)="sharing.set(game)"
+                      >
+                        {{ t().games.share }}
+                      </button>
+                    }
                   </div>
                 }
               </div>
@@ -238,11 +248,16 @@ const PAGE_SIZE = 24;
         }
       }
     </details>
+    @if (sharing(); as game) {
+      <app-share-code-dialog [game]="game" (shared)="changed.emit()" (close)="sharing.set(null)" />
+    }
   `,
 })
 export class GameList {
   readonly games = input.required<FoundGame[]>();
   readonly error = input('');
+  /** Whether the user may give codes to the others. */
+  readonly canShare = input(false);
   /** The games have to be loaded again. */
   readonly changed = output();
   protected readonly t = t;
@@ -254,6 +269,7 @@ export class GameList {
   protected readonly layout = gameLayout;
   protected readonly setLayout = setGameLayout;
 
+  protected readonly sharing = signal<FoundGame | null>(null);
   protected readonly text = signal('');
   protected readonly store = signal<GameStore | ''>('');
   protected readonly filter = signal<GameFilter>('all');

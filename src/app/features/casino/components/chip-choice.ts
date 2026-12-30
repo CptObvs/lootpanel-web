@@ -1,21 +1,28 @@
 import { Component, model } from '@angular/core';
 import { t } from '../../../shared/i18n/i18n';
 
-const CHIPS = [1, 5, 25, 100];
+const CHIPS = [
+  { value: 1, color: 'chip-white' },
+  { value: 5, color: 'chip-red' },
+  { value: 25, color: 'chip-green' },
+  { value: 100, color: 'chip-black' },
+];
 
 /** How many coins to bet at once. */
 @Component({
   selector: 'app-chip-choice',
-  host: { class: 'flex items-center gap-2' },
+  host: { class: 'flex gap-2 max-sm:w-full', role: 'group', '[attr.aria-label]': 't().casino.bet' },
   template: `
-    <span class="text-xs font-medium" aria-hidden="true">{{ t().casino.bet }}</span>
-    <div class="segments" role="group" [attr.aria-label]="t().casino.bet">
-      @for (chip of chips; track chip) {
-        <button type="button" [attr.aria-pressed]="value() === chip" (click)="value.set(chip)">
-          {{ chip }}
-        </button>
-      }
-    </div>
+    @for (chip of chips; track chip.value) {
+      <button
+        type="button"
+        [class]="'chip ' + chip.color"
+        [attr.aria-pressed]="value() === chip.value"
+        (click)="value.set(chip.value)"
+      >
+        {{ chip.value }}
+      </button>
+    }
   `,
 })
 export class ChipChoice {

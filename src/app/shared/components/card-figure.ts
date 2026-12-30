@@ -9,7 +9,7 @@ export type FigureSize = 'row' | 'card' | 'screen';
 const STYLE: Record<FigureSize, { sprite: string; value: string }> = {
   row: { sprite: 'size-4', value: 'text-lg font-bold tracking-tight' },
   card: { sprite: 'size-8', value: 'text-3xl font-bold tracking-tight' },
-  screen: { sprite: 'size-8 sm:size-12', value: 'font-pixel text-4xl sm:text-5xl' },
+  screen: { sprite: 'size-8 sm:size-12', value: 'text-4xl font-bold sm:text-5xl' },
 };
 
 /** What a bot has collected, as one big number. How it has changed goes inside the element. */

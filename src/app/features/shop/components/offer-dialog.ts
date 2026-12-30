@@ -67,10 +67,12 @@ import { ShopService } from '../../../shared/shop.service';
             type="number"
             class="field"
             required
-            min="1"
+            min="0"
             max="1000000"
             value="500"
+            aria-describedby="offer-price-hint"
           />
+          <p id="offer-price-hint" class="mt-1 text-xs text-muted">{{ t().shop.priceHint }}</p>
         </div>
         @if (error()) {
           <p class="text-bad" role="alert">{{ error() }}</p>

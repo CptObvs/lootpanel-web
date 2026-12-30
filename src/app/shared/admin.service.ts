@@ -36,6 +36,12 @@ export class AdminService {
     );
   }
 
+  giveCoins(userId: string, amount: number) {
+    return request(
+      api.POST('/admin/users/{id}/coins', { params: { path: { id: userId } }, body: { amount } }),
+    );
+  }
+
   updateBlocked(userId: string, blocked: boolean) {
     return request(
       api.PATCH('/admin/users/{id}/blocked', {

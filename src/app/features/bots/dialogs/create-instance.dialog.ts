@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { BotSlot } from '../../../shared/components/bot-slot';
@@ -20,40 +21,54 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
 
 @Component({
   selector: 'app-create-instance-dialog',
-  imports: [BotSlot, Button, FormField, FormRoot, Modal, Sprite, StorePicker, StreamerInput],
+  imports: [
+    BotSlot,
+    Button,
+    FormField,
+    FormRoot,
+    Modal,
+    NgTemplateOutlet,
+    Sprite,
+    StorePicker,
+    StreamerInput,
+  ],
   template: `
+    <!-- As high for every kind of bot, so that nothing moves while the user chooses. -->
     <dialog
       #dialog
       appModal
       closedby="any"
       aria-labelledby="create-title"
-      class="max-h-[calc(100%-2rem)]"
+      class="h-[min(43rem,calc(100dvh-2rem))] max-h-none max-w-lg overflow-hidden"
       (close)="close.emit()"
     >
-      <form class="space-y-4" [formRoot]="form">
+      <form class="flex h-full flex-col gap-4" [formRoot]="form">
         <h2 id="create-title" class="panel-title text-lg">{{ t().twitch.new }}</h2>
 
-        <div
-          class="grid grid-cols-2 gap-3 sm:grid-cols-4"
-          role="radiogroup"
-          [attr.aria-label]="t().twitch.platform"
-        >
-          @for (option of platforms; track option) {
-            <label class="choice flex-col gap-2 text-center">
-              <input
-                type="radio"
-                name="platform"
-                class="sr-only"
-                [checked]="option === chosen().platform"
-                (change)="choosePlatform(option)"
-              />
-              <app-bot-slot class="size-14" [type]="typesOf(option)[0]" />
-              <span class="font-semibold">{{ t().platforms[option].name }}</span>
-            </label>
-          }
-        </div>
+        <div class="-mx-5 min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-0.5">
+          <div
+            class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+            role="radiogroup"
+            [attr.aria-label]="t().twitch.platform"
+          >
+            @for (option of platforms; track option) {
+              <label class="choice gap-3 p-2.5 sm:h-34 sm:flex-col sm:gap-1.5 sm:text-center">
+                <input
+                  type="radio"
+                  name="platform"
+                  class="sr-only"
+                  [checked]="option === chosen().platform"
+                  (change)="choosePlatform(option)"
+                />
+                <app-bot-slot class="size-10 sm:size-12" [type]="typesOf(option)[0]" />
+                <span class="min-w-0">
+                  <span class="block font-semibold">{{ t().platforms[option].name }}</span>
+                  <span class="block text-xs text-muted">{{ t().platforms[option].offers }}</span>
+                </span>
+              </label>
+            }
+          </div>
 
-        <div class="space-y-2">
           @if (types().length > 1) {
             <div
               class="grid grid-cols-2 gap-3"
@@ -61,85 +76,98 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
               [attr.aria-label]="t().twitch.subtitle"
             >
               @for (option of types(); track option) {
-                <label class="choice flex-col gap-2 text-center">
+                <label class="choice h-40 flex-col justify-center gap-2 text-center sm:h-34">
                   <input
                     type="radio"
                     class="sr-only"
                     [value]="option"
                     [formField]="form.minerType"
                   />
-                  <span class="flex gap-1">
-                    @for (sprite of info(option).collects; track sprite) {
-                      <app-sprite class="size-8" [name]="sprite" />
-                    }
-                  </span>
-                  <span>
-                    <span class="block font-semibold">{{ info(option).kind }}</span>
-                    <span class="block text-xs text-muted">{{ info(option).description }}</span>
-                  </span>
+                  <ng-container
+                    [ngTemplateOutlet]="kind"
+                    [ngTemplateOutletContext]="{ $implicit: info(option) }"
+                  />
                 </label>
               }
             </div>
           } @else {
-            <p class="text-muted">{{ chosen().description }}</p>
+            <div
+              class="flex h-40 flex-col items-center justify-center gap-2 rounded-lg bg-raised p-3 text-center sm:h-34"
+            >
+              <ng-container
+                [ngTemplateOutlet]="kind"
+                [ngTemplateOutletContext]="{ $implicit: chosen() }"
+              />
+            </div>
           }
+          <ng-template #kind let-type>
+            <span class="flex gap-1">
+              @for (sprite of type.collects; track sprite) {
+                <app-sprite class="size-8" [name]="sprite" />
+              }
+            </span>
+            <span>
+              <span class="block font-semibold">{{ type.kind }}</span>
+              <span class="block text-xs text-muted">{{ type.description }}</span>
+            </span>
+          </ng-template>
           @if (overlaps()) {
             <p class="text-sm text-warn" role="status">{{ t().twitch.overlaps }}</p>
           }
           @if (chosen().hasDrops && !chosen().hasStreamers) {
             <p class="text-muted">{{ t().twitch.gamesLater }}</p>
           }
+
+          @if (chosen().hasStreamers) {
+            <div>
+              <label for="twitch-username" class="field-label">{{ t().twitch.twitchName }}</label>
+              <input
+                id="twitch-username"
+                type="text"
+                autocapitalize="none"
+                aria-describedby="login-hint"
+                [formField]="form.twitchUsername"
+                class="field"
+              />
+              <p id="login-hint" class="mt-1 text-xs text-muted">{{ t().twitch.loginLater }}</p>
+            </div>
+            <div>
+              <label for="streamers" class="field-label">{{ t().twitch.whomToWatch }}</label>
+              <app-streamer-input
+                inputId="streamers"
+                describedBy="streamers-hint"
+                [formField]="form.streamers"
+              />
+              <p id="streamers-hint" class="mt-1 text-xs text-muted">
+                {{ t().twitch.streamersHint }}
+              </p>
+            </div>
+          }
+
+          @if (chosen().hasStoreLogins) {
+            <app-store-picker [(selected)]="stores" />
+          }
+
+          @if (chosen().hasSteamCards) {
+            <div>
+              <label for="steam-login" class="field-label">{{ t().steam.accountName }}</label>
+              <input
+                id="steam-login"
+                type="text"
+                autocapitalize="none"
+                autocomplete="off"
+                aria-describedby="steam-hint"
+                [formField]="form.steamLogin"
+                class="field"
+              />
+              <p id="steam-hint" class="mt-1 text-xs text-muted">{{ t().steam.accountHint }}</p>
+            </div>
+            <label class="flex cursor-pointer items-start gap-3">
+              <input type="checkbox" class="mt-0.5 size-4 shrink-0" [formField]="form.knowsRisk" />
+              <span>{{ t().steam.risk }}</span>
+            </label>
+          }
         </div>
-
-        @if (chosen().hasStreamers) {
-          <div>
-            <label for="twitch-username" class="field-label">{{ t().twitch.twitchName }}</label>
-            <input
-              id="twitch-username"
-              type="text"
-              autocapitalize="none"
-              aria-describedby="login-hint"
-              [formField]="form.twitchUsername"
-              class="field"
-            />
-            <p id="login-hint" class="mt-1 text-xs text-muted">{{ t().twitch.loginLater }}</p>
-          </div>
-          <div>
-            <label for="streamers" class="field-label">{{ t().twitch.whomToWatch }}</label>
-            <app-streamer-input
-              inputId="streamers"
-              describedBy="streamers-hint"
-              [formField]="form.streamers"
-            />
-            <p id="streamers-hint" class="mt-1 text-xs text-muted">
-              {{ t().twitch.streamersHint }}
-            </p>
-          </div>
-        }
-
-        @if (chosen().hasStoreLogins) {
-          <app-store-picker [(selected)]="stores" />
-        }
-
-        @if (chosen().hasSteamCards) {
-          <div>
-            <label for="steam-login" class="field-label">{{ t().steam.accountName }}</label>
-            <input
-              id="steam-login"
-              type="text"
-              autocapitalize="none"
-              autocomplete="off"
-              aria-describedby="steam-hint"
-              [formField]="form.steamLogin"
-              class="field"
-            />
-            <p id="steam-hint" class="mt-1 text-xs text-muted">{{ t().steam.accountHint }}</p>
-          </div>
-          <label class="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" class="mt-0.5 size-4 shrink-0" [formField]="form.knowsRisk" />
-            <span>{{ t().steam.risk }}</span>
-          </label>
-        }
 
         @if (validationError() || error()) {
           <p class="text-sm break-words text-bad" role="alert">
@@ -147,7 +175,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           </p>
         }
 
-        <div class="flex justify-end gap-2 pt-1">
+        <div class="flex justify-end gap-2">
           <app-button variant="secondary" (click)="dialog.close()">{{
             t().common.cancel
           }}</app-button>

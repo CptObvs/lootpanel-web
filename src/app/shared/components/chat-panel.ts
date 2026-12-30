@@ -1,26 +1,35 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, maxLength } from '@angular/forms/signals';
-import { AuthService } from '../../../core/auth/auth.service';
-import { Chat } from '../../../shared/chat';
-import { Button } from '../../../shared/components/button';
-import { ErrorView } from '../../../shared/components/error-view';
-import { Icon } from '../../../shared/components/icon';
-import { Sprite } from '../../../shared/components/sprite';
-import { formatDateTime, formatTime } from '../../../shared/dates';
-import { t } from '../../../shared/i18n/i18n';
-import { ToastService } from '../../../shared/toast.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { Chat } from '../chat';
+import { injectNow } from '../clock';
+import { Button } from './button';
+import { ErrorView } from './error-view';
+import { Icon } from './icon';
+import { UserName } from './user-name';
+import { formatDateTime, formatTime } from '../dates';
+import { t } from '../i18n/i18n';
+import { ToastService } from '../toast.service';
 
 const MAX_LENGTH = 300;
+/** How long a loud message stays at the top. */
+const PINNED_MS = 3_600_000;
 
 /** The chat of all users. */
 @Component({
   selector: 'app-chat-panel',
-  imports: [Button, ErrorView, FormField, FormRoot, Icon, Sprite],
+  imports: [Button, ErrorView, FormField, FormRoot, Icon, UserName],
   host: { class: 'panel flex flex-col overflow-hidden', '(document:visibilitychange)': 'read()' },
   template: `
     <h2 class="panel-title border-b border-line p-4">{{ t().community.chat }}</h2>
     @if (chat.error()) {
       <app-error-view class="p-4" [message]="chat.error()" />
+    }
+    @if (pinned(); as item) {
+      <p class="border-b border-line bg-accent/15 px-4 py-2.5 text-sm">
+        <app-user-name class="mr-1 align-bottom font-semibold" [user]="item" />
+        <span class="break-words">{{ item.message }}</span>
+      </p>
     }
     <!-- Reversed, so that it starts and stays at the end. -->
     <div
@@ -31,14 +40,14 @@ const MAX_LENGTH = 300;
     >
       <ol class="mt-auto space-y-3 p-4">
         @for (item of messages(); track item.id) {
-          <li class="group relative pr-8 text-sm">
+          <li
+            class="group relative text-sm"
+            [class]="
+              item.loud ? '-mx-2 rounded-md bg-accent/15 py-2 pr-10 pl-2 font-semibold' : 'pr-8'
+            "
+          >
             <p class="flex items-baseline gap-2">
-              <span class="truncate font-semibold" [class.text-brand]="item.isOwn">{{
-                item.username
-              }}</span>
-              @if (item.flair) {
-                <app-sprite class="size-4 shrink-0 self-center" [name]="item.flair" />
-              }
+              <app-user-name class="font-semibold" [class.text-brand]="item.isOwn" [user]="item" />
               @if (item.level) {
                 <span class="shrink-0 text-xs text-muted">{{
                   t().community.level(item.level)
@@ -94,8 +103,8 @@ export class ChatPanel {
   protected readonly chat = inject(Chat);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
-  /** By user id. */
-  readonly levels = input.required<ReadonlyMap<string, number>>();
+  /** By user id, if the page knows them. */
+  readonly levels = input<ReadonlyMap<string, number>>(new Map());
 
   protected readonly canDeleteAll = computed(() => this.auth.can('manage_users'));
   protected readonly messages = computed(() => {
@@ -110,6 +119,14 @@ export class ChatPanel {
           : formatDateTime(message.sent_at),
     }));
   });
+  private readonly now = injectNow();
+  /** The latest message that somebody has paid for, so that it does not get lost. */
+  protected readonly pinned = computed(() =>
+    this.chat
+      .messages()
+      .filter(({ loud, sent_at }) => loud && Date.parse(sent_at) > this.now() - PINNED_MS)
+      .at(-1),
+  );
   protected readonly form = form(
     signal({ message: '' }),
     (path) => maxLength(path.message, MAX_LENGTH),

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  '/shop/name-color': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['chooseNameColor'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/shop/flair': {
     parameters: {
       query?: never;
@@ -77,6 +93,22 @@ export interface paths {
     };
     get?: never;
     put: operations['setKickToken'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/roulette/bets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['placeBets'];
     post?: never;
     delete?: never;
     options?: never;
@@ -180,6 +212,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/shop/name-colors': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyNameColor'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/shop/flairs': {
     parameters: {
       query?: never;
@@ -190,6 +238,38 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['buyFlair'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/shop/extras': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyExtra'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/shop/codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['shareCode'];
     delete?: never;
     options?: never;
     head?: never;
@@ -564,22 +644,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/casino/roulette': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['spinRoulette'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/casino/blackjack': {
     parameters: {
       query?: never;
@@ -766,6 +830,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['resetPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/users/{id}/coins': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['giveCoins'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1332,6 +1412,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/casino/roulette': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getRoulette'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/me': {
     parameters: {
       query?: never;
@@ -1673,7 +1769,23 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /** @enum {string} */
-    Flair: 'heart' | 'ticket' | 'ghost' | 'handheld' | 'chest' | 'crown';
+    NameColor: 'mint' | 'sky' | 'coral' | 'violet' | 'gold';
+    NameColorRequest: {
+      color?: components['schemas']['NameColor'];
+    };
+    /** @enum {string} */
+    Flair:
+      | 'heart'
+      | 'ticket'
+      | 'mole'
+      | 'bat'
+      | 'ghost'
+      | 'handheld'
+      | 'robot'
+      | 'chest'
+      | 'golem'
+      | 'crown'
+      | 'dragon';
     WearRequest: {
       flair?: components['schemas']['Flair'];
     };
@@ -1823,6 +1935,50 @@ export interface components {
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
     /** @enum {string} */
     UnlinkedCampaigns: 'include' | 'last' | 'skip';
+    RouletteBet: {
+      field: components['schemas']['RouletteField'];
+      pick: number | null;
+      /** Format: int64 */
+      amount: number;
+    };
+    /** @enum {string} */
+    RouletteField: 'number' | 'dozen' | 'red' | 'black' | 'even' | 'odd' | 'low' | 'high';
+    RouletteRequest: {
+      bets: components['schemas']['RouletteBet'][];
+      ready: boolean;
+    };
+    RoulettePlayer: {
+      user_id: string;
+      username: string;
+      flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
+      bets: components['schemas']['RouletteBet'][];
+      ready: boolean;
+    };
+    RouletteResult: {
+      user_id: string;
+      username: string;
+      flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
+      /** Format: int64 */
+      stake: number;
+      /** Format: int64 */
+      won: number;
+    };
+    RouletteSpin: {
+      id: string;
+      /** Format: int32 */
+      number: number;
+      results: components['schemas']['RouletteResult'][];
+    };
+    RouletteTable: {
+      /** Format: int64 */
+      version: number;
+      closes_in_ms: number | null;
+      players: components['schemas']['RoulettePlayer'][];
+      last_spin: components['schemas']['RouletteSpin'] | null;
+      numbers: number[];
+    };
     SettingsDto: {
       /** Format: int32 */
       max_bots_per_user: number;
@@ -1885,8 +2041,23 @@ export interface components {
       /** Format: int32 */
       stock: number;
     };
+    BuyNameColorRequest: {
+      color: components['schemas']['NameColor'];
+    };
     BuyFlairRequest: {
       flair: components['schemas']['Flair'];
+    };
+    BuyExtraRequest: {
+      extra: components['schemas']['ShopExtra'];
+      message?: string;
+    };
+    /** @enum {string} */
+    ShopExtra: 'streak_shield' | 'gold_vein' | 'megaphone';
+    ShareCodeRequest: {
+      instance_id: string;
+      code: string;
+      /** Format: int64 */
+      price: number;
     };
     AwayResponse: {
       /** Format: double */
@@ -1955,6 +2126,7 @@ export interface components {
     MineScore: {
       username: string;
       flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
       /** Format: int32 */
       depth: number;
     };
@@ -2059,28 +2231,11 @@ export interface components {
       user_id: string;
       username: string;
       flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
       message: string;
+      loud: boolean;
       /** Format: date-time */
       sent_at: string;
-    };
-    RouletteBet: {
-      field: components['schemas']['RouletteField'];
-      pick: number | null;
-      /** Format: int64 */
-      amount: number;
-    };
-    /** @enum {string} */
-    RouletteField: 'number' | 'dozen' | 'red' | 'black' | 'even' | 'odd' | 'low' | 'high';
-    RouletteRequest: {
-      bets: components['schemas']['RouletteBet'][];
-    };
-    RouletteResponse: {
-      /** Format: int32 */
-      number: number;
-      /** Format: int64 */
-      won: number;
-      /** Format: int64 */
-      coins: number;
     };
     BlackjackRequest: {
       /** Format: int64 */
@@ -2157,6 +2312,10 @@ export interface components {
     GeneratedPasswordResponse: {
       password: string;
     };
+    GiveCoinsRequest: {
+      /** Format: int64 */
+      amount: number;
+    };
     ApprovalResponse: {
       password: string | null;
     };
@@ -2220,8 +2379,20 @@ export interface components {
     UpdateBlockedRequest: {
       blocked: boolean;
     };
+    ExtraResponse: {
+      extra: components['schemas']['ShopExtra'];
+      /** Format: int64 */
+      price: number;
+      left: number | null;
+    };
     FlairResponse: {
       flair: components['schemas']['Flair'];
+      /** Format: int64 */
+      price: number;
+      owned: boolean;
+    };
+    NameColorResponse: {
+      color: components['schemas']['NameColor'];
       /** Format: int64 */
       price: number;
       owned: boolean;
@@ -2233,11 +2404,15 @@ export interface components {
       purchases: components['schemas']['PurchaseResponse'][];
       flairs: components['schemas']['FlairResponse'][];
       wearing: components['schemas']['Flair'] | null;
+      name_colors: components['schemas']['NameColorResponse'][];
+      name_color: components['schemas']['NameColor'] | null;
+      extras: components['schemas']['ExtraResponse'][];
     };
     LeaderboardEntry: {
       user_id: string;
       username: string;
       flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
       level: components['schemas']['Level'];
       total: components['schemas']['Loot'];
       last_thirty_days: components['schemas']['Loot'];
@@ -2352,6 +2527,7 @@ export interface components {
     BigWin: {
       username: string;
       flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
       game: components['schemas']['CasinoGame'];
       /** Format: int64 */
       amount: number;
@@ -2383,7 +2559,8 @@ export interface components {
       | 'roulette'
       | 'blackjack'
       | 'shop'
-      | 'sales';
+      | 'sales'
+      | 'gift';
     AccountRequestResponse: {
       id: string;
       type: components['schemas']['AccountRequestType'];
@@ -2535,6 +2712,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  chooseNameColor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NameColorRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   wearFlair: {
     parameters: {
       query?: never;
@@ -2673,6 +2872,30 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  placeBets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RouletteRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouletteTable'];
         };
       };
     };
@@ -2897,6 +3120,28 @@ export interface operations {
       };
     };
   };
+  buyNameColor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BuyNameColorRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   buyFlair: {
     parameters: {
       query?: never;
@@ -2916,6 +3161,52 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  buyExtra: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BuyExtraRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  shareCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ShareCodeRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RewardResponse'];
+        };
       };
     };
   };
@@ -3516,30 +3807,6 @@ export interface operations {
       };
     };
   };
-  spinRoulette: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RouletteRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RouletteResponse'];
-        };
-      };
-    };
-  };
   dealBlackjack: {
     parameters: {
       query?: never;
@@ -3830,6 +4097,30 @@ export interface operations {
         content: {
           'application/json': components['schemas']['GeneratedPasswordResponse'];
         };
+      };
+    };
+  };
+  giveCoins: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GiveCoinsRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -4655,6 +4946,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CasinoResponse'];
+        };
+      };
+    };
+  };
+  getRoulette: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouletteTable'];
         };
       };
     };

@@ -2,8 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { CasinoService } from '../../shared/casino.service';
 import { Chat } from '../../shared/chat';
 import { InstancesService } from '../../shared/instances.service';
+import { RouletteRound } from '../../shared/roulette-round';
 import { CommunityComponent } from './community.component';
 
 const entry = (username: string, xp: number, recent: number, points: number) => ({
@@ -23,6 +25,8 @@ describe('CommunityComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         Chat,
+        RouletteRound,
+        { provide: CasinoService, useValue: { table: () => new Promise(() => {}) } },
         provideRouter([]),
         {
           provide: InstancesService,
@@ -46,7 +50,7 @@ describe('CommunityComponent', () => {
     const page: HTMLElement = fixture.nativeElement;
     const rows = () =>
       [...page.querySelectorAll('tbody tr')].map((row) =>
-        [...row.querySelectorAll('td:first-child, .break-all')]
+        [...row.querySelectorAll('td:first-child, app-user-name')]
           .map((cell) => cell.textContent!.trim())
           .join(' '),
       );

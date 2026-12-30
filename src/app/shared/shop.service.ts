@@ -7,6 +7,9 @@ type Schemas = components['schemas'];
 export type Shop = Schemas['ShopResponse'];
 export type Reward = Schemas['RewardResponse'];
 export type Flair = Schemas['Flair'];
+export type NameColor = Schemas['NameColor'];
+export type ShopExtra = Schemas['ShopExtra'];
+export type SharedCode = Schemas['ShareCodeRequest'];
 export type AdminPurchase = Schemas['AdminPurchaseResponse'];
 export type NewOffer = Schemas['OfferRequest'];
 export type NewReward = Schemas['RewardRequest'];
@@ -38,6 +41,24 @@ export class ShopService {
 
   wear(flair: Flair | null) {
     return request(api.PUT('/shop/flair', { body: { flair: flair ?? undefined } }));
+  }
+
+  buyNameColor(color: NameColor) {
+    return request(api.POST('/shop/name-colors', { body: { color } }));
+  }
+
+  chooseNameColor(color: NameColor | null) {
+    return request(api.PUT('/shop/name-color', { body: { color: color ?? undefined } }));
+  }
+
+  /** The message is only for the megaphone. */
+  buyExtra(extra: ShopExtra, message?: string) {
+    return request(api.POST('/shop/extras', { body: { extra, message } }));
+  }
+
+  /** Offers a code that a bot of the user has found. */
+  shareCode(body: SharedCode) {
+    return request(api.POST('/shop/codes', { body }));
   }
 
   /** For admins: all rewards and who has bought something. */

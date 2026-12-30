@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
+import { ChatPanel } from '../../shared/components/chat-panel';
 import { CommunityTabs } from '../../shared/components/community-tabs';
 import { ErrorView } from '../../shared/components/error-view';
 import { Icon } from '../../shared/components/icon';
@@ -7,6 +8,7 @@ import { LoadingView } from '../../shared/components/loading-view';
 import { PageHeader } from '../../shared/components/page-header';
 import { SortHeader } from '../../shared/components/sort-header';
 import { Sprite } from '../../shared/components/sprite';
+import { UserName } from '../../shared/components/user-name';
 import { t } from '../../shared/i18n/i18n';
 import { InstancesService, type LeaderboardEntry } from '../../shared/instances.service';
 import { lastingResource } from '../../shared/lasting-resource';
@@ -14,7 +16,6 @@ import { formatNumber } from '../../shared/numbers';
 import { pollWhileVisible } from '../../shared/polling';
 import { TableSort } from '../../shared/table-sort';
 import { AchievementList } from './components/achievement-list';
-import { ChatPanel } from './components/chat-panel';
 import { CommunityStatsPanel } from './components/community-stats-panel';
 import { DailyChest } from './components/daily-chest';
 
@@ -38,6 +39,7 @@ const NOTHING = { games: 0, drops: 0, points: 0, xp: 0 };
     PageHeader,
     SortHeader,
     Sprite,
+    UserName,
   ],
   templateUrl: './community.component.html',
 })
@@ -64,6 +66,7 @@ export class CommunityComponent {
         user_id: user?.id ?? '',
         username: user?.username ?? '',
         flair: null,
+        name_color: null,
         level: { number: 1, starts_at: 0, ends_at: 100 },
         total: NOTHING,
         last_thirty_days: NOTHING,

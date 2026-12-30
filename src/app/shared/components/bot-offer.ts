@@ -2,11 +2,12 @@ import { Component, computed, input, output } from '@angular/core';
 import { t } from '../i18n/i18n';
 import { botTypeInfo, type Platform, typesOf } from '../miner-types';
 import { BotPicture } from './bot-picture';
+import { Sprite } from './sprite';
 
 /** A platform for which the user can set up a bot with a click. */
 @Component({
   selector: 'app-bot-offer',
-  imports: [BotPicture],
+  imports: [BotPicture, Sprite],
   template: `
     <button
       type="button"
@@ -19,7 +20,12 @@ import { BotPicture } from './bot-picture';
       </span>
       <span class="block p-4">
         <span class="block text-lg leading-6 font-semibold">{{ texts().name }}</span>
-        <span class="mt-1 block text-sm text-muted">{{ texts().offers }}</span>
+        <span class="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+          @for (sprite of info().collects; track sprite) {
+            <app-sprite class="size-5 shrink-0" [name]="sprite" />
+          }
+          {{ texts().offers }}
+        </span>
       </span>
     </button>
   `,

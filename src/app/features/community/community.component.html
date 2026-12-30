@@ -72,10 +72,7 @@
                         class="text-muted transition-transform duration-150"
                         [class.rotate-90]="isOpen"
                       />
-                      <span class="font-semibold break-all">{{ row.entry.username }}</span>
-                      @if (row.entry.flair; as flair) {
-                        <app-sprite [name]="flair" class="size-4 shrink-0" />
-                      }
+                      <app-user-name class="font-semibold" [user]="row.entry" />
                       @if (row.rank === 1 && row.loot.xp > 0) {
                         <app-sprite name="crown" class="size-4 shrink-0" />
                       }

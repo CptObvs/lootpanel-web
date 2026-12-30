@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { filterGames, sortGames } from '../game-selection';
+import { filterGames } from '../game-selection';
 import { t } from '../i18n/i18n';
 import type { Instance } from '../miner-types';
 import { countSince, recentMonths } from '../periods';
@@ -8,8 +8,6 @@ import { storeName } from '../stores';
 import { BarChart, hasSeveral } from './bar-chart';
 import { CardFigure, type FigureSize } from './card-figure';
 import { StoreIcon } from './store-icon';
-
-const LATEST = 2;
 
 /** What a games claimer has claimed, for its card. */
 @Component({
@@ -29,11 +27,6 @@ const LATEST = 2;
         }
       </app-card-figure>
       @if (size() === 'card') {
-        <ul class="space-y-1 text-sm">
-          @for (game of latest(); track $index) {
-            <li class="truncate">{{ game.title }}</li>
-          }
-        </ul>
         @if (hasSeveral(months())) {
           <app-bar-chart small [title]="t().games.perMonth" [bars]="months()" />
         }
@@ -63,7 +56,6 @@ export class GamesSummary {
 
   protected readonly loot = injectFreeGames(computed(() => [this.instance().id]));
   protected readonly claimed = computed(() => filterGames(this.loot.games(), 'claimed'));
-  protected readonly latest = computed(() => sortGames(this.claimed(), 'newest').slice(0, LATEST));
   private readonly times = computed(() => this.claimed().flatMap(({ time }) => time ?? []));
   protected readonly months = computed(() => recentMonths(this.times()));
   protected readonly thisWeek = computed(() => countSince(this.times(), 7));

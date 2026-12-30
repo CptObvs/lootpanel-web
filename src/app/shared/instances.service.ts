@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
+import type { RouletteTable } from './casino.service';
 import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
 type SteamGame = components['schemas']['SteamGame'];
@@ -25,7 +26,8 @@ export type ServerUpdate =
   | { type: 'changed'; instance: Instance }
   | { type: 'deleted'; id: string }
   | { type: 'chat'; message: ChatMessage }
-  | { type: 'chat_deleted'; id: string };
+  | { type: 'chat_deleted'; id: string }
+  | { type: 'roulette'; table: RouletteTable };
 
 const path = (id: string) => ({ params: { path: { id } } });
 
@@ -39,6 +41,8 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
       return [{ type: 'chat', message: JSON.parse(data) as ChatMessage }];
     case 'chat_message_deleted':
       return [{ type: 'chat_deleted', id: (JSON.parse(data) as Pick<ChatMessage, 'id'>).id }];
+    case 'roulette':
+      return [{ type: 'roulette', table: JSON.parse(data) as RouletteTable }];
     default:
       return [];
   }
@@ -46,7 +50,7 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
 
 @Service()
 export class InstancesService {
-  /** Changes of all visible instances and the chat. Reconnects by itself and never ends. */
+  /** Changes of all visible instances, the chat and the roulette table. Reconnects by itself and never ends. */
   readonly events$: Observable<ServerUpdate> = eventStream$((signal) =>
     api.GET('/events', { parseAs: 'stream', signal }),
   ).pipe(

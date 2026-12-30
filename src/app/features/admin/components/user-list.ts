@@ -13,7 +13,7 @@ import { ActionMenu } from './action-menu';
 /** With more users than this they can be searched. */
 const MAX_WITHOUT_SEARCH = 5;
 
-export type UserAction = 'limits' | 'password' | 'role' | 'blocked' | 'delete';
+export type UserAction = 'coins' | 'limits' | 'password' | 'role' | 'blocked' | 'delete';
 
 @Component({
   selector: 'app-user-list',
@@ -58,9 +58,11 @@ export class UserList {
       id: 'role',
       label: user.role === 'admin' ? texts.makeUser : texts.makeAdmin,
     } as const;
+    const coins = { id: 'coins', label: texts.giveCoins } as const;
     // Your own password is changed in the settings.
-    if (user.id === this.currentUser()?.id) return [role];
+    if (user.id === this.currentUser()?.id) return [coins, role];
     return [
+      coins,
       ...(this.isUnlimited(user) ? [] : [{ id: 'limits', label: texts.changeLimits } as const]),
       { id: 'password', label: texts.resetPassword },
       role,
