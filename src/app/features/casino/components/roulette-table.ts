@@ -119,14 +119,14 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
     </div>
 
     <div
-      class="mx-auto max-w-3xl space-y-1.5 px-4 pb-4"
+      class="@container mx-auto max-w-3xl space-y-1.5 px-4 pb-4"
       role="group"
       [attr.aria-label]="t().casino.table"
     >
-      <div class="flex gap-1.5 max-sm:flex-col">
+      <div class="flex flex-col gap-1.5 @min-[33rem]:flex-row">
         <button
           type="button"
-          class="roulette roulette-green roulette-field sm:w-12"
+          class="roulette roulette-green roulette-field @min-[33rem]:w-12"
           [disabled]="!canBet()"
           [attr.aria-label]="label('0', 'number', 0)"
           (click)="bet('number', 0)"
@@ -140,7 +140,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
           }
         </button>
         <div
-          class="grid flex-1 grid-cols-6 gap-1.5 sm:grid-flow-col sm:grid-cols-none sm:grid-rows-3"
+          class="grid flex-1 grid-cols-6 gap-1.5 @min-[33rem]:grid-flow-col @min-[33rem]:grid-cols-none @min-[33rem]:grid-rows-3"
         >
           @for (field of numbers; track field) {
             <button
@@ -162,7 +162,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
           }
         </div>
       </div>
-      <div class="grid grid-cols-3 gap-1.5 sm:ml-13.5">
+      <div class="grid grid-cols-3 gap-1.5 @min-[33rem]:ml-13.5">
         @for (dozen of dozens; track dozen) {
           <button
             type="button"
@@ -181,11 +181,11 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
           </button>
         }
       </div>
-      <div class="grid grid-cols-3 gap-1.5 sm:ml-13.5 sm:grid-cols-6">
+      <div class="grid grid-cols-3 gap-1.5 @min-[33rem]:ml-13.5 @min-[33rem]:grid-cols-6">
         @for (field of halves; track field) {
           <button
             type="button"
-            class="roulette-field"
+            class="roulette-field @min-[33rem]:text-sm"
             [class]="
               field === 'red' || field === 'black' ? 'roulette roulette-' + field : 'dig-closed'
             "
