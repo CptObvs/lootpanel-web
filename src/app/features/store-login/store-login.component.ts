@@ -2,7 +2,7 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { captchaStore, waitingStore } from '../../shared/attention';
-import { EpicOffers } from '../../shared/components/epic-offers';
+import { StoreOffers } from '../../shared/components/store-offers';
 import { Button } from '../../shared/components/button';
 import { ErrorView } from '../../shared/components/error-view';
 import { InstanceNotices } from '../../shared/components/instance-notices';
@@ -30,7 +30,7 @@ const STATE_COLOR: Record<LoginState, string> = {
   selector: 'app-store-login',
   imports: [
     Button,
-    EpicOffers,
+    StoreOffers,
     ErrorView,
     Icon,
     InstanceNotices,

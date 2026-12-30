@@ -98,7 +98,7 @@
         </div>
 
         @if (hasCaptcha() && waiting() === 'epic') {
-          <app-epic-offers />
+          <app-store-offers only="epic" />
         }
         <app-instance-notices [instance]="instance" />
         @if (error(); as message) {

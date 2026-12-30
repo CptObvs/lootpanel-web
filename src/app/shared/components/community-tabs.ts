@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { t } from '../i18n/i18n';
 
-/** Switches between the leaderboard with the chat, the casino and the shop. */
+/** Switches between the leaderboard with the chat, the mine, the casino and the shop. */
 @Component({
   selector: 'app-community-tabs',
   imports: [RouterLink, RouterLinkActive],
@@ -16,6 +16,9 @@ import { t } from '../i18n/i18n';
         [routerLinkActiveOptions]="{ exact: true }"
         >{{ t().play.overview }}</a
       >
+      <a routerLink="/community/mine" routerLinkActive ariaCurrentWhenActive="page">{{
+        t().mine.title
+      }}</a>
       <a routerLink="/community/casino" routerLinkActive ariaCurrentWhenActive="page">{{
         t().casino.title
       }}</a>

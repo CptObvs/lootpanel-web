@@ -60,6 +60,11 @@ export const routes: Routes = [
       },
       { path: 'community/games', redirectTo: 'community/casino' },
       {
+        path: 'community/mine',
+        data: named(() => t().mine.title),
+        loadComponent: () => import('./features/mine/mine.component').then((m) => m.MineComponent),
+      },
+      {
         path: 'community/casino',
         data: named(() => t().casino.title),
         loadComponent: () =>

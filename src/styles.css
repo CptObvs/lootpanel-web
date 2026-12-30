@@ -120,6 +120,11 @@
       top: calc(8% + var(--delay) / -1s * 6%) !important;
       animation: none !important;
     }
+
+    .mine-drop {
+      top: 30% !important;
+      animation: none !important;
+    }
   }
 }
 
@@ -429,6 +434,105 @@
       transform: translateY(-1.5rem);
       opacity: 0;
     }
+  }
+
+  /* The rock behind the mine, as rows of pixel stones. It is taller than the picture and can move. */
+  .mine-wall {
+    @apply absolute inset-x-0 top-0 -bottom-16;
+    --joint: oklch(0 0 0 / 0.3);
+    background:
+      linear-gradient(var(--joint) 4px, transparent 0) 0 0 / 100% 32px,
+      linear-gradient(90deg, var(--joint) 4px, transparent 0) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--joint) 4px, transparent 0) 32px 32px / 64px 64px;
+    background-repeat: repeat;
+    mask-image: repeating-linear-gradient(black 0 64px);
+  }
+
+  .mine-chest {
+    @apply absolute bottom-2 left-1/2 -ml-16 size-32 touch-manipulation rounded-lg sm:-ml-20 sm:size-40;
+    transform-origin: bottom;
+    filter: drop-shadow(0 6px 0 oklch(0 0 0 / 0.35));
+    -webkit-tap-highlight-color: transparent;
+
+    > :first-child {
+      @apply size-full;
+    }
+  }
+
+  .mine-tool {
+    @apply pointer-events-none absolute -top-6 -right-8 size-14 sm:-right-10 sm:size-16;
+    transform-origin: bottom right;
+  }
+
+  /* The later ones of a kind stand behind, a little higher. */
+  .mine-helper {
+    @apply absolute size-10 sm:size-13;
+    z-index: calc(5 - var(--figure));
+    margin: 0 0 calc(var(--figure) * 9px) calc(var(--figure) * 7px);
+    filter: drop-shadow(0 3px 0 oklch(0 0 0 / 0.35)) brightness(calc(1 - var(--figure) * 0.08));
+    animation: helper-arrives 0.4s steps(6) backwards;
+
+    > * {
+      animation-delay: calc(var(--figure) * -0.35s);
+    }
+  }
+
+  @keyframes helper-arrives {
+    from {
+      transform: translateY(-2.5rem);
+      opacity: 0;
+    }
+  }
+
+  .mine-hint {
+    @apply pointer-events-none absolute inset-x-0 bottom-40 animate-bob text-center font-pixel text-2xl sm:bottom-48;
+  }
+
+  .mine-drop {
+    @apply absolute top-0 left-[28%] z-10 size-14 sm:size-16;
+    animation: drop-falls 12s linear forwards;
+  }
+
+  @keyframes drop-falls {
+    0% {
+      transform: translate(0, -4rem) rotate(-6deg);
+    }
+    25% {
+      transform: translate(3rem, 2.5rem) rotate(6deg);
+    }
+    50% {
+      transform: translate(-1rem, 8rem) rotate(-6deg);
+    }
+    75% {
+      transform: translate(3rem, 14rem) rotate(6deg);
+    }
+    100% {
+      transform: translate(0, 24rem) rotate(-6deg);
+    }
+  }
+
+  /* Something the user does not have yet. */
+  .mine-unknown {
+    /* Grey on every background. */
+    filter: contrast(0);
+    opacity: 0.45;
+  }
+
+  .mine-count {
+    @apply absolute -right-1.5 -bottom-1.5 grid h-5 min-w-5 place-items-center rounded border border-line-strong bg-surface px-1 text-[0.6875rem] leading-none font-semibold tabular-nums;
+  }
+
+  /* Numbers over the picture. The outline keeps them readable on everything. */
+  .float-text {
+    @apply text-lg font-extrabold whitespace-nowrap tabular-nums;
+    color: #fff8e7;
+    -webkit-text-stroke: 4px #2b2140;
+    paint-order: stroke fill;
+  }
+
+  .float-text-big {
+    @apply text-3xl;
+    color: #ffc93c;
   }
 
   /* A button that only shows an icon. */

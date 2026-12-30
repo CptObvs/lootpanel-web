@@ -42,10 +42,10 @@
     }
   </div>
   <!-- LootPanel claims these without a bot. -->
-  <app-epic-offers class="mt-5" />
+  <app-store-offers class="mt-5" />
 } @else {
   <app-push-offer class="mb-4" />
-  <app-epic-offers class="mb-4" [onlyNew]="true" />
+  <app-store-offers class="mb-4" />
   @if (showFilter()) {
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <input

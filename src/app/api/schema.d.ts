@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+  '/stores/{store}/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['setStoreOptions'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stores/{store}/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['finishStoreLogin'];
+    post: operations['startStoreLogin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/shop/flair': {
     parameters: {
       query?: never;
@@ -62,22 +94,6 @@ export interface paths {
     get?: never;
     put: operations['setKickToken'];
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/epic/account/login': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put: operations['finishEpicLogin'];
-    post: operations['startEpicLogin'];
     delete?: never;
     options?: never;
     head?: never;
@@ -148,6 +164,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stores/{store}/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['checkStore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/shop/rewards/{id}/buy': {
     parameters: {
       query?: never;
@@ -190,6 +222,102 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['buyFlair'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/tool': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyTool'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/perks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyPerk'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/move-on': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['moveOn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/helpers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['hireHelper'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/drop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['catchDrop'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/dig': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['digMine'];
     delete?: never;
     options?: never;
     head?: never;
@@ -414,22 +542,6 @@ export interface paths {
     get: operations['getLock'];
     put?: never;
     post: operations['guessLock'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/epic/account/check': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['checkEpicAccount'];
     delete?: never;
     options?: never;
     head?: never;
@@ -996,6 +1108,22 @@ export interface paths {
     patch: operations['updateBlocked'];
     trace?: never;
   };
+  '/stores': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getStores'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/shop': {
     parameters: {
       query?: never;
@@ -1183,38 +1311,6 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/epic/free-games': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getEpicGames'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/epic/account': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getEpicAccount'];
-    put?: never;
-    post?: never;
-    delete: operations['disconnectEpicAccount'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1460,6 +1556,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stores/{store}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['disconnectStore'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/shop/offers/{id}': {
     parameters: {
       query?: never;
@@ -1592,6 +1704,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    StoreOptions: {
+      mobile: boolean;
+      discounts: boolean;
+    };
+    StoreLoginRequest: {
+      address: string;
+    };
     /** @enum {string} */
     Flair: 'heart' | 'ticket' | 'ghost' | 'handheld' | 'chest' | 'crown';
     WearRequest: {
@@ -1738,29 +1857,6 @@ export interface components {
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
     /** @enum {string} */
     UnlinkedCampaigns: 'include' | 'last' | 'skip';
-    EpicLoginRequest: {
-      address: string;
-    };
-    EpicAccountResponse: {
-      name: string | null;
-      signed_in: boolean;
-      last_checked_at: string | null;
-      games: components['schemas']['FreeGame'][];
-    };
-    FreeGame: {
-      title: string;
-      store: components['schemas']['GameStore'];
-      state: components['schemas']['GameState'];
-      detail: string;
-      url: string | null;
-      cover_url: string | null;
-      time: string | null;
-      code: string | null;
-      redeem_on: string | null;
-      redeemed: boolean;
-    };
-    /** @enum {string} */
-    GameState: 'claimed' | 'owned' | 'open';
     SettingsDto: {
       /** Format: int32 */
       max_bots_per_user: number;
@@ -1789,6 +1885,10 @@ export interface components {
     NotificationKind: 'games' | 'drops' | 'codes' | 'logins' | 'bots' | 'shop' | 'admin';
     DiscordWebhookRequest: {
       url: string;
+    };
+    StoreLoginResponse: {
+      url: string;
+      redirect: string;
     };
     BuyRequest: {
       /** Format: int64 */
@@ -1825,6 +1925,101 @@ export interface components {
     };
     BuyFlairRequest: {
       flair: components['schemas']['Flair'];
+    };
+    AwayResponse: {
+      /** Format: double */
+      gold: number;
+      /** Format: int32 */
+      chests: number;
+    };
+    HelperResponse: {
+      helper: components['schemas']['MineHelper'];
+      /** Format: int32 */
+      count: number;
+      /** Format: double */
+      price: number;
+      /** Format: double */
+      price_of_ten: number;
+      /** Format: double */
+      per_second: number;
+      next_milestone: number | null;
+    };
+    /** @enum {string} */
+    MineHelper: 'mole' | 'robot' | 'bat' | 'cart' | 'golem' | 'dragon';
+    /** @enum {string} */
+    MinePerk: 'strength' | 'combo' | 'night' | 'magnet';
+    MineResponse: {
+      /** Format: double */
+      gold: number;
+      /** Format: double */
+      per_second: number;
+      /** Format: double */
+      hit_power: number;
+      /** Format: int32 */
+      depth: number;
+      /** Format: double */
+      progress: number;
+      /** Format: double */
+      hardness: number;
+      /** Format: int32 */
+      combo: number;
+      /** Format: int32 */
+      combo_hits: number;
+      /** Format: double */
+      drop_in_seconds: number;
+      tool: components['schemas']['MineTool'];
+      next_tool: components['schemas']['NextTool'] | null;
+      helpers: components['schemas']['HelperResponse'][];
+      /** Format: int32 */
+      stars: number;
+      /** Format: int32 */
+      stars_earned: number;
+      /** Format: int32 */
+      stars_now: number;
+      /** Format: int32 */
+      exit_depth: number;
+      perks: components['schemas']['PerkResponse'][];
+      /** Format: int32 */
+      bots: number;
+      /** Format: int64 */
+      coins: number;
+      /** Format: int64 */
+      coins_today: number;
+      /** Format: int64 */
+      coins_per_day: number;
+      away: components['schemas']['AwayResponse'] | null;
+      best: components['schemas']['MineScore'][];
+    };
+    MineScore: {
+      username: string;
+      flair: components['schemas']['Flair'] | null;
+      /** Format: int32 */
+      depth: number;
+    };
+    /** @enum {string} */
+    MineTool: 'fist' | 'shovel' | 'pickaxe' | 'hammer' | 'drill' | 'dynamite' | 'laser';
+    NextTool: {
+      tool: components['schemas']['MineTool'];
+      /** Format: double */
+      price: number;
+    };
+    PerkResponse: {
+      perk: components['schemas']['MinePerk'];
+      /** Format: int32 */
+      level: number;
+      price: number | null;
+    };
+    PerkRequest: {
+      perk: components['schemas']['MinePerk'];
+    };
+    HelperRequest: {
+      helper: components['schemas']['MineHelper'];
+      /** Format: int32 */
+      count: number;
+    };
+    DigRequest: {
+      /** Format: int32 */
+      hits: number;
     };
     ChestResponse: {
       xp: number | null;
@@ -1871,9 +2066,6 @@ export interface components {
     };
     /** @enum {string} */
     LockStatus: 'playing' | 'solved' | 'failed';
-    EpicLoginResponse: {
-      url: string;
-    };
     GenerateCodeRequest: {
       /** Format: int32 */
       expires_in_hours: number;
@@ -2059,6 +2251,47 @@ export interface components {
     UpdateBlockedRequest: {
       blocked: boolean;
     };
+    FreeGame: {
+      title: string;
+      store: components['schemas']['GameStore'];
+      state: components['schemas']['GameState'];
+      detail: string;
+      url: string | null;
+      cover_url: string | null;
+      time: string | null;
+      code: string | null;
+      redeem_on: string | null;
+      redeemed: boolean;
+    };
+    FreeOffer: {
+      title: string;
+      /** Format: date-time */
+      ends_at: string;
+    };
+    /** @enum {string} */
+    GameState: 'claimed' | 'owned' | 'open';
+    StoreAccountResponse: {
+      name: string;
+      signed_in: boolean;
+      last_checked_at: string | null;
+      options: components['schemas']['StoreOptions'];
+      games: components['schemas']['FreeGame'][];
+    };
+    StoreOffers: {
+      games: components['schemas']['FreeOffer'][];
+      claim_url: string | null;
+      next: components['schemas']['UpcomingOffer'][];
+    };
+    StoreResponse: {
+      store: components['schemas']['GameStore'];
+      offers: components['schemas']['StoreOffers'] | null;
+      account: components['schemas']['StoreAccountResponse'] | null;
+    };
+    UpcomingOffer: {
+      title: string;
+      /** Format: date-time */
+      starts_at: string;
+    };
     FlairResponse: {
       flair: components['schemas']['Flair'];
       /** Format: int64 */
@@ -2174,21 +2407,6 @@ export interface components {
     };
     /** @enum {string} */
     GiveawayKind: 'game' | 'extra';
-    EpicGame: {
-      title: string;
-      /** Format: date-time */
-      ends_at: string;
-    };
-    EpicGames: {
-      games: components['schemas']['EpicGame'][];
-      claim_url: string | null;
-      next: components['schemas']['UpcomingEpicGame'][];
-    };
-    UpcomingEpicGame: {
-      title: string;
-      /** Format: date-time */
-      starts_at: string;
-    };
     BigWin: {
       username: string;
       flair: components['schemas']['Flair'] | null;
@@ -2219,6 +2437,7 @@ export interface components {
       | 'loot'
       | 'chest'
       | 'playing'
+      | 'mine'
       | 'roulette'
       | 'blackjack'
       | 'shop'
@@ -2374,6 +2593,76 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  setStoreOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StoreOptions'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  finishStoreLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StoreLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  startStoreLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StoreLoginResponse'];
+        };
+      };
+    };
+  };
   wearFlair: {
     parameters: {
       query?: never;
@@ -2464,50 +2753,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InstanceResponse'];
-        };
-      };
-    };
-  };
-  finishEpicLogin: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['EpicLoginRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EpicAccountResponse'];
-        };
-      };
-    };
-  };
-  startEpicLogin: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EpicLoginResponse'];
         };
       };
     };
@@ -2682,6 +2927,26 @@ export interface operations {
       };
     };
   };
+  checkStore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   buyReward: {
     parameters: {
       query?: never;
@@ -2751,6 +3016,138 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  buyTool: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  buyPerk: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PerkRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  moveOn: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  hireHelper: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['HelperRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  catchDrop: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  digMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DigRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
       };
     };
   };
@@ -3125,24 +3522,6 @@ export interface operations {
         content: {
           'application/json': components['schemas']['LockResponse'];
         };
-      };
-    };
-  };
-  checkEpicAccount: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Accepted */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
@@ -4039,6 +4418,26 @@ export interface operations {
       };
     };
   };
+  getStores: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StoreResponse'][];
+        };
+      };
+    };
+  };
   getShop: {
     parameters: {
       query?: never;
@@ -4292,64 +4691,6 @@ export interface operations {
         content: {
           'text/event-stream': string;
         };
-      };
-    };
-  };
-  getEpicGames: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EpicGames'];
-        };
-      };
-    };
-  };
-  getEpicAccount: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EpicAccountResponse'];
-        };
-      };
-    };
-  };
-  disconnectEpicAccount: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
@@ -4654,6 +4995,26 @@ export interface operations {
         content: {
           'application/json': components['schemas']['PushKeyResponse'];
         };
+      };
+    };
+  };
+  disconnectStore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

@@ -1,9 +1,58 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.4.0" },
+  "info": { "title": "LootPanel", "version": "1.5.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
+    "/stores/{store}/options": {
+      "put": {
+        "tags": ["Stores"],
+        "operationId": "setStoreOptions",
+        "parameters": [
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StoreOptions" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/stores/{store}/login": {
+      "put": {
+        "tags": ["Stores"],
+        "operationId": "finishStoreLogin",
+        "parameters": [
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StoreLoginRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "post": {
+        "tags": ["Stores"],
+        "operationId": "startStoreLogin",
+        "parameters": [
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StoreLoginResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/shop/flair": {
       "put": {
         "tags": ["Shop"],
@@ -64,40 +113,6 @@
             "description": "OK",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
-            }
-          }
-        }
-      }
-    },
-    "/epic/account/login": {
-      "put": {
-        "tags": ["Epic"],
-        "operationId": "finishEpicLogin",
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/EpicLoginRequest" } }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/EpicAccountResponse" }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": ["Epic"],
-        "operationId": "startEpicLogin",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/EpicLoginResponse" } }
             }
           }
         }
@@ -208,6 +223,16 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/stores/{store}/check": {
+      "post": {
+        "tags": ["Stores"],
+        "operationId": "checkStore",
+        "parameters": [
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
     "/shop/rewards/{id}/buy": {
       "post": {
         "tags": ["Shop"],
@@ -262,6 +287,108 @@
           "required": true
         },
         "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/mine/tool": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "buyTool",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/perks": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "buyPerk",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PerkRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/move-on": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "moveOn",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/helpers": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "hireHelper",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/HelperRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/drop": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "catchDrop",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/dig": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "digMine",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/DigRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
       }
     },
     "/leaderboard/chest": {
@@ -552,13 +679,6 @@
             }
           }
         }
-      }
-    },
-    "/epic/account/check": {
-      "post": {
-        "tags": ["Epic"],
-        "operationId": "checkEpicAccount",
-        "responses": { "202": { "description": "Accepted" } }
       }
     },
     "/codes/generate": {
@@ -1222,6 +1342,25 @@
         }
       }
     },
+    "/stores": {
+      "get": {
+        "tags": ["Stores"],
+        "operationId": "getStores",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/StoreResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/shop": {
       "get": {
         "tags": ["Shop"],
@@ -1427,41 +1566,6 @@
             "content": { "text/event-stream": { "schema": { "type": "string" } } }
           }
         }
-      }
-    },
-    "/epic/free-games": {
-      "get": {
-        "tags": ["Results"],
-        "operationId": "getEpicGames",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/EpicGames" } }
-            }
-          }
-        }
-      }
-    },
-    "/epic/account": {
-      "get": {
-        "tags": ["Epic"],
-        "operationId": "getEpicAccount",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/EpicAccountResponse" }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": ["Epic"],
-        "operationId": "disconnectEpicAccount",
-        "responses": { "204": { "description": "No Content" } }
       }
     },
     "/covers/{id}": {
@@ -1703,6 +1807,16 @@
         }
       }
     },
+    "/stores/{store}": {
+      "delete": {
+        "tags": ["Stores"],
+        "operationId": "disconnectStore",
+        "parameters": [
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/shop/offers/{id}": {
       "delete": {
         "tags": ["Shop"],
@@ -1786,6 +1900,14 @@
   },
   "components": {
     "schemas": {
+      "StoreOptions": {
+        "properties": { "mobile": { "type": "boolean" }, "discounts": { "type": "boolean" } },
+        "required": ["discounts", "mobile"]
+      },
+      "StoreLoginRequest": {
+        "properties": { "address": { "type": "string" } },
+        "required": ["address"]
+      },
       "Flair": {
         "type": "string",
         "enum": ["heart", "ticket", "ghost", "handheld", "chest", "crown"]
@@ -2102,48 +2224,6 @@
         "enum": ["list_order", "fewest_points", "most_points"]
       },
       "UnlinkedCampaigns": { "type": "string", "enum": ["include", "last", "skip"] },
-      "EpicLoginRequest": {
-        "properties": { "address": { "type": "string" } },
-        "required": ["address"]
-      },
-      "EpicAccountResponse": {
-        "properties": {
-          "name": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "signed_in": { "type": "boolean" },
-          "last_checked_at": {
-            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
-          },
-          "games": { "type": "array", "items": { "$ref": "#/components/schemas/FreeGame" } }
-        },
-        "required": ["games", "last_checked_at", "name", "signed_in"]
-      },
-      "FreeGame": {
-        "properties": {
-          "title": { "type": "string" },
-          "store": { "$ref": "#/components/schemas/GameStore" },
-          "state": { "$ref": "#/components/schemas/GameState" },
-          "detail": { "type": "string" },
-          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "cover_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "time": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
-          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "redeem_on": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "redeemed": { "type": "boolean" }
-        },
-        "required": [
-          "code",
-          "cover_url",
-          "detail",
-          "redeem_on",
-          "redeemed",
-          "state",
-          "store",
-          "time",
-          "title",
-          "url"
-        ]
-      },
-      "GameState": { "type": "string", "enum": ["claimed", "owned", "open"] },
       "SettingsDto": {
         "properties": {
           "max_bots_per_user": {
@@ -2226,6 +2306,10 @@
         },
         "required": ["url"]
       },
+      "StoreLoginResponse": {
+        "properties": { "url": { "type": "string" }, "redirect": { "type": "string" } },
+        "required": ["redirect", "url"]
+      },
       "BuyRequest": {
         "properties": { "price": { "type": "integer", "format": "int64" } },
         "required": ["price"]
@@ -2266,6 +2350,139 @@
       "BuyFlairRequest": {
         "properties": { "flair": { "$ref": "#/components/schemas/Flair" } },
         "required": ["flair"]
+      },
+      "AwayResponse": {
+        "properties": {
+          "gold": { "type": "number", "format": "double" },
+          "chests": { "type": "integer", "format": "int32" }
+        },
+        "required": ["chests", "gold"]
+      },
+      "HelperResponse": {
+        "properties": {
+          "helper": { "$ref": "#/components/schemas/MineHelper" },
+          "count": { "type": "integer", "format": "int32" },
+          "price": { "type": "number", "format": "double" },
+          "price_of_ten": { "type": "number", "format": "double" },
+          "per_second": { "type": "number", "format": "double" },
+          "next_milestone": {
+            "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
+          }
+        },
+        "required": ["count", "helper", "next_milestone", "per_second", "price", "price_of_ten"]
+      },
+      "MineHelper": {
+        "type": "string",
+        "enum": ["mole", "robot", "bat", "cart", "golem", "dragon"]
+      },
+      "MinePerk": { "type": "string", "enum": ["strength", "combo", "night", "magnet"] },
+      "MineResponse": {
+        "properties": {
+          "gold": { "type": "number", "format": "double" },
+          "per_second": { "type": "number", "format": "double" },
+          "hit_power": { "type": "number", "format": "double" },
+          "depth": { "type": "integer", "format": "int32" },
+          "progress": { "type": "number", "format": "double" },
+          "hardness": { "type": "number", "format": "double" },
+          "combo": { "type": "integer", "format": "int32" },
+          "combo_hits": { "type": "integer", "format": "int32" },
+          "drop_in_seconds": { "type": "number", "format": "double" },
+          "tool": { "$ref": "#/components/schemas/MineTool" },
+          "next_tool": {
+            "anyOf": [{ "$ref": "#/components/schemas/NextTool" }, { "type": "null" }]
+          },
+          "helpers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HelperResponse" }
+          },
+          "stars": { "type": "integer", "format": "int32" },
+          "stars_earned": { "type": "integer", "format": "int32" },
+          "stars_now": { "type": "integer", "format": "int32" },
+          "exit_depth": { "type": "integer", "format": "int32" },
+          "perks": { "type": "array", "items": { "$ref": "#/components/schemas/PerkResponse" } },
+          "bots": { "type": "integer", "format": "int32" },
+          "coins": { "type": "integer", "format": "int64" },
+          "coins_today": { "type": "integer", "format": "int64" },
+          "coins_per_day": { "type": "integer", "format": "int64" },
+          "away": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/AwayResponse" }] },
+              { "type": "null" }
+            ]
+          },
+          "best": { "type": "array", "items": { "$ref": "#/components/schemas/MineScore" } }
+        },
+        "required": [
+          "away",
+          "best",
+          "bots",
+          "coins",
+          "coins_per_day",
+          "coins_today",
+          "combo",
+          "combo_hits",
+          "depth",
+          "drop_in_seconds",
+          "exit_depth",
+          "gold",
+          "hardness",
+          "helpers",
+          "hit_power",
+          "next_tool",
+          "per_second",
+          "perks",
+          "progress",
+          "stars",
+          "stars_earned",
+          "stars_now",
+          "tool"
+        ]
+      },
+      "MineScore": {
+        "properties": {
+          "username": { "type": "string" },
+          "flair": {
+            "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
+          },
+          "depth": { "type": "integer", "format": "int32" }
+        },
+        "required": ["depth", "flair", "username"]
+      },
+      "MineTool": {
+        "type": "string",
+        "enum": ["fist", "shovel", "pickaxe", "hammer", "drill", "dynamite", "laser"]
+      },
+      "NextTool": {
+        "properties": {
+          "tool": { "$ref": "#/components/schemas/MineTool" },
+          "price": { "type": "number", "format": "double" }
+        },
+        "required": ["price", "tool"]
+      },
+      "PerkResponse": {
+        "properties": {
+          "perk": { "$ref": "#/components/schemas/MinePerk" },
+          "level": { "type": "integer", "format": "int32" },
+          "price": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] }
+        },
+        "required": ["level", "perk", "price"]
+      },
+      "PerkRequest": {
+        "properties": { "perk": { "$ref": "#/components/schemas/MinePerk" } },
+        "required": ["perk"]
+      },
+      "HelperRequest": {
+        "properties": {
+          "helper": { "$ref": "#/components/schemas/MineHelper" },
+          "count": { "type": "integer", "format": "int32", "maximum": 10, "minimum": 1 }
+        },
+        "required": ["count", "helper"]
+      },
+      "DigRequest": {
+        "properties": {
+          "hits": { "type": "integer", "format": "int32", "maximum": 1000, "minimum": 0 }
+        },
+        "required": ["hits"]
       },
       "ChestResponse": {
         "properties": {
@@ -2331,7 +2548,6 @@
         "required": ["guesses", "username"]
       },
       "LockStatus": { "type": "string", "enum": ["playing", "solved", "failed"] },
-      "EpicLoginResponse": { "properties": { "url": { "type": "string" } }, "required": ["url"] },
       "GenerateCodeRequest": {
         "properties": {
           "expires_in_hours": {
@@ -2648,6 +2864,85 @@
         "properties": { "blocked": { "type": "boolean" } },
         "required": ["blocked"]
       },
+      "FreeGame": {
+        "properties": {
+          "title": { "type": "string" },
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "state": { "$ref": "#/components/schemas/GameState" },
+          "detail": { "type": "string" },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "cover_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "time": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "redeem_on": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "redeemed": { "type": "boolean" }
+        },
+        "required": [
+          "code",
+          "cover_url",
+          "detail",
+          "redeem_on",
+          "redeemed",
+          "state",
+          "store",
+          "time",
+          "title",
+          "url"
+        ]
+      },
+      "FreeOffer": {
+        "properties": {
+          "title": { "type": "string" },
+          "ends_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["ends_at", "title"]
+      },
+      "GameState": { "type": "string", "enum": ["claimed", "owned", "open"] },
+      "StoreAccountResponse": {
+        "properties": {
+          "name": { "type": "string" },
+          "signed_in": { "type": "boolean" },
+          "last_checked_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
+          "options": { "$ref": "#/components/schemas/StoreOptions" },
+          "games": { "type": "array", "items": { "$ref": "#/components/schemas/FreeGame" } }
+        },
+        "required": ["games", "last_checked_at", "name", "options", "signed_in"]
+      },
+      "StoreOffers": {
+        "properties": {
+          "games": { "type": "array", "items": { "$ref": "#/components/schemas/FreeOffer" } },
+          "claim_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "next": { "type": "array", "items": { "$ref": "#/components/schemas/UpcomingOffer" } }
+        },
+        "required": ["claim_url", "games", "next"]
+      },
+      "StoreResponse": {
+        "properties": {
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "offers": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/StoreOffers" }] },
+              { "type": "null" }
+            ]
+          },
+          "account": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/StoreAccountResponse" }] },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["account", "offers", "store"]
+      },
+      "UpcomingOffer": {
+        "properties": {
+          "title": { "type": "string" },
+          "starts_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["starts_at", "title"]
+      },
       "FlairResponse": {
         "properties": {
           "flair": { "$ref": "#/components/schemas/Flair" },
@@ -2808,28 +3103,6 @@
         "required": ["ends_on", "kind", "platforms", "title", "url", "worth"]
       },
       "GiveawayKind": { "type": "string", "enum": ["game", "extra"] },
-      "EpicGame": {
-        "properties": {
-          "title": { "type": "string" },
-          "ends_at": { "type": "string", "format": "date-time" }
-        },
-        "required": ["ends_at", "title"]
-      },
-      "EpicGames": {
-        "properties": {
-          "games": { "type": "array", "items": { "$ref": "#/components/schemas/EpicGame" } },
-          "claim_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "next": { "type": "array", "items": { "$ref": "#/components/schemas/UpcomingEpicGame" } }
-        },
-        "required": ["claim_url", "games", "next"]
-      },
-      "UpcomingEpicGame": {
-        "properties": {
-          "title": { "type": "string" },
-          "starts_at": { "type": "string", "format": "date-time" }
-        },
-        "required": ["starts_at", "title"]
-      },
       "BigWin": {
         "properties": {
           "username": { "type": "string" },
@@ -2872,6 +3145,7 @@
           "loot",
           "chest",
           "playing",
+          "mine",
           "roulette",
           "blackjack",
           "shop",

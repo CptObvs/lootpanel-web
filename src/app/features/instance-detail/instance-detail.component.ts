@@ -13,7 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { isActive, isBroken, needsAttention } from '../../shared/attention';
-import { EpicOffers } from '../../shared/components/epic-offers';
+import { StoreOffers } from '../../shared/components/store-offers';
 import { DropsSummary } from '../../shared/components/drops-summary';
 import { GameList } from '../../shared/components/game-list';
 import { GamesSummary } from '../../shared/components/games-summary';
@@ -57,7 +57,7 @@ import { StoresSetting } from './components/stores-setting';
     Button,
     ClaimSettingsForm,
     Console,
-    EpicOffers,
+    StoreOffers,
     ErrorView,
     DropsResults,
     DropsSummary,
