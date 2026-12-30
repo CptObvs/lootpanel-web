@@ -21,6 +21,8 @@ export class RegisterComponent {
 
   /** From an invite link */
   readonly code = input<string>();
+  /** Set by the landing page, for those without a code */
+  readonly request = input<string>();
 
   protected readonly error = signal('');
   protected readonly isRequested = signal(false);
@@ -29,7 +31,7 @@ export class RegisterComponent {
       username: '',
       password: '',
       registrationCode: this.code() ?? '',
-      hasNoCode: false,
+      hasNoCode: !!this.request(),
       note: '',
     })),
     (path) => {

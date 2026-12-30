@@ -5,9 +5,12 @@ import type { Instance } from '../miner-types';
 import { InstanceSetup } from './instance-setup';
 
 describe('InstanceSetup', () => {
-  const show = (store_logins: Instance['store_logins']) => {
+  const show = (store_logins: Instance['store_logins'], changes: Partial<Instance> = {}) => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: InstanceList, useValue: { isOwn: () => true } }],
+      providers: [
+        provideRouter([]),
+        { provide: InstanceList, useValue: { isOwn: () => true, isBusy: () => false } },
+      ],
     });
     const fixture = TestBed.createComponent(InstanceSetup);
     fixture.componentRef.setInput('instance', {
@@ -19,6 +22,7 @@ describe('InstanceSetup', () => {
       store_logins,
       has_web_ui: true,
       last_started_at: new Date().toISOString(),
+      ...changes,
     } as Instance);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -34,5 +38,17 @@ describe('InstanceSetup', () => {
       { store: 'gog', state: 'not_needed', connected: false },
     ]);
     expect(done.children.length).toBe(0);
+  });
+
+  it('asks for a lost login instead of showing the first steps', () => {
+    const drops = { miner_type: 'TwitchDropsMiner', stores: [] };
+    const fresh = show([], drops);
+    expect(fresh.querySelectorAll('li').length).toBe(2);
+    expect(fresh.querySelector('[role=status]')).toBeNull();
+    TestBed.resetTestingModule();
+    const lost = show([], { ...drops, needs_login: true });
+    expect(lost.querySelector('li')).toBeNull();
+    expect(lost.querySelector('[role=status]')).not.toBeNull();
+    expect(lost.querySelectorAll('button').length).toBe(1);
   });
 });

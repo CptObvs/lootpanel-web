@@ -10,7 +10,6 @@ import { injectKickGames } from '../../../shared/results';
 const MAX_LENGTH = 100;
 /** All of them are suggested while typing. */
 const SHOWN_SUGGESTIONS = 6;
-const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
 
 /** The games whose drops a Kick miner collects, in their order. Every change is saved at once. */
 @Component({
@@ -102,23 +101,6 @@ const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
         }
       </ul>
     }
-    @if (games().length === 0 || instance().skip_games) {
-      <div class="mt-4">
-        <label for="drops-order" class="field-label">{{ t().kick.order }}</label>
-        <select
-          #order
-          id="drops-order"
-          class="field"
-          [savedValue]="instance().drops_order ?? 'ending_soonest'"
-          [disabled]="saving()"
-          (change)="saveOrder(order.value)"
-        >
-          @for (option of orders; track option) {
-            <option [value]="option">{{ t().kick.orders[option] }}</option>
-          }
-        </select>
-      </div>
-    }
     <label class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm">
       <span>
         {{ t().kick.dropsOnly }}
@@ -138,7 +120,6 @@ const ORDERS = ['ending_soonest', 'lowest_availability'] as const;
 })
 export class KickGames {
   protected readonly t = t;
-  protected readonly orders = ORDERS;
   protected readonly shown = SHOWN_SUGGESTIONS;
   protected readonly maxLength = MAX_LENGTH;
   protected readonly list = inject(InstanceList);
@@ -159,10 +140,6 @@ export class KickGames {
 
   protected moveToTop(game: string): void {
     this.save([game, ...this.games().filter((other) => other !== game)]);
-  }
-
-  protected saveOrder(value: string): void {
-    this.list.update(this.instance().id, { drops_order: value as (typeof ORDERS)[number] });
   }
 
   protected save(games: string[]): void {

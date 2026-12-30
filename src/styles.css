@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import './styles/casino.css' layer(components);
+@import './styles/mine.css' layer(components);
 
 @font-face {
   font-family: 'Figtree';
@@ -118,11 +120,6 @@
 
     .loot {
       top: calc(8% + var(--delay) / -1s * 6%) !important;
-      animation: none !important;
-    }
-
-    .mine-drop {
-      top: 30% !important;
       animation: none !important;
     }
   }
@@ -343,13 +340,16 @@
 
   /* A popover next to the button that opens it. */
   .menu {
-    @apply min-w-44 rounded-lg border border-line bg-surface p-1 text-sm text-ink shadow-lg shadow-black/20;
+    @apply max-w-72 min-w-44 rounded-lg border border-line bg-surface p-1 text-sm text-ink shadow-lg shadow-black/20;
     position-area: bottom span-left;
-    position-try-fallbacks: flip-block;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
     margin: 0.25rem 0;
 
     button {
-      @apply flex h-9 w-full items-center rounded-md px-3 text-left hover:bg-raised pointer-coarse:h-11;
+      @apply flex min-h-9 w-full items-center rounded-md px-3 py-1.5 text-left enabled:hover:bg-raised disabled:opacity-60 pointer-coarse:min-h-11;
     }
   }
 
@@ -382,96 +382,6 @@
     }
   }
 
-  /* The colours of roulette are the same on light and dark. */
-  .roulette {
-    @apply border-2 text-[#fff8e7];
-    border-color: rgb(0 0 0 / 0.25);
-
-    &:enabled:hover {
-      filter: brightness(1.2);
-    }
-  }
-
-  .roulette-red {
-    background: #bd3449;
-  }
-
-  .roulette-black {
-    background: #2b2140;
-  }
-
-  .roulette-green {
-    background: #1f7a58;
-  }
-
-  .roulette-field {
-    @apply relative min-h-12 min-w-0 rounded px-1 text-base font-bold tabular-nums;
-  }
-
-  .roulette-chip {
-    @apply pointer-events-none absolute -top-2 -right-1.5 z-1 grid h-7 min-w-7 place-items-center rounded-full border-2 border-accent-edge bg-accent px-1 text-sm leading-none font-extrabold text-on-accent tabular-nums;
-  }
-
-  /* What the others have bet. */
-  .roulette-chip-others {
-    @apply top-auto right-auto -bottom-1.5 -left-1.5 h-6 min-w-6 border-[#fff8e7] bg-[#7446d8] text-xs text-[#fff8e7];
-  }
-
-  /* A chip to bet with. Its edge has the notches of a real one. */
-  .chip {
-    --edge: #fff8e7;
-    @apply grid size-11 shrink-0 place-items-center rounded-full border-4 border-dashed text-sm font-extrabold tabular-nums transition-transform duration-150;
-    border-color: var(--edge);
-    background: var(--chip);
-    color: #fff8e7;
-    box-shadow: 0 0 0 2px var(--chip);
-
-    &[aria-pressed='true'] {
-      @apply -translate-y-1 outline-3 outline-offset-4 outline-brand;
-    }
-
-    &:focus-visible {
-      @apply outline-3 outline-offset-4 outline-ink;
-    }
-  }
-
-  .chip-white {
-    --chip: #fff8e7;
-    --edge: #a39bc0;
-    color: #2b2140;
-  }
-
-  .chip-red {
-    --chip: #bd3449;
-  }
-
-  .chip-green {
-    --chip: #1f7a58;
-  }
-
-  .chip-black {
-    --chip: #2b2140;
-  }
-
-  /* What a round has brought. */
-  .win {
-    @apply flex items-center gap-2 rounded-lg bg-good/15 px-4 py-2 text-good;
-    animation: win 0.4s steps(6) backwards;
-  }
-
-  .win-big {
-    @apply bg-accent text-on-accent;
-  }
-
-  @keyframes win {
-    from {
-      transform: scale(0.4);
-    }
-    60% {
-      transform: scale(1.15);
-    }
-  }
-
   /* Names in a colour from the shop, readable on light and dark. */
   .name-mint {
     color: light-dark(oklch(0.47 0.11 165), oklch(0.82 0.13 165));
@@ -493,127 +403,51 @@
     color: light-dark(oklch(0.52 0.11 75), oklch(0.86 0.16 88));
   }
 
-  .playing-card {
-    @apply flex h-24 w-17 shrink-0 flex-col justify-between rounded-md border-2 p-1.5 font-pixel;
-    border-color: #2b2140;
-    background: #fff8e7;
-    color: #2b2140;
-    box-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
-    animation: deal 0.25s steps(5) backwards;
-
-    > :nth-child(2) {
-      align-self: end;
-    }
+  .name-ember {
+    color: light-dark(oklch(0.52 0.17 45), oklch(0.78 0.15 55));
   }
 
-  .playing-card-red {
-    color: #bd3449;
+  .name-aurora {
+    background: linear-gradient(
+      90deg,
+      light-dark(oklch(0.47 0.11 165), oklch(0.82 0.13 165)),
+      light-dark(oklch(0.48 0.14 245), oklch(0.8 0.1 240)),
+      light-dark(oklch(0.48 0.2 320), oklch(0.79 0.13 320))
+    );
+    background-clip: text;
+    color: transparent;
   }
 
-  @keyframes deal {
-    from {
-      transform: translateY(-1.5rem);
-      opacity: 0;
-    }
-  }
-
-  /* The rock behind the mine, as rows of pixel stones. It is taller than the picture and can move. */
-  .mine-wall {
-    @apply absolute inset-x-0 top-0 -bottom-16;
-    --joint: oklch(0 0 0 / 0.3);
-    background:
-      linear-gradient(var(--joint) 4px, transparent 0) 0 0 / 100% 32px,
-      linear-gradient(90deg, var(--joint) 4px, transparent 0) 0 0 / 64px 64px,
-      linear-gradient(90deg, var(--joint) 4px, transparent 0) 32px 32px / 64px 64px;
-    background-repeat: repeat;
-    mask-image: repeating-linear-gradient(black 0 64px);
-  }
-
-  .mine-chest {
-    @apply absolute bottom-2 left-1/2 -ml-16 size-32 touch-manipulation rounded-lg sm:-ml-20 sm:size-40;
-    transform-origin: bottom;
-    filter: drop-shadow(0 6px 0 oklch(0 0 0 / 0.35));
-    -webkit-tap-highlight-color: transparent;
-
-    > :first-child {
-      @apply size-full;
-    }
-  }
-
-  .mine-tool {
-    @apply pointer-events-none absolute -top-6 -right-8 size-14 sm:-right-10 sm:size-16;
-    transform-origin: bottom right;
-  }
-
-  /* The later ones of a kind stand behind, a little higher. */
-  .mine-helper {
-    @apply absolute size-10 sm:size-13;
-    z-index: calc(5 - var(--figure));
-    margin: 0 0 calc(var(--figure) * 9px) calc(var(--figure) * 7px);
-    filter: drop-shadow(0 3px 0 oklch(0 0 0 / 0.35)) brightness(calc(1 - var(--figure) * 0.08));
-    animation: helper-arrives 0.4s steps(6) backwards;
+  /* A message on its way across the page. Without motion it just stands there. */
+  .ticker {
+    @apply overflow-hidden whitespace-nowrap;
 
     > * {
-      animation-delay: calc(var(--figure) * -0.35s);
+      @apply inline-block pl-[100%] will-change-transform;
+      animation: ticker var(--ticker-time) linear infinite;
+    }
+
+    &:hover > *,
+    &:focus-within > * {
+      animation-play-state: paused;
     }
   }
 
-  @keyframes helper-arrives {
-    from {
-      transform: translateY(-2.5rem);
-      opacity: 0;
+  @keyframes ticker {
+    to {
+      transform: translateX(-100%);
     }
   }
 
-  .mine-hint {
-    @apply pointer-events-none absolute inset-x-0 bottom-40 animate-bob text-center font-pixel text-2xl sm:bottom-48;
-  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      @apply whitespace-normal;
 
-  .mine-drop {
-    @apply absolute top-0 left-[28%] z-10 size-14 sm:size-16;
-    animation: drop-falls 12s linear forwards;
-  }
-
-  @keyframes drop-falls {
-    0% {
-      transform: translate(0, -4rem) rotate(-6deg);
+      > * {
+        @apply block pl-0;
+        animation: none;
+      }
     }
-    25% {
-      transform: translate(3rem, 2.5rem) rotate(6deg);
-    }
-    50% {
-      transform: translate(-1rem, 8rem) rotate(-6deg);
-    }
-    75% {
-      transform: translate(3rem, 14rem) rotate(6deg);
-    }
-    100% {
-      transform: translate(0, 24rem) rotate(-6deg);
-    }
-  }
-
-  /* Something the user does not have yet. */
-  .mine-unknown {
-    /* Grey on every background. */
-    filter: contrast(0);
-    opacity: 0.45;
-  }
-
-  .mine-count {
-    @apply absolute -right-1.5 -bottom-1.5 grid h-5 min-w-5 place-items-center rounded border border-line-strong bg-surface px-1 text-[0.6875rem] leading-none font-semibold tabular-nums;
-  }
-
-  /* Numbers over the picture. The outline keeps them readable on everything. */
-  .float-text {
-    @apply text-lg font-extrabold whitespace-nowrap tabular-nums;
-    color: #fff8e7;
-    -webkit-text-stroke: 4px #2b2140;
-    paint-order: stroke fill;
-  }
-
-  .float-text-big {
-    @apply text-3xl;
-    color: #ffc93c;
   }
 
   /* A button that only shows an icon. */

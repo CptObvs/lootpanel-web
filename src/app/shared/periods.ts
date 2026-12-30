@@ -46,6 +46,13 @@ export const recentMonths = (times: string[]): Bar[] =>
 export const formatDay = (day: string): string =>
   new Date(day).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+/** The bar with the highest value, or nothing if none is above zero. */
+export const bestOf = (bars: Bar[]): Bar | undefined =>
+  bars.reduce<Bar | undefined>(
+    (best, bar) => (bar.value > (best?.value ?? 0) ? bar : best),
+    undefined,
+  );
+
 export interface CalendarDay {
   /** E.g. 2026-01-31 */
   day: string;
@@ -53,6 +60,14 @@ export interface CalendarDay {
 }
 
 const DAYS_PER_WEEK = 7;
+const WEEKS_PER_YEAR = 52;
+
+/** A bar for each day of the last year. */
+export const dailyOfYear = (times: string[]): Bar[] =>
+  calendarOf(times, WEEKS_PER_YEAR).map(({ day, count }) => ({
+    label: formatDay(day),
+    value: count,
+  }));
 
 /** Every day of the last weeks until today, from a Monday on, with how many of the times it has. */
 export function calendarOf(times: string[], weeks: number, now = new Date()): CalendarDay[] {

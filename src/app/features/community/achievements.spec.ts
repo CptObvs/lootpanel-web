@@ -9,18 +9,27 @@ describe('achievementsOf', () => {
       username: 'mira',
       flair: null,
       name_color: null,
-      level: { number: 1, starts_at: 0, ends_at: 100 },
+      badge: null,
+      level: { number: 12, starts_at: 0, ends_at: 100 },
       total: loot,
       last_thirty_days: loot,
       stores: 2,
       longest_streak: 3,
+      locks: 0,
+      visits: 400,
+      depth: 25,
+      coins: 0,
     } satisfies LeaderboardEntry);
     expect(achievements.map(({ id, tier, goal }) => [id, tier, goal])).toEqual([
       ['games', 2, 50],
       ['drops', 0, 1],
       ['points', 4, null],
-      ['stores', 1, 3],
+      ['stores', 2, 3],
       ['streak', 1, 7],
+      ['level', 2, 20],
+      ['visits', 4, null],
+      ['locks', 0, 1],
+      ['depth', 2, 40],
     ]);
   });
 });

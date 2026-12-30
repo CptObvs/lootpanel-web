@@ -16,14 +16,7 @@ const DISCORD_WEBHOOK =
   selector: 'app-notification-settings',
   imports: [Button, FormField, FormRoot, Icon],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="panel-title">{{ t().settings.discord }}</h2>
-      @if (enabled() !== undefined) {
-        <span class="tag" [class.text-good]="enabled()">{{
-          enabled() ? t().settings.on : t().settings.off
-        }}</span>
-      }
-    </div>
+    <h2 class="panel-title">{{ t().settings.discord }}</h2>
     <p class="text-sm text-muted">{{ t().settings.discordText }}</p>
 
     @if (enabled()) {

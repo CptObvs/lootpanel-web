@@ -11,6 +11,7 @@ const game = (title: string, values: Partial<FreeGame> = {}): FreeGame => ({
   time: null,
   code: null,
   redeem_on: null,
+  redeem_url: null,
   redeemed: false,
   ...values,
 });

@@ -18,10 +18,21 @@
           </div>
           <app-daily-chest (opened)="entries.reload()" />
         </div>
-        <app-achievement-list class="border-t border-line p-4" [entry]="me()" />
+        <div class="border-t border-line p-4">
+          <div class="mb-3 flex items-center gap-1">
+            <h2 class="panel-title">{{ t().community.goals }}</h2>
+            <app-button
+              variant="ghost"
+              [label]="t().community.howItWorks"
+              (click)="isHelpOpen.set(true)"
+              ><app-icon name="question" class="size-5"
+            /></app-button>
+          </div>
+          <app-achievement-list [entry]="me()" />
+        </div>
       </section>
 
-      <app-community-stats-panel [entries]="list" />
+      <app-community-stats-panel [entries]="list" [me]="me()" />
 
       <section class="panel overflow-hidden">
         <div class="flex flex-wrap items-center gap-2 p-4">
@@ -55,7 +66,10 @@
             <tbody>
               @for (row of rows(); track row.entry.user_id) {
                 @let isOpen = opened() === row.entry.user_id;
-                <tr class="max-md:grid max-md:grid-cols-2" [class.bg-raised]="row.isMe">
+                <tr
+                  class="max-md:grid max-md:grid-cols-2 max-md:[&>td]:gap-2 max-md:[&>td]:pr-2 max-md:[&>td::before]:w-18"
+                  [class.bg-raised]="row.isMe"
+                >
                   <td [attr.data-label]="t().community.rank" class="text-muted">
                     {{ row.rank }}
                   </td>
@@ -73,7 +87,7 @@
                         [class.rotate-90]="isOpen"
                       />
                       <app-user-name class="font-semibold" [user]="row.entry" />
-                      @if (row.rank === 1 && row.loot.xp > 0) {
+                      @if (row.isFirst) {
                         <app-sprite name="crown" class="size-4 shrink-0" />
                       }
                       <span class="tag" [class.bg-surface]="row.isMe">{{
@@ -85,30 +99,29 @@
                     </button>
                   </td>
                   <td class="number font-semibold" data-label="XP">
-                    {{ formatNumber(row.loot.xp) }}
+                    {{ formatNumber(row.values.xp) }}
                   </td>
                   @for (name of values; track name) {
                     <td class="number text-muted" [attr.data-label]="t().community.values[name]">
-                      {{ formatNumber(row.loot[name]) }}
+                      {{ formatNumber(row.values[name]) }}
                     </td>
                   }
                 </tr>
                 @if (isOpen) {
                   <tr>
-                    <td colspan="6" class="bg-canvas">
+                    <td colspan="7" class="bg-canvas">
                       <app-achievement-list class="w-full py-2" [entry]="row.entry" />
                     </td>
                   </tr>
                 }
               } @empty {
                 <tr>
-                  <td colspan="6" class="text-muted">{{ t().community.empty }}</td>
+                  <td colspan="7" class="text-muted">{{ t().community.empty }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
-        <p class="border-t border-line p-4 text-xs text-muted">{{ t().community.rules }}</p>
       </section>
     </div>
     <app-chat-panel
@@ -120,4 +133,7 @@
   <app-error-view [message]="entries.error()" />
 } @else {
   <app-loading-view />
+}
+@if (isHelpOpen()) {
+  <app-community-help [entry]="me()" (close)="isHelpOpen.set(false)" />
 }

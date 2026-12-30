@@ -33,7 +33,7 @@ import { ToastService } from '../../../shared/toast.service';
 import { amountOn, colorOf, place, WHEEL } from '../roulette';
 import { playSound, playWheel } from '../sounds';
 import { celebrate } from '../wins';
-import { ChipChoice } from './chip-choice';
+import { affordableChip, ChipChoice } from './chip-choice';
 import { WinBanner } from './win-banner';
 
 /** The wheel rolls by as a band: some turns before the result, and one more to look at. */
@@ -127,7 +127,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
         <button
           type="button"
           class="roulette roulette-green roulette-field @min-[33rem]:w-12"
-          [disabled]="!canBet()"
+          [disabled]="!canAdd()"
           [attr.aria-label]="label('0', 'number', 0)"
           (click)="bet('number', 0)"
         >
@@ -147,7 +147,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
               type="button"
               class="roulette roulette-field"
               [class]="'roulette-' + colorOf(field)"
-              [disabled]="!canBet()"
+              [disabled]="!canAdd()"
               [attr.aria-label]="label('' + field, 'number', field)"
               (click)="bet('number', field)"
             >
@@ -167,7 +167,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
           <button
             type="button"
             class="dig-closed roulette-field"
-            [disabled]="!canBet()"
+            [disabled]="!canAdd()"
             [attr.aria-label]="label(t().casino.dozen(dozen), 'dozen', dozen)"
             (click)="bet('dozen', dozen)"
           >
@@ -189,7 +189,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
             [class]="
               field === 'red' || field === 'black' ? 'roulette roulette-' + field : 'dig-closed'
             "
-            [disabled]="!canBet()"
+            [disabled]="!canAdd()"
             [attr.aria-label]="label(t().casino.fields[field], field, null)"
             (click)="bet(field, null)"
           >
@@ -206,7 +206,12 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
     </div>
 
     <div #controls class="flex flex-wrap items-center justify-end gap-3 border-t border-line p-4">
-      <app-chip-choice class="mr-auto" [(value)]="chip" />
+      <app-chip-choice
+        class="mr-auto"
+        [value]="chip()"
+        [coins]="left()"
+        (chosen)="wish.set($event)"
+      />
       @if (mine(); as mine) {
         <app-button variant="ghost" [disabled]="busy() || rolling()" (click)="leave()">{{
           t().casino.takeBack
@@ -300,10 +305,13 @@ export class RouletteTable {
   /** Where the user has won something. */
   readonly won = output<Element>();
 
-  protected readonly chip = signal(5);
+  protected readonly wish = signal(5);
   /** What the user is about to bet. It stays after the round, so that another one is one click. */
   protected readonly bets = signal<RouletteBet[]>([]);
   protected readonly stake = computed(() => this.stakeOf(this.bets()));
+  /** What can still be bet. Bets at the table are already paid. */
+  protected readonly left = computed(() => this.coins() - (this.mine() ? 0 : this.stake()));
+  protected readonly chip = computed(() => affordableChip(this.wish(), this.left()));
   protected readonly busy = signal(false);
   protected readonly rolling = signal(false);
   protected readonly number = signal(0);
@@ -317,6 +325,7 @@ export class RouletteTable {
     () => this.shown()?.players.filter((player) => player !== this.mine()) ?? [],
   );
   protected readonly canBet = computed(() => !this.mine() && !this.busy() && !this.rolling());
+  protected readonly canAdd = computed(() => this.canBet() && this.chip() > 0);
   private readonly now = injectNow();
   protected readonly secondsLeft = computed(() => {
     const closesAt = this.round.closesAt();
@@ -326,7 +335,10 @@ export class RouletteTable {
   });
   protected readonly hint = computed(() => {
     const mine = this.mine();
-    if (!mine) return t().casino.placeBets;
+    if (!mine) {
+      if (this.coins() === 0) return t().casino.noCoins;
+      return this.left() === 0 ? t().casino.allPlaced : t().casino.placeBets;
+    }
     if (!mine.ready) return t().casino.youAreIn;
     return t().casino.waitsFor(this.others().filter(({ ready }) => !ready).length);
   });

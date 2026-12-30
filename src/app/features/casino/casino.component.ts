@@ -13,24 +13,24 @@ import { t } from '../../shared/i18n/i18n';
 import { lastingResource } from '../../shared/lasting-resource';
 import { formatNumber } from '../../shared/numbers';
 import { storedChoice } from '../../shared/stored-choice';
+import { AcidMine } from './components/acid-mine';
 import { BlackjackTable } from './components/blackjack-table';
 import { CoinPanel } from './components/coin-panel';
-import { DailyLock } from './components/daily-lock';
 import { RouletteTable } from './components/roulette-table';
 import { sounds } from './sounds';
 
-const GAMES = ['roulette', 'blackjack'] as const;
+const GAMES = ['roulette', 'blackjack', 'acid'] as const;
 
-/** Games of chance for coins and the lock of the day. Nobody can buy coins, and the first visit says so. */
+/** Games of chance for coins. Nobody can buy coins, and the first visit says so. */
 @Component({
   selector: 'app-casino',
   imports: [
+    AcidMine,
     BlackjackTable,
     Button,
     ChatPanel,
     CoinPanel,
     CommunityTabs,
-    DailyLock,
     ErrorView,
     Icon,
     LoadingView,
@@ -45,8 +45,8 @@ const GAMES = ['roulette', 'blackjack'] as const;
       <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <section class="panel min-w-0 overflow-hidden" [attr.aria-label]="t().casino.title">
           @if (accepted.value() === 'yes') {
-            <div class="flex flex-wrap items-center gap-2 border-b border-line p-4 sm:gap-x-4">
-              <div class="segments mr-auto" role="group" [attr.aria-label]="t().play.game">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4">
+              <div class="segments" role="group" [attr.aria-label]="t().play.game">
                 @for (option of games; track option) {
                   <button
                     type="button"
@@ -57,19 +57,21 @@ const GAMES = ['roulette', 'blackjack'] as const;
                   </button>
                 }
               </div>
-              <p #balance class="flex items-center gap-2" [title]="t().casino.yourCoins">
-                <app-sprite class="size-6 sm:size-8" name="coin" />
-                <span class="sr-only">{{ t().casino.yourCoins }}</span>
-                <span class="text-2xl leading-none font-extrabold tabular-nums">{{
-                  formatNumber(value.coins)
-                }}</span>
-              </p>
-              <app-button
-                variant="ghost"
-                [label]="sounds.value() === 'on' ? t().casino.soundOff : t().casino.soundOn"
-                (click)="sounds.set(sounds.value() === 'on' ? 'off' : 'on')"
-                ><app-icon [name]="sounds.value() === 'on' ? 'sound' : 'sound-off'"
-              /></app-button>
+              <div class="ml-auto flex items-center gap-2 sm:gap-4">
+                <p #balance class="flex items-center gap-2" [title]="t().casino.yourCoins">
+                  <app-sprite class="size-6 sm:size-8" name="coin" />
+                  <span class="sr-only">{{ t().casino.yourCoins }}</span>
+                  <span class="text-2xl leading-none font-extrabold tabular-nums">{{
+                    formatNumber(value.coins)
+                  }}</span>
+                </p>
+                <app-button
+                  variant="ghost"
+                  [label]="sounds.value() === 'on' ? t().casino.soundOff : t().casino.soundOn"
+                  (click)="sounds.set(sounds.value() === 'on' ? 'off' : 'on')"
+                  ><app-icon [name]="sounds.value() === 'on' ? 'sound' : 'sound-off'"
+                /></app-button>
+              </div>
             </div>
             <!-- Hidden, not removed, because the wheel may still be turning. -->
             <app-roulette-table
@@ -86,6 +88,13 @@ const GAMES = ['roulette', 'blackjack'] as const;
               (failed)="casino.reload()"
               (won)="collect($event)"
             />
+            @if (game.value() === 'acid') {
+              <app-acid-mine
+                [coins]="value.coins"
+                (changed)="casino.reload()"
+                (won)="collect($event)"
+              />
+            }
           } @else {
             <div class="max-w-xl p-6">
               <h2 class="panel-title">{{ t().casino.noticeTitle }}</h2>
@@ -108,7 +117,6 @@ const GAMES = ['roulette', 'blackjack'] as const;
         <div class="space-y-5">
           <app-chat-panel class="h-96" />
           <app-coin-panel [casino]="value" />
-          <app-daily-lock (solved)="casino.reload()" />
         </div>
       </div>
     } @else if (casino.error()) {

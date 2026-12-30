@@ -9,6 +9,7 @@ const bot = (changes: Partial<Instance>) =>
     retry_at: null,
     activation_code: null,
     kick_login: null,
+    needs_login: false,
     login_store: null,
     store_logins: [],
     ...changes,
@@ -47,6 +48,7 @@ describe('summarize', () => {
       { store_logins: [{ store: 'epic', state: 'captcha' }] },
       { login_store: 'steam' },
       { kick_login },
+      { needs_login: true },
       { crashing: true },
     ] as Partial<Instance>[]) {
       expect(show(changes)).toEqual(['1 of 1 active', '1 bot needs you']);

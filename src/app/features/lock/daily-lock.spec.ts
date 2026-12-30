@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { InstancesService } from '../../../shared/instances.service';
+import { InstancesService } from '../../shared/instances.service';
 import { DailyLock } from './daily-lock';
 
 describe('DailyLock', () => {

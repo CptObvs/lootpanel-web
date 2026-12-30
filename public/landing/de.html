@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>
+      Twitch-Drops, Kanalpunkte und Geschenke der Stores automatisch abholen | LootPanel
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="LootPanel lässt Bots für dich laufen: Sie sammeln Kanalpunkte und Drops bei Twitch und Kick und holen Spiele ab, die Epic, GOG und Steam verschenken. Auch wenn dein PC aus ist."
+    />
+    <script src="/landing/landing.js"></script>
+    <link rel="stylesheet" href="/landing/landing.css" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="canonical" href="[[env `PUBLIC_URL`]]/de" />
+    <link rel="alternate" hreflang="en" href="[[env `PUBLIC_URL`]]/" />
+    <link rel="alternate" hreflang="de" href="[[env `PUBLIC_URL`]]/de" />
+    <link rel="alternate" hreflang="x-default" href="[[env `PUBLIC_URL`]]/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LootPanel" />
+    <meta property="og:locale" content="de_DE" />
+    <meta
+      property="og:title"
+      content="Twitch-Drops, Kanalpunkte und Geschenke der Stores automatisch abholen | LootPanel"
+    />
+    <meta
+      property="og:description"
+      content="LootPanel lässt Bots für dich laufen: Sie sammeln Kanalpunkte und Drops bei Twitch und Kick und holen Spiele ab, die Epic, GOG und Steam verschenken. Auch wenn dein PC aus ist."
+    />
+    <meta property="og:url" content="[[env `PUBLIC_URL`]]/de" />
+    <meta property="og:image" content="[[env `PUBLIC_URL`]]/landing/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "LootPanel",
+        "url": "[[env `PUBLIC_URL`]]/"
+      }
+    </script>
+  </head>
+  <body>
+    <header class="hero night">
+      <div class="wrap">
+        <div class="bar">
+          <span class="brand"><img src="/logo.svg" alt="" width="40" height="40" />LootPanel</span>
+          <a class="link" href="/" hreflang="en" lang="en">English</a>
+        </div>
+        <div class="hero-content">
+          <div>
+            <h1>
+              <span>Dein Bot sammelt Punkte, holt Drops und Spiele ab. </span
+              ><span>Auch wenn dein PC aus ist.</span>
+            </h1>
+            <div class="actions">
+              <a class="button button-gold" href="/register?request=1">Zugang anfragen</a>
+              <a class="link" href="/login">Einloggen</a>
+            </div>
+          </div>
+
+          <section class="demo panel" aria-label="Beispiel: ein Bot zum Ausprobieren">
+            <div class="stage night">
+              <div class="stage-head">
+                <svg aria-hidden="true"><use href="/landing/logos.svg#twitch" /></svg>
+                <div>
+                  <h2 class="demo-title">Twitch Punkte + Drops</h2>
+                  <p
+                    class="status"
+                    id="status"
+                    role="status"
+                    data-off="Gestoppt"
+                    data-code="Wartet auf dich"
+                    data-live="Läuft"
+                    data-on="Läuft"
+                  >
+                    Läuft
+                  </p>
+                </div>
+              </div>
+              <p class="tag example">Beispiel</p>
+              <img class="falling falling-coin" src="/landing/coin.svg" alt="" />
+              <img class="falling falling-coin" src="/landing/coin.svg" alt="" />
+              <img class="falling falling-coin" src="/landing/coin.svg" alt="" />
+              <img class="falling falling-drop" src="/landing/parachute.svg" alt="" />
+              <img class="chest chest-closed" src="/logo.svg" alt="" />
+              <img class="chest chest-open" src="/landing/open-chest.svg" alt="" />
+            </div>
+            <div class="states">
+              <p class="state-off">Dein Bot schläft noch.<br />Schalte ihn unten rechts ein.</p>
+              <div class="state-code">
+                <p>Gib diesen Code bei Twitch ein</p>
+                <code class="code">KXQTRWPL</code>
+                <button class="button button-plain" type="button" id="confirm">Bestätigt</button>
+              </div>
+              <div class="state-on">
+                <div class="figure">
+                  <img src="/landing/coin.svg" alt="" width="32" height="32" />
+                  <p class="number">
+                    <strong data-final="48630">48.630</strong>
+                    <span class="small">Kanalpunkte</span>
+                    <span class="gain">+<span data-final="370">370</span> heute</span>
+                  </p>
+                </div>
+                <ul class="tags">
+                  <li class="tag is-live">nebelkraehe</li>
+                  <li class="tag is-live">tante_trude</li>
+                  <li class="tag">waldwicht</li>
+                </ul>
+                <p class="loot">
+                  <img src="/landing/parachute.svg" alt="" width="28" height="28" />
+                  Laternenhut <span class="small">Lantern Town</span>
+                </p>
+              </div>
+            </div>
+            <div class="demo-foot">
+              <button
+                class="power"
+                type="button"
+                id="power"
+                role="switch"
+                aria-checked="true"
+                aria-label="Bot einschalten"
+                disabled
+              >
+                <span
+                  ><svg aria-hidden="true"><use href="/landing/logos.svg#power" /></svg
+                ></span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section wrap">
+        <h2>Was landet in deiner Truhe?</h2>
+        <div class="finds">
+          <div class="find">
+            <div>
+              <h3>Kanalpunkte</h3>
+              <p class="text">
+                Such dir Streamer aus. Sobald jemand live ist, sammelt dein Bot mit.
+              </p>
+            </div>
+            <div class="panel">
+              <div class="pad">
+                <p class="small">Punkte pro Tag</p>
+                <svg
+                  class="chart"
+                  viewBox="0 0 140 100"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Punkte pro Tag in den letzten zwei Wochen, zwischen 370 und 1.480"
+                >
+                  <rect x="1" y="59" width="8" height="41" />
+                  <rect x="11" y="39" width="8" height="61" />
+                  <rect x="21" y="64" width="8" height="36" />
+                  <rect x="31" y="21" width="8" height="79" />
+                  <rect x="41" y="49" width="8" height="51" />
+                  <rect x="51" y="31" width="8" height="69" />
+                  <rect x="61" y="72" width="8" height="28" />
+                  <rect x="71" y="41" width="8" height="59" />
+                  <rect x="81" y="12" width="8" height="88" />
+                  <rect x="91" y="54" width="8" height="46" />
+                  <rect x="101" y="26" width="8" height="74" />
+                  <rect x="111" y="35" width="8" height="65" />
+                  <rect x="121" y="1" width="8" height="99" />
+                  <rect x="131" y="75" width="8" height="25" />
+                </svg>
+                <p class="chart-days small"><span>Vor zwei Wochen</span><span>Heute</span></p>
+              </div>
+              <ul class="rows number">
+                <li>nebelkraehe <span class="tag is-live">Live</span> <b>21.480</b></li>
+                <li>tante_trude <span class="tag is-live">Live</span> <b>15.300</b></li>
+                <li>waldwicht <b>11.850</b></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="find">
+            <div>
+              <h3>Drops</h3>
+              <p class="text">
+                Der Bot findet die passenden Streams und holt den Drop ab, auch mitten in der Nacht.
+              </p>
+            </div>
+            <div class="panel night sky">
+              <img src="/landing/parachute.svg" alt="" />
+              <div>
+                <p class="clock">03:12</p>
+                <strong>Laternenhut</strong>
+                <p class="small">Lantern Town</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="find">
+            <div>
+              <h3>Geschenkte Spiele</h3>
+              <p class="text">
+                Verschenkt ein Store ein Spiel, holt der Bot es in dein Konto dort. LootPanel selbst
+                bietet keine Spiele an.
+              </p>
+            </div>
+            <ul class="panel rows">
+              <li>
+                <svg class="store" aria-hidden="true"><use href="/landing/logos.svg#epic" /></svg>
+                <span>Mushroom King <span class="small">Epic Games</span></span>
+                <span class="small">heute</span>
+              </li>
+              <li>
+                <svg class="store" aria-hidden="true"><use href="/landing/logos.svg#gog" /></svg>
+                <span>Moosburg <span class="small">GOG</span></span>
+                <span class="small">gestern</span>
+              </li>
+              <li>
+                <svg class="store" aria-hidden="true"><use href="/landing/logos.svg#prime" /></svg>
+                <span>Lantern Town <span class="small">Prime Gaming</span></span>
+                <span class="small">am Montag</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="find">
+            <div>
+              <h3>Steam-Karten</h3>
+              <p class="text">
+                Der Bot sammelt die Karten deiner Spiele. Du musst sie dafür nicht starten.
+              </p>
+            </div>
+            <div class="panel pad">
+              <div class="figure">
+                <p class="number"><strong>5</strong> <span class="small">von 8 Karten</span></p>
+              </div>
+              <p class="small">Moosburg, noch etwa 2 Std.</p>
+              <div class="cards" aria-hidden="true">
+                <img src="/landing/cards.svg" alt="" />
+                <img src="/landing/cards.svg" alt="" />
+                <img src="/landing/cards.svg" alt="" />
+                <img src="/landing/cards.svg" alt="" />
+                <img src="/landing/cards.svg" alt="" />
+                <img class="missing" src="/landing/cards.svg" alt="" />
+                <img class="missing" src="/landing/cards.svg" alt="" />
+                <img class="missing" src="/landing/cards.svg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="section wrap">
+          <h2>So fängst du an</h2>
+          <ol class="steps">
+            <li>
+              <b aria-hidden="true">1</b>
+              <div>
+                <h3><a class="link" href="/register?request=1">Zugang anfragen</a></h3>
+                <p>Schreib dazu, wer du bist.</p>
+              </div>
+            </li>
+            <li>
+              <b aria-hidden="true">2</b>
+              <div>
+                <h3>Bot aussuchen</h3>
+                <p>Für Twitch, Kick, Steam oder die Geschenke der Stores.</p>
+              </div>
+            </li>
+            <li>
+              <b aria-hidden="true">3</b>
+              <div>
+                <h3>Login bestätigen</h3>
+                <p>Meist reicht ein Code. Danach läuft der Bot allein.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <h2>Zusammen sammeln</h2>
+        <p class="text">
+          Vergleicht eure Beute, grabt in „Tiefenrausch“ nach Truhen und spielt im Casino. Die Coins
+          dafür kann man weder kaufen noch auszahlen.
+        </p>
+        <div class="together">
+          <div class="panel night mine">
+            <h3>Tiefenrausch</h3>
+            <img class="mine-cart" src="/landing/cart.svg" alt="" />
+            <img class="mine-mole" src="/landing/mole.svg" alt="" />
+            <img class="mine-chest" src="/logo.svg" alt="" />
+            <img class="mine-robot" src="/landing/robot.svg" alt="" />
+            <img class="mine-bat" src="/landing/bat.svg" alt="" />
+          </div>
+          <div class="side">
+            <div class="panel">
+              <h3>Rangliste</h3>
+              <ol class="rows number">
+                <li>
+                  <span class="rank">1</span> jonas
+                  <img src="/landing/crown.svg" alt="" width="20" height="20" />
+                  <span class="tag">Level 9</span>
+                </li>
+                <li><span class="rank">2</span> mira <span class="tag">Level 7</span></li>
+                <li><span class="rank">3</span> pixelfee <span class="tag">Level 4</span></li>
+              </ol>
+            </div>
+            <div class="panel">
+              <h3>Casino</h3>
+              <div class="chips number">
+                <span class="chip chip-red" aria-hidden="true">5</span>
+                <span class="chip chip-green" aria-hidden="true">25</span>
+                <span class="chip chip-black" aria-hidden="true">100</span>
+                <span class="small">240 Coins</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <h2>Gut zu wissen</h2>
+        <dl class="facts">
+          <div>
+            <dt>Zugang</dt>
+            <dd>Jede Anfrage prüft ein Admin.</dd>
+          </div>
+          <div>
+            <dt>Daten</dt>
+            <dd>
+              Gespeichert werden dein Name, deine Bots mit ihren Logins, ihre Beute und was du in
+              der Community machst. Admins sehen deine IP-Adresse. Deine Passwörter für Twitch,
+              Steam und die Stores werden nicht gespeichert.
+            </dd>
+          </div>
+          <div>
+            <dt>Risiko</dt>
+            <dd>
+              Twitch, Steam und andere verbieten automatisches Sammeln und können deinen Account
+              dafür sperren.
+            </dd>
+          </div>
+          <div>
+            <dt>Unabhängig</dt>
+            <dd>
+              LootPanel ist ein eigenes Projekt und gehört nicht zu Twitch, Kick, Steam oder den
+              Stores.
+            </dd>
+          </div>
+        </dl>
+
+        <div class="self">
+          <h2>Lieber selbst betreiben?</h2>
+          <p class="text">LootPanel läuft auch auf deinem eigenen Server.</p>
+          <a class="link" href="https://github.com/CptObvs/lootpanel"
+            >Anleitung und Code auf GitHub</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <nav class="wrap" aria-label="Weitere Seiten">
+        <a class="link" href="/" hreflang="en" lang="en">English</a>
+        <a class="link" href="/legal/impressum.html">Impressum</a>
+        <a class="link" href="/legal/datenschutz.html">Datenschutz</a>
+      </nav>
+    </footer>
+  </body>
+</html>

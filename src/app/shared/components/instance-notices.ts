@@ -30,6 +30,21 @@ import { Icon } from './icon';
         >
       </p>
     }
+    @if (instance().idle_since; as since) {
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="min-w-0 flex-1 basis-48 text-warn" role="status">
+          {{ t().bot.idle(formatTime(since)) }}
+        </p>
+        @if (!instance().restart_required && !instance().update_available) {
+          <app-button
+            variant="secondary"
+            [disabled]="list.isBusy(instance().id)"
+            (click)="list.control(instance().id, 'restart')"
+            >{{ t().bot.restart }}</app-button
+          >
+        }
+      </div>
+    }
     @if (instance().status === 'stopped' && instance().last_error; as lastError) {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p

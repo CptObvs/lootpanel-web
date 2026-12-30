@@ -1,6 +1,9 @@
 import { Component, input } from '@angular/core';
 import type { components } from '../../api/schema';
+import { t } from '../i18n/i18n';
 import { Sprite } from './sprite';
+
+type Entry = components['schemas']['LeaderboardEntry'];
 
 /** The name of a user with what they have bought for it. */
 @Component({
@@ -15,11 +18,14 @@ import { Sprite } from './sprite';
     @if (name.flair) {
       <app-sprite class="size-4 shrink-0" [name]="name.flair" />
     }
+    @if (name.badge) {
+      <span class="tag shrink-0">{{ t().shop.badges[name.badge] }}</span>
+    }
   `,
 })
 export class UserName {
-  readonly user =
-    input.required<
-      Pick<components['schemas']['LeaderboardEntry'], 'username' | 'flair' | 'name_color'>
-    >();
+  protected readonly t = t;
+  readonly user = input.required<
+    Pick<Entry, 'username' | 'flair' | 'name_color'> & Partial<Pick<Entry, 'badge'>>
+  >();
 }

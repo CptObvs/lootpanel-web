@@ -7,6 +7,7 @@ import { APP_NAME, APP_VERSION, RELEASE_URL } from '../shared/app-name';
 import { needsAttention } from '../shared/attention';
 import { Chat } from '../shared/chat';
 import { CodesService } from '../shared/codes.service';
+import { Announcement } from '../shared/components/announcement';
 import { Button } from '../shared/components/button';
 import { Glyph } from '../shared/components/glyph';
 import { Icon } from '../shared/components/icon';
@@ -14,6 +15,8 @@ import { InviteCodes } from '../shared/components/invite-codes';
 import { Sprite } from '../shared/components/sprite';
 import { t } from '../shared/i18n/i18n';
 import { InstanceList } from '../shared/instance-list';
+import { InstancesService } from '../shared/instances.service';
+import { lastingResource } from '../shared/lasting-resource';
 import { pollWhileVisible } from '../shared/polling';
 import { RouletteRound } from '../shared/roulette-round';
 import { ToastService } from '../shared/toast.service';
@@ -21,10 +24,22 @@ import { UpdatesService } from '../shared/updates.service';
 import { ADMIN_PATH, BOTS_PATH, COMMUNITY_PATH, NAVIGATION } from './navigation';
 
 const REQUESTS_REFRESH_MS = 300_000;
+/** As in the API, which counts each of these times once. */
+const VISIT_MS = 300_000;
 
 @Component({
   selector: 'app-layout',
-  imports: [Button, Glyph, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
+  imports: [
+    Announcement,
+    Button,
+    Glyph,
+    Icon,
+    InviteCodes,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    Sprite,
+  ],
   providers: [Chat, InstanceList, RouletteRound],
   templateUrl: './layout.component.html',
 })
@@ -38,6 +53,9 @@ export class LayoutComponent {
   private readonly list = inject(InstanceList);
   private readonly chat = inject(Chat);
   protected readonly push = inject(PushService);
+  private readonly instances = inject(InstancesService);
+  /** Tells the server that somebody is looking. Whether it works does not matter to them. */
+  private readonly visits = lastingResource({ loader: () => this.instances.visit() });
 
   protected readonly t = t;
   protected readonly appName = APP_NAME;
@@ -53,6 +71,7 @@ export class LayoutComponent {
   constructor() {
     this.push.refresh();
     pollWhileVisible(this.requests.requests, REQUESTS_REFRESH_MS);
+    pollWhileVisible(this.visits, VISIT_MS);
   }
 
   /** What waits for the user on a page. Unread messages are nothing to do, so they are calm, not gold. */

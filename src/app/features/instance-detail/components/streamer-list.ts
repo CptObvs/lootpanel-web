@@ -65,7 +65,6 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
             <th scope="col">{{ t().bot.name }}</th>
             <th scope="col" class="number">{{ t().twitch.points }}</th>
             <th scope="col" class="number">{{ t().results.todayTitle }}</th>
-            <th scope="col" class="number">{{ t().results.sevenDays }}</th>
             <th scope="col" class="max-lg:hidden">{{ t().results.thirtyDays }}</th>
             <th scope="col">
               <span class="sr-only">{{ t().common.actions }}</span>
@@ -75,7 +74,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
         <tbody>
           @for (streamer of visible(); track streamer.name) {
             <tr class="relative">
-              <td class="font-medium">
+              <td class="font-medium md:whitespace-nowrap">
                 @if (canMove()) {
                   <span class="inline-block w-5 shrink-0 font-normal text-muted max-md:-mr-1">{{
                     $index + 1
@@ -97,6 +96,13 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
                     t().results.live
                   }}</span>
                 }
+                @if (streamer.missing) {
+                  <span
+                    class="text-xs font-normal text-warn md:block md:pl-9"
+                    [title]="t().twitch.missingHint"
+                    >{{ t().twitch.missing }}</span
+                  >
+                }
                 <!-- Instead of the other columns -->
                 <span
                   class="ml-auto text-right font-normal whitespace-nowrap md:hidden"
@@ -114,12 +120,11 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
               <td class="number max-md:hidden">
                 {{ formatChange(streamer.today) }}
               </td>
-              <td class="number max-md:hidden">
-                {{ formatChange(streamer.last_seven_days) }}
-              </td>
-              <td class="w-32 max-lg:hidden">
-                <app-sparkline class="h-5 w-28" [changes]="streamer.days" />
-                <span class="sr-only">{{ formatChange(sum(streamer.days)) }}</span>
+              <td class="w-40 max-lg:hidden">
+                <span class="flex items-center gap-3">
+                  <app-sparkline class="h-5 w-14 shrink-0" [changes]="streamer.days" />
+                  <span class="ml-auto">{{ formatChange(sum(streamer.days)) }}</span>
+                </span>
               </td>
               <td
                 class="w-px whitespace-nowrap max-md:absolute max-md:inset-y-0 max-md:gap-0 max-md:right-0 max-md:w-auto md:py-0.5"

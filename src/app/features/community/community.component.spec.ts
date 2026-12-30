@@ -16,6 +16,11 @@ const entry = (username: string, xp: number, recent: number, points: number) => 
   last_thirty_days: { games: 0, drops: 0, points, xp: recent },
   stores: 0,
   longest_streak: 0,
+  badge: null,
+  locks: 0,
+  visits: 0,
+  depth: 0,
+  coins: username === 'fee' ? 9 : 0,
 });
 
 describe('CommunityComponent', () => {
@@ -69,6 +74,9 @@ describe('CommunityComponent', () => {
     expect(page.querySelector('section')!.textContent).toContain('20 / 100 XP');
 
     await choose('Channel points');
-    expect(rows()).toEqual(['2 fee', '2 mira', '1 jonas']);
+    expect(rows()).toEqual(['1 fee', '2 mira', '3 jonas']);
+
+    await choose('Coins');
+    expect(rows()).toEqual(['1 fee', '2 jonas', '2 mira']);
   });
 });

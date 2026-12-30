@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { form, FormField, FormRoot, maxLength } from '@angular/forms/signals';
 import { AuthService } from '../../core/auth/auth.service';
 import { Chat } from '../chat';
-import { injectNow } from '../clock';
 import { Button } from './button';
 import { ErrorView } from './error-view';
 import { Icon } from './icon';
@@ -12,8 +11,6 @@ import { t } from '../i18n/i18n';
 import { ToastService } from '../toast.service';
 
 const MAX_LENGTH = 300;
-/** How long a loud message stays at the top. */
-const PINNED_MS = 3_600_000;
 
 /** The chat of all users. */
 @Component({
@@ -24,12 +21,6 @@ const PINNED_MS = 3_600_000;
     <h2 class="panel-title border-b border-line p-4">{{ t().community.chat }}</h2>
     @if (chat.error()) {
       <app-error-view class="p-4" [message]="chat.error()" />
-    }
-    @if (pinned(); as item) {
-      <p class="border-b border-line bg-accent/15 px-4 py-2.5 text-sm">
-        <app-user-name class="mr-1 align-bottom font-semibold" [user]="item" />
-        <span class="break-words">{{ item.message }}</span>
-      </p>
     }
     <!-- Reversed, so that it starts and stays at the end. -->
     <div
@@ -119,14 +110,6 @@ export class ChatPanel {
           : formatDateTime(message.sent_at),
     }));
   });
-  private readonly now = injectNow();
-  /** The latest message that somebody has paid for, so that it does not get lost. */
-  protected readonly pinned = computed(() =>
-    this.chat
-      .messages()
-      .filter(({ loud, sent_at }) => loud && Date.parse(sent_at) > this.now() - PINNED_MS)
-      .at(-1),
-  );
   protected readonly form = form(
     signal({ message: '' }),
     (path) => maxLength(path.message, MAX_LENGTH),

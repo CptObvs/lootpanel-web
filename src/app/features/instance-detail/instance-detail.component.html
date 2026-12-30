@@ -21,25 +21,21 @@
           [style.view-transition-name]="'bot-' + instance.id"
         />
         <div class="min-w-0 flex-1 basis-48">
-          <app-instance-title [instance]="instance" />
+          <div class="flex items-center gap-1.5">
+            <app-instance-title class="min-w-0 has-[form]:flex-1" [instance]="instance" />
+            @if (instance.pinned) {
+              <app-icon name="pin" class="shrink-0 text-brand" [title]="t().bot.pinned" /><span
+                class="sr-only"
+                >{{ t().bot.pinned }}</span
+              >
+            }
+          </div>
           <div class="flex flex-wrap items-center gap-x-3 text-sm">
             @if (name() !== type.label) {
               <span class="text-muted">{{ type.label }}</span>
             }
             @if (owner(); as name) {
               <span class="font-medium">{{ name }}</span>
-            }
-            @if (type.homepage; as homepage) {
-              <a
-                [href]="homepage"
-                target="_blank"
-                rel="noopener"
-                class="inline-flex min-w-0 items-center gap-1 text-xs text-muted underline-offset-2 hover:text-ink hover:underline pointer-coarse:min-h-9"
-                [title]="t().bot.project"
-              >
-                <span class="truncate">{{ projectName(homepage) }}</span>
-                <app-icon name="external" class="size-3 shrink-0" />
-              </a>
             }
           </div>
           <div class="mt-1 flex items-center gap-1.5">
@@ -103,7 +99,7 @@
 
   <!-- A games claimer finds something once a week, so its games come first. -->
   @if (!type.hasStoreLogins) {
-    <ng-container [ngTemplateOutlet]="console" />
+    <app-bot-console [instance]="instance" />
   }
 
   <!-- On large screens the settings are next to the results. -->
@@ -187,64 +183,8 @@
     }
   </div>
   @if (type.hasStoreLogins) {
-    <ng-container [ngTemplateOutlet]="console" />
+    <app-bot-console [instance]="instance" />
   }
-
-  <ng-template #console>
-    <details
-      #consoleBox
-      class="group panel mt-5 px-4 py-2 sm:px-5"
-      [open]="showsConsole()"
-      (toggle)="showsConsole.set(consoleBox.open)"
-    >
-      <summary
-        class="flex min-h-9 w-fit list-none items-center gap-2 hover:text-brand pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden"
-      >
-        <app-icon name="chevron-right" class="text-muted group-open:rotate-90" />
-        <h2 class="panel-title">{{ t().console.title }}</h2>
-      </summary>
-      <!-- Its output is only loaded while it is open. -->
-      @if (showsConsole()) {
-        <div class="my-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs tabular-nums">
-          <dl class="flex flex-wrap items-center gap-x-6 gap-y-2">
-            @for (fact of facts(); track fact.label) {
-              <div class="flex gap-1.5">
-                <dt class="text-muted">{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
-              </div>
-            }
-            @if (seesAllBots()) {
-              <!-- Name of the bot's folder and container on the server -->
-              <div class="flex items-center gap-1.5">
-                <dt class="text-muted">ID</dt>
-                <dd class="-my-2.5 flex items-center gap-1">
-                  <span class="font-mono" [title]="instance.id">{{ instance.id.slice(0, 8) }}</span>
-                  <app-button
-                    variant="ghost"
-                    [label]="
-                      clipboard.copied() === instance.id ? t().common.copied : t().common.copy
-                    "
-                    (click)="clipboard.copy(instance.id)"
-                    ><app-icon [name]="clipboard.copied() === instance.id ? 'check' : 'copy'"
-                  /></app-button>
-                </dd>
-              </div>
-            }
-          </dl>
-          @if (isRunning()) {
-            <app-instance-usage class="sm:ml-auto" [instanceId]="instance.id" />
-          }
-        </div>
-        <app-console
-          class="mb-2"
-          [class]="instance.last_started_at ? 'h-[min(24rem,45dvh)]' : 'h-48'"
-          [instanceId]="instance.id"
-          [status]="instance.status"
-          [tail]="consoleTail"
-        />
-      }
-    </details>
-  </ng-template>
 } @empty {
   @if (list.loading()) {
     <app-loading-view />

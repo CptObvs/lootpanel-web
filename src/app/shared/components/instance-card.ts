@@ -1,10 +1,12 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { isActive } from '../attention';
+import { t } from '../i18n/i18n';
 import { botTypeInfo, type Instance, instanceName } from '../miner-types';
 import { isLive } from './bot-slot';
 import { DropsSummary } from './drops-summary';
 import { GamesSummary } from './games-summary';
+import { Icon } from './icon';
 import { InstanceNotices } from './instance-notices';
 import { InstanceSetup } from './instance-setup';
 import { PointsSummary } from './points-summary';
@@ -21,6 +23,7 @@ import { UptimeTimer } from './uptime-timer';
   imports: [
     DropsSummary,
     GamesSummary,
+    Icon,
     InstanceNotices,
     InstanceSetup,
     PointsSummary,
@@ -38,6 +41,7 @@ import { UptimeTimer } from './uptime-timer';
   },
 })
 export class InstanceCard {
+  protected readonly t = t;
   readonly instance = input.required<Instance>();
 
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));

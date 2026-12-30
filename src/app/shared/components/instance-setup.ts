@@ -58,6 +58,11 @@ import { SteamLogin } from './steam-login';
         <p class="text-sm">{{ t().steam.loginOfOwner }}</p>
       }
     }
+    @if (instance().needs_login) {
+      <p class="text-sm" [class.font-semibold]="isOwner()" role="status">
+        {{ isOwner() ? t().bot.needsTwitchLogin : t().bot.twitchLoginOfOwner }}
+      </p>
+    }
     @if (mustStart()) {
       <app-button
         [disabled]="list.isBusy(instance().id)"
@@ -182,17 +187,21 @@ export class InstanceSetup {
   );
 
   protected readonly showsSteps = computed(() => {
-    const { status, activation_code, kick_login, steam_state, crashing } = this.instance();
+    const { status, activation_code, kick_login, steam_state, needs_login, crashing } =
+      this.instance();
     const { removed, firstSteps } = this.info();
     if (removed || crashing || this.waitingStore()) return false;
-    if (activation_code || kick_login || steam_state) return false;
+    if (activation_code || kick_login || steam_state || needs_login) return false;
     if (this.neverStarted()) return this.canLogIn();
     return status === 'running' && firstSteps.length > 0 && this.showsFirstSteps();
   });
 
   /** With a single step there is nothing to do yet. */
   protected readonly mustOpenWebUi = computed(
-    () => !!this.waitingStore() || (this.showsFirstSteps() && this.info().firstSteps.length > 1),
+    () =>
+      !!this.waitingStore() ||
+      this.instance().needs_login ||
+      (this.showsFirstSteps() && this.info().firstSteps.length > 1),
   );
   protected readonly showsHide = computed(() => this.showsSteps() && !this.neverStarted());
 

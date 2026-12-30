@@ -9,6 +9,8 @@ import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } f
 
 type SteamGame = components['schemas']['SteamGame'];
 type Points = components['schemas']['PointsResponse'];
+type ChannelReward = components['schemas']['ChannelReward'];
+type PointsGoalRequest = components['schemas']['PointsGoalRequest'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
 export type Giveaway = components['schemas']['Giveaway'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
@@ -82,6 +84,10 @@ export class InstancesService {
     return request(api.POST(`/instances/{id}/${action}`, path(id)));
   }
 
+  pin(id: string, pinned: boolean): Promise<Instance> {
+    return request(api.PUT('/instances/{id}/pin', { ...path(id), body: { pinned } }));
+  }
+
   /** Open the login page of a store in the bot's browser, instead of the bot. */
   openLogin(id: string, store: GameStore): Promise<Instance> {
     return request(api.POST('/instances/{id}/login', { ...path(id), body: { store } }));
@@ -103,6 +109,32 @@ export class InstancesService {
 
   points(id: string): Promise<Points> {
     return request(api.GET('/instances/{id}/points', path(id)));
+  }
+
+  /** What a channel offers for points. Twitch does not list it for every channel. */
+  rewards(id: string, streamer: string): Promise<ChannelReward[]> {
+    return request(
+      api.GET('/instances/{id}/streamers/{streamer}/rewards', {
+        params: { path: { id, streamer } },
+      }),
+    );
+  }
+
+  setGoal(id: string, streamer: string, body: PointsGoalRequest): Promise<unknown> {
+    return request(
+      api.PUT('/instances/{id}/streamers/{streamer}/goal', {
+        params: { path: { id, streamer } },
+        body,
+      }),
+    );
+  }
+
+  removeGoal(id: string, streamer: string): Promise<unknown> {
+    return request(
+      api.DELETE('/instances/{id}/streamers/{streamer}/goal', {
+        params: { path: { id, streamer } },
+      }),
+    );
   }
 
   drops(id: string): Promise<ClaimedDrop[]> {
@@ -134,6 +166,11 @@ export class InstancesService {
   /** What the bots of all users have collected. */
   leaderboard(): Promise<LeaderboardEntry[]> {
     return request(api.GET('/leaderboard'));
+  }
+
+  /** The page is open. Worth a little experience for a while. */
+  visit(): Promise<unknown> {
+    return request(api.POST('/leaderboard/visit'));
   }
 
   /** Whether today's chest is open. */

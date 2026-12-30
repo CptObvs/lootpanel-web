@@ -1,27 +1,16 @@
 import type { LeaderboardEntry } from '../../shared/instances.service';
 
-const STEPS = [1, 2.5, 5];
-
-/** The next round number of games: 10, 25, 50, 100, 250 and so on. */
-export function nextGoal(games: number): number {
-  for (let power = 10; ; power *= 10) {
-    const goal = STEPS.map((step) => step * power).find((value) => value > games);
-    if (goal) return goal;
-  }
-}
-
-/** What all users have collected together. */
-export function addUp(entries: LeaderboardEntry[]) {
+/** What all users have collected together, and how much of it is from one of them. */
+export function addUp(entries: LeaderboardEntry[], me: LeaderboardEntry) {
   const sum = (of: (entry: LeaderboardEntry) => number) =>
     entries.reduce((total, entry) => total + of(entry), 0);
-  const games = sum(({ total }) => total.games);
-  return {
-    goal: nextGoal(games),
-    loot: (['games', 'drops', 'points'] as const).map((name) => ({
+  return (['games', 'drops', 'points'] as const).map((name) => {
+    const total = sum((entry) => entry.total[name]);
+    return {
       name,
-      total: sum(({ total }) => total[name]),
+      total,
       recent: sum(({ last_thirty_days }) => last_thirty_days[name]),
-    })),
-    games,
-  };
+      ownPercent: total > 0 ? Math.round((me.total[name] / total) * 100) : 0,
+    };
+  });
 }

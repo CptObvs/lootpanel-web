@@ -8,6 +8,7 @@ export type Shop = Schemas['ShopResponse'];
 export type Reward = Schemas['RewardResponse'];
 export type Flair = Schemas['Flair'];
 export type NameColor = Schemas['NameColor'];
+export type UserBadge = Schemas['UserBadge'];
 export type ShopExtra = Schemas['ShopExtra'];
 export type SharedCode = Schemas['ShareCodeRequest'];
 export type AdminPurchase = Schemas['AdminPurchaseResponse'];
@@ -51,9 +52,9 @@ export class ShopService {
     return request(api.PUT('/shop/name-color', { body: { color: color ?? undefined } }));
   }
 
-  /** The message is only for the megaphone. */
-  buyExtra(extra: ShopExtra, message?: string) {
-    return request(api.POST('/shop/extras', { body: { extra, message } }));
+  /** The megaphone needs a message, and the badge which one. */
+  buyExtra(extra: ShopExtra, details: { message?: string; badge?: UserBadge } = {}) {
+    return request(api.POST('/shop/extras', { body: { extra, ...details } }));
   }
 
   /** Offers a code that a bot of the user has found. */

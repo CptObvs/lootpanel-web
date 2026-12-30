@@ -30,6 +30,7 @@ import { QrCode } from './qr-code';
           >
         </div>
       </div>
+      <p class="mt-2 text-xs text-muted">{{ t().kick.appLoops }}</p>
     } @else {
       <p class="mt-1">{{ t().kick.loginHint }}</p>
       <app-button

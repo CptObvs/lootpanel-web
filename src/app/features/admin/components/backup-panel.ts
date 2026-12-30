@@ -14,7 +14,7 @@ import { type Backup, ServerService } from '../../../shared/server.service';
 import { ToastService } from '../../../shared/toast.service';
 import { Confirmation } from '../confirmation';
 import { reloadAfterRestart } from '../restart';
-import { ActionMenu } from './action-menu';
+import { ActionMenu } from '../../../shared/components/action-menu';
 
 /** Copies of the database. */
 @Component({

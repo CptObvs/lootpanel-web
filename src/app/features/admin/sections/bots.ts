@@ -17,7 +17,7 @@ import { TableSort } from '../../../shared/table-sort';
 import { isActive } from '../../../shared/attention';
 import { compareBots, groupByOwner } from '../bot-order';
 import { ADMIN_BOT_VIEWS, adminBotView, setAdminBotView } from '../admin-bot-view';
-import { ActionMenu } from '../components/action-menu';
+import { ActionMenu } from '../../../shared/components/action-menu';
 import { type AdminBot, BotTable } from '../components/bot-table';
 import { Confirmation } from '../confirmation';
 

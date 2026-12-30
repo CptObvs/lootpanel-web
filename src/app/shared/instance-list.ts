@@ -117,6 +117,11 @@ export class InstanceList {
     this.run(id, () => this.instancesService.control(id, action), this.replaceUnlessChanged(id));
   }
 
+  /** The server releases the one that was pinned before. */
+  pin(id: string, pinned: boolean): void {
+    this.run(id, () => this.instancesService.pin(id, pinned), this.replaceUnlessChanged(id));
+  }
+
   /** Open the bot's own web interface in a new tab. */
   openWebUi(id: string): void {
     // Pop-up blockers only allow tabs that open directly on a click, i.e. before the request.

@@ -5,6 +5,7 @@ import type { components } from '../api/schema';
 
 export type Casino = components['schemas']['CasinoResponse'];
 export type BlackjackRound = components['schemas']['BlackjackResponse'];
+export type AcidMine = components['schemas']['AcidMineResponse'];
 export type RouletteBet = components['schemas']['RouletteBet'];
 export type RouletteField = components['schemas']['RouletteField'];
 export type RouletteTable = components['schemas']['RouletteTable'];
@@ -31,5 +32,21 @@ export class CasinoService {
 
   move(move: 'hit' | 'stand' | 'double') {
     return request(api.POST(`/casino/blackjack/${move}`));
+  }
+
+  acidMine() {
+    return request(api.GET('/casino/acid-mine'));
+  }
+
+  enterAcidMine() {
+    return request(api.POST('/casino/acid-mine'));
+  }
+
+  turnStone(stone: number) {
+    return request(api.POST('/casino/acid-mine/turn', { body: { stone } }));
+  }
+
+  leaveAcidMine() {
+    return request(api.POST('/casino/acid-mine/leave'));
   }
 }

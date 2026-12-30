@@ -5,6 +5,8 @@ import { isActive } from '../attention';
 import { BotSlot } from './bot-slot';
 import { DropsSummary } from './drops-summary';
 import { GamesSummary } from './games-summary';
+import { Icon } from './icon';
+import { t } from '../i18n/i18n';
 import { InstanceNotices } from './instance-notices';
 import { InstanceSetup } from './instance-setup';
 import { PointsSummary } from './points-summary';
@@ -20,6 +22,7 @@ import { TimeLeft } from './time-left';
     BotSlot,
     DropsSummary,
     GamesSummary,
+    Icon,
     InstanceNotices,
     InstanceSetup,
     PointsSummary,
@@ -46,6 +49,13 @@ import { TimeLeft } from './time-left';
             class="underline-offset-4 after:absolute after:inset-0 hover:underline"
             >{{ name() }}</a
           >
+          @if (instance().pinned) {
+            <app-icon
+              name="pin"
+              class="ml-1 align-middle text-brand"
+              [title]="t().bot.pinned"
+            /><span class="sr-only">{{ t().bot.pinned }}</span>
+          }
         </h2>
         <div class="flex flex-wrap items-center gap-x-3">
           @if (name() !== info().label) {
@@ -77,6 +87,7 @@ import { TimeLeft } from './time-left';
 export class InstanceRow {
   readonly instance = input.required<Instance>();
 
+  protected readonly t = t;
   protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   protected readonly name = computed(() => instanceName(this.instance()));
   protected readonly active = computed(() => isActive(this.instance()));

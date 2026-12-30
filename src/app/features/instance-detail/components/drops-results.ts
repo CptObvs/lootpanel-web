@@ -8,7 +8,7 @@ import { formatDate } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance } from '../../../shared/miner-types';
 import { formatNumber } from '../../../shared/numbers';
-import { countBy, countSince } from '../../../shared/periods';
+import { bestOf, countBy, countSince, dailyOfYear } from '../../../shared/periods';
 import { injectDrops } from '../../../shared/results';
 import { SortHeader } from '../../../shared/components/sort-header';
 import { TableSort, timeOf } from '../../../shared/table-sort';
@@ -104,12 +104,21 @@ export class DropsResults {
       value,
     })),
   );
-  protected readonly figures = computed(() => [
-    { label: t().results.sevenDays, value: formatNumber(countSince(this.times(), 7)) },
-    { label: t().results.thirtyDays, value: formatNumber(countSince(this.times(), 30)) },
-    {
-      label: t().drops.games,
-      value: formatNumber(this.games().length),
-    },
-  ]);
+  protected readonly figures = computed(() => {
+    const recent = countSince(this.times(), 30);
+    const before = countSince(this.times(), 60) - recent;
+    const best = bestOf(dailyOfYear(this.times()));
+    return [
+      {
+        label: t().results.thirtyDays,
+        value: formatNumber(recent),
+        note: t().results.monthBefore(formatNumber(before)),
+      },
+      { label: t().drops.games, value: formatNumber(this.games().length) },
+      // One drop is nothing special.
+      ...(best && best.value > 1
+        ? [{ label: t().results.bestDay, value: formatNumber(best.value), note: best.label }]
+        : []),
+    ];
+  });
 }

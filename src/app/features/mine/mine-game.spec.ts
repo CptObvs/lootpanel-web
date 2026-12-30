@@ -10,6 +10,7 @@ const mine = (values: Partial<Mine> = {}) =>
     progress: 0,
     hardness: 1000,
     combo: 5,
+    critical: 10,
     combo_hits: 3,
     drop_in_seconds: 60,
     ...values,

@@ -8,8 +8,9 @@ export type MineHelper = Mine['helpers'][number];
 export type MineHelperName = MineHelper['helper'];
 export type MineTool = Mine['tool'];
 export type MinePerk = Mine['perks'][number];
+export type MineReward = Mine['rewards'][number];
 
-/** The treasure mine. Every answer already contains what the helpers have done meanwhile. */
+/** The mine. Every answer already contains what the helpers have done meanwhile. */
 @Service()
 export class MineService {
   /** Reports hits, 0 to only look. */
@@ -31,6 +32,11 @@ export class MineService {
 
   catchDrop(): Promise<Mine> {
     return request(api.POST('/mine/drop'));
+  }
+
+  /** Pays coins to dig in the shaft of all users. */
+  digShared(coins: number): Promise<Mine> {
+    return request(api.POST('/mine/shared', { body: { coins } }));
   }
 
   moveOn(): Promise<Mine> {

@@ -7,6 +7,7 @@ import { Console } from '../../shared/console/console';
 import { InstanceList } from '../../shared/instance-list';
 import type { Instance } from '../../shared/miner-types';
 import { InstancesService } from '../../shared/instances.service';
+import { BotConsole } from './components/bot-console';
 import { InstanceDetailComponent } from './instance-detail.component';
 
 @Component({ selector: 'app-console', template: '' })
@@ -53,7 +54,7 @@ describe('InstanceDetailComponent', () => {
           useValue: { instances, isOwn: () => true, isBusy: () => false, ownerName: () => null },
         },
       ],
-    }).overrideComponent(InstanceDetailComponent, {
+    }).overrideComponent(BotConsole, {
       remove: { imports: [Console] },
       add: { imports: [FakeConsole] },
     });

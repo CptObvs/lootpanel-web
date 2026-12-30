@@ -124,7 +124,7 @@ import { GoldButton } from './gold-button';
       </ul>
       @if (mine().bots > 0) {
         <p class="border-t border-line px-4 py-3 text-xs text-muted">
-          {{ t().mine.bots(mine().bots) }}
+          {{ t().mine.bots(mine().bots, percent()) }}
         </p>
       }
     </section>
@@ -140,6 +140,8 @@ export class MineShop {
   private readonly toast = inject(ToastService);
   readonly mine = input.required<Mine>();
 
+  /** How much faster the bots make the helpers. */
+  protected readonly percent = computed(() => Math.round((this.mine().factors.bots - 1) * 100));
   protected readonly owned = computed(() => TOOLS.indexOf(this.mine().tool));
   /** The hired ones and the next one. The others are a surprise. */
   protected readonly shown = computed(() => {

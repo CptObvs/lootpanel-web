@@ -6,7 +6,7 @@ import { formatNumber } from '../../../shared/numbers';
 import type { SpriteName } from '../../../shared/sprites';
 import { addUp } from '../community-stats';
 
-/** What all users have collected together, with a goal for everyone. */
+/** What all users have collected together, and the part of the user. */
 @Component({
   selector: 'app-community-stats-panel',
   imports: [Sprite],
@@ -14,13 +14,18 @@ import { addUp } from '../community-stats';
   template: `
     <h2 class="panel-title p-4 pb-0">{{ t().community.together }}</h2>
     <dl class="grid gap-4 p-4 sm:grid-cols-3">
-      @for (item of stats().loot; track item.name) {
+      @for (item of loot(); track item.name) {
         <div class="flex items-center gap-3">
           <app-sprite class="size-8 shrink-0" [name]="sprites[item.name]" />
           <div class="flex min-w-0 flex-col-reverse">
             <dt class="text-xs text-muted">{{ t().community.values[item.name] }}</dt>
             <dd>
               <span class="text-lg font-bold tabular-nums">{{ formatNumber(item.total) }}</span>
+              @if (item.ownPercent > 0) {
+                <span class="ml-2 text-xs text-muted">{{
+                  t().community.yours(item.ownPercent)
+                }}</span>
+              }
               @if (item.recent > 0) {
                 <span class="block text-xs text-muted tabular-nums">{{
                   t().community.recently(formatNumber(item.recent))
@@ -31,17 +36,6 @@ import { addUp } from '../community-stats';
         </div>
       }
     </dl>
-    <div class="border-t border-line p-4">
-      <p class="flex items-baseline justify-between gap-3 text-sm">
-        <span>{{ t().community.goal(formatNumber(stats().goal)) }}</span>
-        <span class="text-xs text-muted tabular-nums"
-          >{{ formatNumber(stats().games) }} / {{ formatNumber(stats().goal) }}</span
-        >
-      </p>
-      <div class="progress mt-2" aria-hidden="true">
-        <div [style.width.%]="(stats().games / stats().goal) * 100"></div>
-      </div>
-    </div>
   `,
 })
 export class CommunityStatsPanel {
@@ -53,5 +47,6 @@ export class CommunityStatsPanel {
     points: 'coin',
   } satisfies Record<string, SpriteName>;
   readonly entries = input.required<LeaderboardEntry[]>();
-  protected readonly stats = computed(() => addUp(this.entries()));
+  readonly me = input.required<LeaderboardEntry>();
+  protected readonly loot = computed(() => addUp(this.entries(), this.me()));
 }

@@ -6,13 +6,15 @@ import { Ranking } from '../../../shared/components/ranking';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance, StreamerPoints } from '../../../shared/miner-types';
 import { formatChange, sum } from '../../../shared/numbers';
+import { bestOf } from '../../../shared/periods';
 import { injectPoints, pointsByDay } from '../../../shared/results';
+import { PointsGoals } from './points-goals';
 import { StreamerList } from './streamer-list';
 
 /** The streamers of a points miner and what it has collected there. */
 @Component({
   selector: 'app-points-results',
-  imports: [BarChart, KeyFigures, Ranking, StreamerList],
+  imports: [BarChart, KeyFigures, PointsGoals, Ranking, StreamerList],
   host: { class: 'block space-y-6' },
   template: `
     @if (points.error()) {
@@ -46,6 +48,14 @@ import { StreamerList } from './streamer-list';
       }
     </div>
 
+    @if (hasPoints()) {
+      <app-points-goals
+        [botId]="instance().id"
+        [streamers]="streamers()"
+        (changed)="points.reload()"
+      />
+    }
+
     <app-streamer-list [instance]="instance()" [streamers]="streamers()" />
   `,
 })
@@ -65,8 +75,9 @@ export class PointsResults {
           online: false,
           points: null,
           today: 0,
-          last_seven_days: 0,
           days: [],
+          missing: false,
+          goal: null,
         },
     );
   });
@@ -83,20 +94,30 @@ export class PointsResults {
     })),
   );
   protected readonly figures = computed(() => {
-    const streamers = this.streamers();
+    const days = pointsByDay(this.points.value());
+    const week = (end?: number) =>
+      formatChange(
+        sum(
+          days
+            .slice(0, end)
+            .slice(-7)
+            .map(({ value }) => value),
+        ),
+      );
+    const best = bestOf(days);
     return [
       {
-        label: t().results.todayTitle,
-        value: formatChange(sum(streamers.map(({ today }) => today))),
-      },
-      {
         label: t().results.sevenDays,
-        value: formatChange(sum(streamers.map(({ last_seven_days }) => last_seven_days))),
+        value: week(),
+        note: t().results.weekBefore(week(-7)),
       },
       {
         label: t().results.thirtyDays,
-        value: formatChange(sum(this.days().map(({ value }) => value))),
+        value: formatChange(sum(days.map(({ value }) => value))),
       },
+      ...(best
+        ? [{ label: t().results.bestDay, value: formatChange(best.value), note: best.label }]
+        : []),
     ];
   });
 }

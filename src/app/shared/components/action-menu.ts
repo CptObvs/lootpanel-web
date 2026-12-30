@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Icon } from '../../../shared/components/icon';
+import { Icon } from './icon';
 
 let nextId = 0;
 

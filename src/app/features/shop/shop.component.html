@@ -72,7 +72,7 @@
         <section class="panel">
           <h2 class="panel-title p-4">{{ t().shop.purchases }}</h2>
           <ul class="divide-y divide-line border-t border-line">
-            @for (item of value.purchases; track item.id) {
+            @for (item of purchases(); track item.id) {
               <li class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                 <div class="min-w-40 flex-1">
                   <p class="font-medium break-words">{{ item.title }}</p>
@@ -87,6 +87,13 @@
               </li>
             }
           </ul>
+          @if (purchases().length < value.purchases.length) {
+            <div class="border-t border-line p-4">
+              <app-button variant="secondary" (click)="showsAll.set(true)">{{
+                t().games.showAll(value.purchases.length)
+              }}</app-button>
+            </div>
+          }
         </section>
       }
     </div>
@@ -111,7 +118,7 @@
               <button
                 type="button"
                 class="dig-closed grid w-full justify-items-center gap-1 rounded-md px-1 py-2 text-xs font-semibold tabular-nums aria-pressed:border-brand aria-pressed:bg-brand/15"
-                [disabled]="busy() || (!item.owned && item.price > value.coins)"
+                [disabled]="busy() || isOutOfReach(item, value.coins)"
                 [attr.aria-pressed]="item.owned ? value.wearing === item.flair : null"
                 [attr.aria-label]="
                   t().shop.flairNames[item.flair] +
@@ -135,7 +142,7 @@
               <button
                 type="button"
                 class="dig-closed flex h-10 w-full items-center justify-between gap-3 rounded-md px-3 text-sm tabular-nums aria-pressed:border-brand aria-pressed:bg-brand/15 pointer-coarse:h-11"
-                [disabled]="busy() || (!item.owned && item.price > value.coins)"
+                [disabled]="busy() || isOutOfReach(item, value.coins)"
                 [attr.aria-pressed]="item.owned ? value.name_color === item.color : null"
                 (click)="useNameColor(item, value.name_color)"
               >
@@ -191,6 +198,12 @@
     <app-megaphone-dialog
       [price]="item.price"
       (sent)="bought(t().shop.shouted)"
+      (close)="buyingExtra.set(null)"
+    />
+  } @else if (item.extra === 'badge') {
+    <app-badge-dialog
+      [price]="item.price"
+      (bought)="bought(t().shop.bought(t().shop.extraTexts.badge.name))"
       (close)="buyingExtra.set(null)"
     />
   } @else {

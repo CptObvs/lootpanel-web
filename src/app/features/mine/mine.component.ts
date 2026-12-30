@@ -1,19 +1,20 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { CommunityTabs } from '../../shared/components/community-tabs';
 import { ErrorView } from '../../shared/components/error-view';
 import { LoadingView } from '../../shared/components/loading-view';
 import { PageHeader } from '../../shared/components/page-header';
-import { UserName } from '../../shared/components/user-name';
 import { t } from '../../shared/i18n/i18n';
 import { formatShort } from '../../shared/numbers';
 import { ToastService } from '../../shared/toast.service';
+import { MineNumbers } from './components/mine-numbers';
+import { MineRewards } from './components/mine-rewards';
 import { MineScene } from './components/mine-scene';
+import { MineShared } from './components/mine-shared';
 import { MineShop } from './components/mine-shop';
-import { MineStars } from './components/mine-stars';
+import { MineSkills } from './components/mine-skills';
 import { MineGame } from './mine-game';
 
-/** From this chest on, the next goal is in sight. */
-const SHOWS_STARS_FROM = 10;
+const VIEWS = ['skills', 'together', 'rewards', 'numbers'] as const;
 
 /** A game to click and wait. Its gold only counts here, the chests also pay a few coins a day. */
 @Component({
@@ -22,11 +23,13 @@ const SHOWS_STARS_FROM = 10;
     CommunityTabs,
     ErrorView,
     LoadingView,
+    MineNumbers,
+    MineRewards,
     MineScene,
+    MineShared,
     MineShop,
-    MineStars,
+    MineSkills,
     PageHeader,
-    UserName,
   ],
   providers: [MineGame],
   template: `
@@ -44,24 +47,35 @@ const SHOWS_STARS_FROM = 10;
               <p class="bg-surface p-4 text-sm text-bad" role="alert">{{ game.error() }}</p>
             }
           </section>
-          @if (mine.depth >= showsStarsFrom || mine.stars_earned > 0) {
-            <app-mine-stars class="max-lg:order-3" [mine]="mine" />
-          }
-          @if (mine.best.length > 1) {
-            <section class="panel p-4 max-lg:order-4">
-              <h2 class="panel-title">{{ t().mine.best }}</h2>
-              <ol class="mt-2 space-y-1.5 text-sm">
-                @for (score of mine.best; track score.username) {
-                  <li class="flex items-center gap-2">
-                    <app-user-name [user]="score" />
-                    <span class="ml-auto shrink-0 text-muted tabular-nums">{{
-                      t().mine.chest(score.depth)
-                    }}</span>
-                  </li>
+          <section class="panel max-lg:order-3" [attr.aria-label]="t().mine.views[view()]">
+            <div class="border-b border-line p-4">
+              <div class="segments w-fit" role="group">
+                @for (option of views; track option) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="view() === option"
+                    (click)="view.set(option)"
+                  >
+                    {{ t().mine.views[option] }}
+                  </button>
                 }
-              </ol>
-            </section>
-          }
+              </div>
+            </div>
+            @switch (view()) {
+              @case ('skills') {
+                <app-mine-skills [mine]="mine" />
+              }
+              @case ('together') {
+                <app-mine-shared [mine]="mine" />
+              }
+              @case ('rewards') {
+                <app-mine-rewards [mine]="mine" />
+              }
+              @case ('numbers') {
+                <app-mine-numbers [mine]="mine" />
+              }
+            }
+          </section>
         </div>
         <app-mine-shop class="max-lg:order-2" [mine]="mine" />
       </div>
@@ -74,13 +88,18 @@ const SHOWS_STARS_FROM = 10;
 })
 export class MineComponent {
   protected readonly t = t;
-  protected readonly showsStarsFrom = SHOWS_STARS_FROM;
+  protected readonly views = VIEWS;
+  protected readonly view = signal<(typeof VIEWS)[number]>('skills');
   protected readonly game = inject(MineGame);
   private readonly toast = inject(ToastService);
 
   constructor() {
     effect(() => {
-      const away = this.game.state()?.away;
+      const { away, shared } = this.game.state() ?? {};
+      if (shared && shared.finished > 0) {
+        const text = t().mine.shared.finished(shared.finished, shared.finished * shared.coins);
+        untracked(() => this.toast.show(text, 'success'));
+      }
       if (away) untracked(() => this.toast.show(t().mine.away(formatShort(away.gold)), 'success'));
     });
   }

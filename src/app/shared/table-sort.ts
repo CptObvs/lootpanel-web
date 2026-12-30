@@ -24,6 +24,11 @@ export class TableSort<Row, Column extends string = string> {
     return choice.descending ? 'descending' : 'ascending';
   }
 
+  /** What the user has chosen. */
+  column(): Column | undefined {
+    return this.choice()?.column;
+  }
+
   apply(rows: Row[]): Row[] {
     const choice = this.choice();
     if (!choice) return rows;

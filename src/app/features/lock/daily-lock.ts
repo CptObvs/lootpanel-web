@@ -5,21 +5,20 @@ import {
   ElementRef,
   inject,
   Injector,
-  output,
   signal,
   viewChild,
 } from '@angular/core';
-import { Button } from '../../../shared/components/button';
-import { Icon } from '../../../shared/components/icon';
-import { Sprite } from '../../../shared/components/sprite';
-import { burst } from '../../../shared/effects';
-import { t } from '../../../shared/i18n/i18n';
-import { InstancesService } from '../../../shared/instances.service';
-import { lastingResource } from '../../../shared/lasting-resource';
-import { trackLoading } from '../../../shared/loading';
-import { pollWhileVisible } from '../../../shared/polling';
-import type { SpriteName } from '../../../shared/sprites';
-import { ToastService } from '../../../shared/toast.service';
+import { Button } from '../../shared/components/button';
+import { Icon } from '../../shared/components/icon';
+import { Sprite } from '../../shared/components/sprite';
+import { burst } from '../../shared/effects';
+import { t } from '../../shared/i18n/i18n';
+import { InstancesService } from '../../shared/instances.service';
+import { lastingResource } from '../../shared/lasting-resource';
+import { trackLoading } from '../../shared/loading';
+import { pollWhileVisible } from '../../shared/polling';
+import type { SpriteName } from '../../shared/sprites';
+import { ToastService } from '../../shared/toast.service';
 
 /** Their order is the code's digits. */
 const SYMBOLS: SpriteName[] = ['coin', 'parachute', 'handheld', 'cards', 'heart', 'ticket'];
@@ -168,8 +167,6 @@ const REFRESH_MS = 300_000;
 })
 export class DailyLock {
   protected readonly t = t;
-  /** It gives coins. */
-  readonly solved = output();
   protected readonly symbols = SYMBOLS;
   protected readonly length = LENGTH;
   protected readonly guesses = GUESSES;
@@ -216,9 +213,7 @@ export class DailyLock {
   private showResult(status: string): void {
     const outcome = this.outcome()?.nativeElement;
     (outcome ?? this.element.querySelector<HTMLElement>('[role=group] button'))?.focus();
-    if (status !== 'solved') return;
-    burst(outcome);
-    this.solved.emit();
+    if (status === 'solved') burst(outcome);
   }
 
   protected submit(day: string): void {

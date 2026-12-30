@@ -82,7 +82,10 @@ const HELPERS_MS = 2_000;
           (keydown.enter)="ignoreRepeat($event)"
         >
           <span class="block" [style.filter]="'hue-rotate(' + layer().chest + 'deg)'">
-            <app-sprite class="size-full" [name]="isOpen() ? 'openChest' : 'chest'" />
+            <app-sprite
+              class="size-full"
+              [name]="isOpen() ? 'openChest' : mine().vault ? 'vault' : 'chest'"
+            />
           </span>
           <span #tool class="mine-tool"><app-sprite class="size-full" [name]="mine().tool" /></span>
         </button>
@@ -104,8 +107,16 @@ const HELPERS_MS = 2_000;
     </div>
     <div class="bg-surface p-4">
       <div class="flex items-baseline justify-between gap-3 text-xs">
-        <span class="font-semibold">{{ t().mine.chest(mine().depth) }}</span>
-        <span class="flex gap-0.5" [title]="t().mine.combo(mine().combo)" aria-hidden="true">
+        <span class="font-semibold">{{ name() }}</span>
+        <span class="ml-auto text-muted tabular-nums"
+          >{{ formatShort(game.progress() * mine().hardness) }} /
+          {{ formatShort(mine().hardness) }}</span
+        >
+        <span
+          class="flex gap-0.5"
+          [title]="t().mine.combo(mine().combo, mine().critical)"
+          aria-hidden="true"
+        >
           @for (pip of pips(); track $index) {
             <i class="h-2 w-1" [class]="pip ? 'bg-accent' : 'bg-line'"></i>
           }
@@ -116,7 +127,7 @@ const HELPERS_MS = 2_000;
         role="progressbar"
         aria-valuemin="0"
         aria-valuemax="100"
-        [attr.aria-label]="t().mine.chest(mine().depth)"
+        [attr.aria-label]="name()"
         [attr.aria-valuenow]="percent()"
       >
         <div class="rounded-sm bg-accent" [style.width.%]="game.progress() * 100"></div>
@@ -142,6 +153,9 @@ export class MineScene {
   private readonly purse = viewChild.required<ElementRef<HTMLElement>>('purse');
 
   protected readonly layer = computed(() => layerOf(this.mine().depth));
+  protected readonly name = computed(() =>
+    this.mine().vault ? t().mine.vault(this.mine().depth) : t().mine.chest(this.mine().depth),
+  );
   protected readonly percent = computed(() => Math.floor(this.game.progress() * 100));
   protected readonly pips = computed(() =>
     Array.from({ length: this.mine().combo }, (_, pip) => pip < this.game.combo()),
@@ -214,6 +228,11 @@ export class MineScene {
     this.last = mine;
     // Whatever has happened while the user was away has its own message.
     if (!last || mine.away) return;
+    for (const { reward, chest } of mine.rewards) {
+      if (chest > last.record && chest <= mine.record) {
+        this.toast.show(t().mine.found(t().mine.rewardNames[reward]), 'success');
+      }
+    }
     if (mine.depth > last.depth) this.open(mine.depth - 1, mine.coins_today > last.coins_today);
   }
 

@@ -6,7 +6,7 @@ import { trackLoading } from '../../../shared/loading';
 import { ToastService } from '../../../shared/toast.service';
 import { type NotificationKind, NotificationsService } from '../notifications.service';
 
-const KINDS: NotificationKind[] = ['logins', 'bots', 'games', 'drops', 'codes', 'shop'];
+const KINDS: NotificationKind[] = ['logins', 'bots', 'games', 'drops', 'points', 'codes', 'shop'];
 
 /** What the user wants to hear about, in browsers and on Discord. Every change is saved at once. */
 @Component({

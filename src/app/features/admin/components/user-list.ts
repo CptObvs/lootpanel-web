@@ -8,7 +8,7 @@ import { InstanceList } from '../../../shared/instance-list';
 import { SortHeader } from '../../../shared/components/sort-header';
 import { TableSort, timeOf } from '../../../shared/table-sort';
 import { countBots } from '../bot-counts';
-import { ActionMenu } from './action-menu';
+import { ActionMenu } from '../../../shared/components/action-menu';
 
 /** With more users than this they can be searched. */
 const MAX_WITHOUT_SEARCH = 5;

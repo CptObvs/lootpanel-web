@@ -2,34 +2,41 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { t } from '../i18n/i18n';
 import { InstanceList } from '../instance-list';
 import { botTypeInfo, type Instance, instanceName } from '../miner-types';
-import { Button } from './button';
+import { ActionMenu } from './action-menu';
 import { ConfirmDialog } from './confirm-dialog';
-import { Icon } from './icon';
 import { PowerSwitch } from './power-switch';
 
 /** Everything that can be done with an instance of the page's InstanceList. */
 @Component({
   selector: 'app-instance-actions',
-  imports: [Button, ConfirmDialog, Icon, PowerSwitch],
+  imports: [ActionMenu, ConfirmDialog, PowerSwitch],
   host: { class: 'flex items-center gap-2' },
   template: `
-    <app-button
-      variant="ghost"
-      [label]="t().bot.delete"
-      [disabled]="busy() || instance().status === 'starting'"
-      (click)="confirmingDelete.set(true)"
-      ><app-icon name="trash"
-    /></app-button>
-    @if (instance().status === 'running' && !removed()) {
-      <app-button
-        variant="ghost"
-        [label]="t().bot.restart"
-        [disabled]="busy()"
-        (click)="list.control(instance().id, 'restart')"
-        ><app-icon name="refresh"
-      /></app-button>
-    }
-    <app-power-switch class="ml-1" [instance]="instance()" />
+    <app-power-switch [instance]="instance()" />
+    <app-action-menu [label]="t().admin.actionsFor(name())">
+      @if (list.isOwn(instance())) {
+        <button
+          type="button"
+          [disabled]="busy()"
+          (click)="list.pin(instance().id, !instance().pinned)"
+        >
+          {{ instance().pinned ? t().bot.unpin : t().bot.pin }}
+        </button>
+      }
+      @if (instance().status === 'running' && !removed()) {
+        <button type="button" [disabled]="busy()" (click)="list.control(instance().id, 'restart')">
+          {{ t().bot.restart }}
+        </button>
+      }
+      <button
+        type="button"
+        class="text-bad"
+        [disabled]="busy() || instance().status === 'starting'"
+        (click)="confirmingDelete.set(true)"
+      >
+        {{ t().bot.delete }}
+      </button>
+    </app-action-menu>
 
     @if (confirmingDelete()) {
       <app-confirm-dialog

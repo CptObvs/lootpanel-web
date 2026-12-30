@@ -183,7 +183,19 @@ const PAGE_SIZE = 24;
                 @if (game.code) {
                   <div class="shrink-0">
                     <p class="mt-1.5" [class.sm:mt-0]="layout() === 'list'">
-                      {{ t().games.redeem(game.redeem_on) }}
+                      @if (game.redeem_url) {
+                        <!-- Above the link, which covers the whole game -->
+                        <a
+                          [href]="game.redeem_url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="link relative z-1"
+                          >{{ t().games.redeem(game.redeem_on) }}
+                          <app-icon name="external" class="size-3.5 align-[-0.125em]"
+                        /></a>
+                      } @else {
+                        {{ t().games.redeem(game.redeem_on) }}
+                      }
                     </p>
                     <!-- Above the link, which covers the whole game -->
                     <app-copyable-code class="relative z-1 mt-1 w-fit" [text]="game.code" />

@@ -19,6 +19,7 @@ import {
 import { InstanceCard } from '../../shared/components/instance-card';
 import { InstanceRow } from '../../shared/components/instance-row';
 import { BOT_VIEWS, botView, setBotView } from '../../shared/bot-view';
+import { LootOverview } from './components/loot-overview';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
 import { BOT_STATES, matchesMiner, type MinerFilter } from './miner-filter';
 
@@ -37,6 +38,7 @@ const MAX_WITHOUT_FILTER = 6;
     InstanceCard,
     InstanceRow,
     LoadingView,
+    LootOverview,
     PageHeader,
     PushOffer,
   ],
@@ -69,13 +71,13 @@ export class BotsComponent {
     const filter = this.filter().value();
     return bots.filter((bot) => matchesMiner(bot, instanceName(bot), filter));
   });
-  /** Bots that need the user come first. Only decided anew when there are other bots, so that
-   * nothing moves under a finger. */
+  /** Bots that need the user come first. Only decided anew when there are other bots or another one
+   * is pinned, so that nothing moves under a finger. */
   private readonly places = linkedSignal<string, Map<string, number>>({
     source: () =>
       this.list
         .own()
-        .map(({ id }) => id)
+        .map(({ id, pinned }) => (pinned ? `${id}!` : id))
         .join(),
     computation: () =>
       untracked(() => {

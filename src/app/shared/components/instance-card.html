@@ -16,6 +16,12 @@
           class="underline-offset-4 after:absolute after:inset-0 hover:underline"
           >{{ name() }}</a
         >
+        @if (instance().pinned) {
+          <app-icon name="pin" class="ml-1 align-middle text-brand" [title]="t().bot.pinned" /><span
+            class="sr-only"
+            >{{ t().bot.pinned }}</span
+          >
+        }
       </h2>
       @if (name() !== info().label) {
         <p class="truncate text-sm text-muted">{{ info().label }}</p>

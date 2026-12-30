@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   Component,
@@ -7,13 +6,10 @@ import {
   type ElementRef,
   inject,
   input,
-  linkedSignal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { isActive, isBroken, needsAttention } from '../../shared/attention';
+import { Router, RouterLink } from '@angular/router';
+import { isActive, needsAttention } from '../../shared/attention';
 import { DropsSummary } from '../../shared/components/drops-summary';
 import { GameList } from '../../shared/components/game-list';
 import { GamesSummary } from '../../shared/components/games-summary';
@@ -25,20 +21,17 @@ import { Icon } from '../../shared/components/icon';
 import { InstanceActions } from '../../shared/components/instance-actions';
 import { InstanceNotices } from '../../shared/components/instance-notices';
 import { InstanceSetup } from '../../shared/components/instance-setup';
-import { InstanceUsage } from '../../shared/components/instance-usage';
 import { LoadingView } from '../../shared/components/loading-view';
 import { BotPicture } from '../../shared/components/bot-picture';
 import { StatusBadge } from '../../shared/components/status-badge';
 import { SteamSummary } from '../../shared/components/steam-summary';
 import { TimeLeft } from '../../shared/components/time-left';
 import { UptimeTimer } from '../../shared/components/uptime-timer';
-import { ClipboardService } from '../../shared/clipboard.service';
-import { Console } from '../../shared/console/console';
-import { formatDateTime } from '../../shared/dates';
 import { injectFreeGames } from '../../shared/results';
 import { InstanceList } from '../../shared/instance-list';
 import { t } from '../../shared/i18n/i18n';
 import { botTypeInfo, type Instance, instanceName } from '../../shared/miner-types';
+import { BotConsole } from './components/bot-console';
 import { ClaimSettingsForm } from './components/claim-settings';
 import { DropsResults } from './components/drops-results';
 import { GamesResults } from './components/games-results';
@@ -55,10 +48,9 @@ import { StoresSetting } from './components/stores-setting';
 @Component({
   selector: 'app-instance-detail',
   imports: [
-    NgTemplateOutlet,
+    BotConsole,
     Button,
     ClaimSettingsForm,
-    Console,
     ErrorView,
     DropsResults,
     DropsSummary,
@@ -69,7 +61,6 @@ import { StoresSetting } from './components/stores-setting';
     InstanceNotices,
     InstanceSetup,
     InstanceTitle,
-    InstanceUsage,
     KickGames,
     KickSettingsForm,
     GameList,
@@ -91,9 +82,6 @@ import { StoresSetting } from './components/stores-setting';
 })
 export class InstanceDetailComponent {
   protected readonly list = inject(InstanceList);
-  protected readonly clipboard = inject(ClipboardService);
-  private readonly auth = inject(AuthService);
-  protected readonly seesAllBots = computed(() => this.auth.can('access_all_bots'));
   readonly id = input.required<string>();
 
   protected readonly instance = computed(() =>
@@ -106,9 +94,6 @@ export class InstanceDetailComponent {
     return instance && !this.list.isOwn(instance) ? this.list.ownerName(instance) : null;
   });
   protected readonly isRunning = computed(() => this.instance()?.status === 'running');
-  /** For example "JustArchiNET/ArchiSteamFarm". */
-  protected readonly projectName = (homepage: string) => new URL(homepage).pathname.slice(1);
-  protected readonly consoleTail = 2_000;
   protected readonly t = t;
   protected readonly info = computed(() => botTypeInfo(this.instance()?.miner_type ?? ''));
   protected readonly hasSettings = computed(() => {
@@ -145,46 +130,10 @@ export class InstanceDetailComponent {
     const instance = this.instance();
     return !!instance && isLive(instance);
   });
-  protected readonly facts = computed(() => {
-    const instance = this.instance();
-    if (!instance) return [];
-    return [
-      { label: t().bot.created, time: instance.created_at },
-      { label: t().bot.lastStarted, time: instance.last_started_at },
-      { label: t().bot.lastStopped, time: instance.last_stopped_at },
-    ].flatMap(({ label, time }) => (time ? { label, value: formatDateTime(time) } : []));
-  });
-
-  private readonly route = inject(ActivatedRoute);
-  private readonly fragment = toSignal(this.route.fragment);
-  /** A games claimer mostly finds nothing new, so only its output shows that it works. */
-  private readonly opensConsole = computed(() => {
-    const instance = this.instance();
-    return !!instance && (isBroken(instance) || (!!this.info().hasStoreLogins && this.isRunning()));
-  });
-  /** Opens when there is a reason, but only the user closes it. */
-  protected readonly showsConsole = linkedSignal<boolean, boolean>({
-    source: this.opensConsole,
-    computation: (opens, previous) => opens || (previous?.value ?? false),
-  });
-  private readonly consoleBox = viewChild<ElementRef<HTMLElement>>('consoleBox');
-
   private readonly settingsBox = viewChild<ElementRef<HTMLElement>>('settingsBox');
 
   constructor() {
     const router = inject(Router);
-    // Also when the user has closed it before.
-    effect(() => {
-      if (this.fragment() === 'console') this.showsConsole.set(true);
-    });
-    afterRenderEffect(() => {
-      const box = this.consoleBox()?.nativeElement;
-      if (this.fragment() !== 'console' || !box) return;
-      box.scrollIntoView();
-      // So that the same link works again.
-      router.navigate([], { relativeTo: this.route, replaceUrl: true });
-    });
-
     let page: string | undefined;
     // Leave when the bot was deleted, here or somewhere else.
     effect(() => {

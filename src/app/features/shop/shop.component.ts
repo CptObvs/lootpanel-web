@@ -24,19 +24,23 @@ import {
 } from '../../shared/shop.service';
 import type { SpriteName } from '../../shared/sprites';
 import { ToastService } from '../../shared/toast.service';
+import { BadgeDialog } from './components/badge-dialog';
 import { MegaphoneDialog } from './components/megaphone-dialog';
 import { OfferDialog } from './components/offer-dialog';
 
+const INITIAL_PURCHASES = 3;
 const EXTRA_SPRITES: Record<ShopExtra, SpriteName> = {
   streak_shield: 'shield',
   gold_vein: 'pickaxe',
   megaphone: 'megaphone',
+  badge: 'crown',
 };
 
 /** Keys, help in the panel and looks for coins. */
 @Component({
   selector: 'app-shop',
   imports: [
+    BadgeDialog,
     Button,
     CommunityTabs,
     ConfirmDialog,
@@ -61,14 +65,18 @@ export class ShopComponent {
   protected readonly username = computed(() => this.auth.currentUser()?.username);
   protected readonly extraSprites = EXTRA_SPRITES;
   protected readonly shop = lastingResource({ loader: () => this.api.shop() });
+  protected readonly showsAll = signal(false);
+  /** The newest come first. */
+  protected readonly purchases = computed(() => {
+    const all = this.shop.value()?.purchases ?? [];
+    return this.showsAll() ? all : all.slice(0, INITIAL_PURCHASES);
+  });
   protected readonly busy = signal(false);
   protected readonly offering = signal(false);
   protected readonly buying = signal<Reward | null>(null);
-  protected readonly buyingFlair = signal<Pick<Shop['flairs'][number], 'flair' | 'price'> | null>(
-    null,
-  );
+  protected readonly buyingFlair = signal<{ flair: Flair; price: number } | null>(null);
 
-  protected readonly buyingColor = signal<Shop['name_colors'][number] | null>(null);
+  protected readonly buyingColor = signal<{ color: NameColor; price: number } | null>(null);
   protected readonly buyingExtra = signal<Shop['extras'][number] | null>(null);
 
   protected buy(reward: Reward): void {
@@ -96,14 +104,17 @@ export class ShopComponent {
     { flair, owned, price }: Shop['flairs'][number],
     wearing: Shop['wearing'],
   ): void {
-    if (!owned) this.buyingFlair.set({ flair, price });
+    if (!owned && price !== null) this.buyingFlair.set({ flair, price });
     else this.run(this.api.wear(wearing === flair ? null : flair));
   }
 
   /** As with the pictures. */
-  protected useNameColor(item: Shop['name_colors'][number], current: Shop['name_color']): void {
-    if (!item.owned) this.buyingColor.set(item);
-    else this.run(this.api.chooseNameColor(current === item.color ? null : item.color));
+  protected useNameColor(
+    { color, owned, price }: Shop['name_colors'][number],
+    current: Shop['name_color'],
+  ): void {
+    if (!owned && price !== null) this.buyingColor.set({ color, price });
+    else this.run(this.api.chooseNameColor(current === color ? null : color));
   }
 
   protected bought(message: string): void {
@@ -117,8 +128,16 @@ export class ShopComponent {
     return parts.filter(Boolean).join(', ');
   }
 
-  protected stateOf({ owned, price }: { owned: boolean; price: number }, isUsed: boolean): string {
-    if (!owned) return formatNumber(price);
+  /** Without a price it is only found in the mine. */
+  protected isOutOfReach(item: { owned: boolean; price: number | null }, coins: number): boolean {
+    return !item.owned && (item.price === null || item.price > coins);
+  }
+
+  protected stateOf(
+    { owned, price }: { owned: boolean; price: number | null },
+    isUsed: boolean,
+  ): string {
+    if (!owned) return price === null ? t().shop.found : formatNumber(price);
     return isUsed ? t().shop.wearing : t().shop.wear;
   }
 

@@ -13,7 +13,10 @@ import { ShopService } from '../../../shared/shop.service';
   template: `
     <dialog #dialog appModal aria-labelledby="megaphone-title" (close)="close.emit()">
       <form class="space-y-4" (submit)="$event.preventDefault(); send(message.value, dialog)">
-        <h2 id="megaphone-title" class="panel-title">{{ t().shop.extraTexts.megaphone.name }}</h2>
+        <div>
+          <h2 id="megaphone-title" class="panel-title">{{ t().shop.extraTexts.megaphone.name }}</h2>
+          <p class="text-muted">{{ t().shop.extraTexts.megaphone.text }}</p>
+        </div>
         <input
           #message
           class="field"
@@ -51,7 +54,7 @@ export class MegaphoneDialog {
 
   protected send(message: string, dialog: HTMLDialogElement): void {
     if (this.busy()) return;
-    trackLoading(this.busy, this.shop.buyExtra('megaphone', message.trim())).then(
+    trackLoading(this.busy, this.shop.buyExtra('megaphone', { message: message.trim() })).then(
       () => {
         this.sent.emit();
         dialog.close();

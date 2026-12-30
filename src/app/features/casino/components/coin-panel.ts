@@ -1,28 +1,60 @@
 import { Component, computed, input } from '@angular/core';
 import type { Casino } from '../../../shared/casino.service';
+import { BarChart } from '../../../shared/components/bar-chart';
+import { Ranking } from '../../../shared/components/ranking';
 import { UserName } from '../../../shared/components/user-name';
 import { t } from '../../../shared/i18n/i18n';
-import { formatChange } from '../../../shared/numbers';
+import { formatChange, formatNumber, sum } from '../../../shared/numbers';
+import { calendarOf, formatDay } from '../../../shared/periods';
 
-/** What has changed the balance, and the biggest wins of all. */
+type Change = Casino['changes'][number];
+
+/** What belongs together for the user. */
+const GROUPS = {
+  bots: 'bots',
+  saving: 'bots',
+  loot: 'loot',
+  chest: 'daily',
+  playing: 'daily',
+  acid_mine: 'acid',
+  mine: 'mine',
+  mine_reward: 'mine',
+  shared: 'mine',
+  sales: 'others',
+  gift: 'others',
+  roulette: 'casino',
+  blackjack: 'casino',
+  shop: 'shop',
+  shared_help: 'shaft',
+} as const satisfies Record<Change['source'], string>;
+type Group = (typeof GROUPS)[Change['source']];
+
+const EARNED: Group[] = ['bots', 'loot', 'daily', 'mine', 'acid', 'others'];
+const SPENT: Group[] = ['casino', 'shop', 'shaft'];
+const DAYS = 30;
+/** At least as long as the days. */
+const WEEKS = 6;
+
+/** Where the coins come from, and the biggest wins of all. */
 @Component({
   selector: 'app-coin-panel',
-  imports: [UserName],
+  imports: [BarChart, Ranking, UserName],
   host: { class: 'panel block' },
   template: `
-    @if (sources().length > 0) {
-      <div class="border-b border-line p-4">
-        <h2 class="panel-title">{{ t().casino.lastDays }}</h2>
-        <dl class="mt-2 space-y-1.5 text-sm">
-          @for (item of sources(); track item.source) {
-            <div class="flex justify-between gap-3">
-              <dt>{{ t().casino.sources[item.source] }}</dt>
-              <dd class="tabular-nums" [class.text-good]="item.amount > 0">
-                {{ formatChange(item.amount) }}
-              </dd>
-            </div>
+    @if (casino().changes.length > 0) {
+      <div class="space-y-5 border-b border-line p-4">
+        <app-bar-chart small [title]="t().casino.perDay" [bars]="days()" [format]="formatChange" />
+        <app-ranking
+          [title]="t().casino.earned(formatNumber(total()))"
+          [hint]="t().results.thirtyDays"
+          [rows]="earned()"
+          [format]="formatChange"
+        />
+        <p class="flex flex-wrap gap-x-4 text-xs text-muted tabular-nums empty:hidden">
+          @for (item of spent(); track item.label) {
+            <span>{{ item.label }} {{ formatChange(item.value) }}</span>
           }
-        </dl>
+        </p>
       </div>
     }
     <details class="group text-sm">
@@ -54,16 +86,31 @@ import { formatChange } from '../../../shared/numbers';
 export class CoinPanel {
   protected readonly t = t;
   protected readonly formatChange = formatChange;
+  protected readonly formatNumber = formatNumber;
   readonly casino = input.required<Casino>();
-  /** The biggest change first. */
-  protected readonly sources = computed(() => {
-    const amounts = new Map<Casino['changes'][number]['source'], number>();
-    for (const { source, amount } of this.casino().changes) {
-      amounts.set(source, (amounts.get(source) ?? 0) + amount);
-    }
-    return [...amounts]
-      .map(([source, amount]) => ({ source, amount }))
-      .filter(({ amount }) => amount !== 0)
-      .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+  protected readonly earned = computed(() => this.rowsOf(EARNED));
+  protected readonly spent = computed(() => this.rowsOf(SPENT));
+  protected readonly total = computed(() => sum(this.earned().map(({ value }) => value)));
+  protected readonly days = computed(() => {
+    const changes = this.casino().changes.filter(({ source }) => EARNED.includes(GROUPS[source]));
+    return calendarOf([], WEEKS)
+      .slice(-DAYS)
+      .map(({ day }) => ({
+        label: formatDay(day),
+        value: sum(changes.filter((change) => change.day === day).map(({ amount }) => amount)),
+      }));
   });
+
+  private rowsOf(groups: Group[]) {
+    return groups
+      .map((group) => ({
+        label: t().casino.groups[group],
+        value: sum(
+          this.casino()
+            .changes.filter(({ source }) => GROUPS[source] === group)
+            .map(({ amount }) => amount),
+        ),
+      }))
+      .filter(({ value }) => value !== 0);
+  }
 }

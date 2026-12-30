@@ -49,7 +49,6 @@ export class Overview {
   protected readonly styles = LEVEL_STYLE;
 
   private readonly results = computed(() => this.checks.results.value()?.checks ?? []);
-  protected readonly passed = computed(() => this.results().filter(({ level }) => level === 'ok'));
   /** The server sends the worst first. */
   protected readonly failed = computed(() => this.results().filter(({ level }) => level !== 'ok'));
   /** Only the first problem that can be solved in the panel stands out. */

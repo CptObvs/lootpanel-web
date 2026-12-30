@@ -2,6 +2,8 @@
 # SITE_ADDRESS is a domain (HTTPS with automatic certificates) or a port like :80.
 # BOT_UI_PORT is the public port for the web UIs of the bots. For browsers it is another website than the panel,
 # so scripts from there cannot read the panel's login.
+# PUBLIC_URL is the panel's address like https://panel.example.com. It turns on the landing page in public/landing,
+# which search engines may list. Without it they are told to leave everything alone.
 {
 	admin off
 	servers {
@@ -37,8 +39,6 @@
 
 		handle {
 			root * /srv
-			try_files {path} /index.html
-			file_server
 
 			header {
 				Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src {host}:{$BOT_UI_PORT:0}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
@@ -53,6 +53,32 @@
 				file
 			}
 			header @assets Cache-Control "public, max-age=31536000, immutable"
+
+			@unlisted `"{$PUBLIC_URL}" == "" || !path("/", "/de", "/landing/*")`
+			header @unlisted X-Robots-Tag noindex
+
+			@landing `"{$PUBLIC_URL}" != "" && path("/", "/de")`
+			handle @landing {
+				rewrite / /landing/en.html
+				rewrite /de /landing/de.html
+				templates {
+					# Prettier rewrites what stands between {{ and }}.
+					between [[ ]]
+				}
+				file_server
+			}
+			# Pages of the operator, see docs/installation.md of the backend.
+			@legal `"{$PUBLIC_URL}" != "" && path("/legal/*")`
+			handle @legal {
+				file_server
+			}
+			handle {
+				try_files {path} /index.html
+				file_server {
+					# Templates, only readable through @landing.
+					hide /srv/landing/*.html
+				}
+			}
 		}
 	}
 }

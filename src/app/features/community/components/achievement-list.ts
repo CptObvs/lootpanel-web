@@ -13,7 +13,7 @@ import { achievementsOf, TIERS } from '../achievements';
   template: `
     <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
       @for (item of achievements(); track item.id) {
-        <li class="flex min-w-0 items-center gap-3">
+        <li class="flex min-w-0 items-start gap-3">
           <app-sprite
             class="size-9 shrink-0"
             [class]="item.tier === 0 ? 'opacity-40 grayscale' : ''"
@@ -21,7 +21,9 @@ import { achievementsOf, TIERS } from '../achievements';
           />
           <div class="min-w-0 flex-1">
             <p class="flex items-baseline justify-between gap-2 text-sm">
-              <span class="truncate font-medium">{{ t().community.achievements[item.id] }}</span>
+              <span class="truncate font-medium">{{
+                t().community.achievements[item.id].name
+              }}</span>
               <span class="shrink-0 text-xs text-muted">{{
                 item.tier > 0 ? t().community.tiers[tiers[item.tier - 1]] : ''
               }}</span>
@@ -29,9 +31,13 @@ import { achievementsOf, TIERS } from '../achievements';
             <div class="progress mt-1" aria-hidden="true">
               <div [style.width.%]="item.percent"></div>
             </div>
-            <p class="mt-1 text-xs text-muted tabular-nums">
-              {{ formatNumber(item.value)
-              }}{{ item.goal === null ? '' : ' / ' + formatNumber(item.goal) }}
+            <p class="mt-1 flex justify-between gap-2 text-xs text-muted tabular-nums">
+              <span class="min-w-0">{{
+                item.goal === null
+                  ? t().community.allReached
+                  : t().community.achievements[item.id].task(formatNumber(item.goal))
+              }}</span>
+              <span class="shrink-0">{{ formatNumber(item.value) }}</span>
             </p>
           </div>
         </li>

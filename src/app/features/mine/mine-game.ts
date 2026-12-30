@@ -4,8 +4,6 @@ import { type Mine, MineService } from '../../shared/mine.service';
 const TICK_MS = 100;
 const REPORT_MS = 3_000;
 const LOOK_MS = 30_000;
-/** As in the API. */
-const CRITICAL = 10;
 const MAX_HITS = 1_000;
 const DROP_SHOWN_S = 12;
 
@@ -109,7 +107,7 @@ export class MineGame {
 
   private goldOf(mine: Mine, hit: number): number {
     const isCritical = (mine.combo_hits + hit) % mine.combo === 0;
-    return mine.hit_power * (isCritical ? CRITICAL : 1);
+    return mine.hit_power * (isCritical ? mine.critical : 1);
   }
 
   private send(): Promise<void> {

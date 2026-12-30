@@ -3,11 +3,15 @@ import { formatHours, HOURS_PER_DAY } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { ClaimSettings, Instance } from '../../../shared/miner-types';
+import { MoreOptions } from '../../../shared/components/more-options';
 import { SavedValue } from '../../../shared/components/saved-value';
 import { SwitchRow } from '../../../shared/components/switch-row';
+import { countChanged } from '../../../shared/settings-changes';
 
 const INTERVALS = [6, 12, HOURS_PER_DAY, 48, 72, 168];
 const LOGIN_MINUTES = [5, 15, 30, 60, 120];
+/** As in the backend, see ClaimSettings.kt. */
+const MORE_DEFAULTS = { search_on_start: false, login_minutes: 30 };
 /** Not an interval, but a time of the day. */
 const DAILY = 'daily';
 /** Epic Games changes its offers at 17:00 in Central Europe. */
@@ -16,7 +20,7 @@ const DEFAULT_TIME = '18:00';
 /** When a bot looks for games and how it asks for logins. Every change is saved at once. */
 @Component({
   selector: 'app-claim-settings',
-  imports: [SavedValue, SwitchRow],
+  imports: [MoreOptions, SavedValue, SwitchRow],
   host: { class: 'block space-y-4 text-sm' },
   template: `
     <h2 class="panel-title">{{ t().options.schedule }}</h2>
@@ -58,29 +62,31 @@ const DEFAULT_TIME = '18:00';
         }
       </div>
     </div>
-    <app-switch-row
-      [text]="t().options.search_on_start"
-      [value]="settings().search_on_start"
-      [disabled]="saving()"
-      (changed)="save({ search_on_start: $event })"
-    />
-    <div>
-      <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
-      <select
-        #loginMinutes
-        id="login-minutes"
-        class="field"
-        [savedValue]="settings().login_minutes"
+    <app-more-options [changed]="changed()">
+      <app-switch-row
+        [text]="t().options.search_on_start"
+        [value]="settings().search_on_start"
         [disabled]="saving()"
-        (change)="save({ login_minutes: +loginMinutes.value })"
-      >
-        @for (minutes of loginMinuteOptions; track minutes) {
-          <option [value]="minutes">
-            {{ t().options.minutes(minutes) }}
-          </option>
-        }
-      </select>
-    </div>
+        (changed)="save({ search_on_start: $event })"
+      />
+      <div>
+        <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
+        <select
+          #loginMinutes
+          id="login-minutes"
+          class="field"
+          [savedValue]="settings().login_minutes"
+          [disabled]="saving()"
+          (change)="save({ login_minutes: +loginMinutes.value })"
+        >
+          @for (minutes of loginMinuteOptions; track minutes) {
+            <option [value]="minutes">
+              {{ t().options.minutes(minutes) }}
+            </option>
+          }
+        </select>
+      </div>
+    </app-more-options>
   `,
 })
 export class ClaimSettingsForm {
@@ -92,6 +98,7 @@ export class ClaimSettingsForm {
   readonly settings = input.required<ClaimSettings>();
 
   protected readonly saving = computed(() => this.list.isBusy(this.instance().id));
+  protected readonly changed = computed(() => countChanged(this.settings(), MORE_DEFAULTS));
   /** Set by the admin. */
   protected readonly shortest = computed(() => this.instance().shortest_interval_hours ?? 1);
   protected readonly longer = computed(() => INTERVALS.filter((hours) => hours > this.shortest()));

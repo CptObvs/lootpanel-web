@@ -65,6 +65,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/mine/mine.component').then((m) => m.MineComponent),
       },
       {
+        path: 'community/lock',
+        data: named(() => t().play.lock),
+        loadComponent: () => import('./features/lock/lock.component').then((m) => m.LockComponent),
+      },
+      {
         path: 'community/casino',
         data: named(() => t().casino.title),
         loadComponent: () =>

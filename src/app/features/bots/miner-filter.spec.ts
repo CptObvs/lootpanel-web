@@ -9,6 +9,7 @@ describe('matchesMiner', () => {
     last_error: null,
     activation_code: null,
     kick_login: null,
+    needs_login: false,
     login_store: null,
     store_logins: [] as object[],
   };

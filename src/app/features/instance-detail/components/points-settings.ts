@@ -3,8 +3,11 @@ import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { Instance, PointsSettings } from '../../../shared/miner-types';
 import { formatNumber } from '../../../shared/numbers';
+import { MoreOptions } from '../../../shared/components/more-options';
 import { SavedValue } from '../../../shared/components/saved-value';
 import { Sprite } from '../../../shared/components/sprite';
+import { SwitchRow } from '../../../shared/components/switch-row';
+import { countChanged } from '../../../shared/settings-changes';
 import type { SpriteName } from '../../../shared/sprites';
 
 const STRATEGIES: PointsSettings['bet_strategy'][] = [
@@ -13,17 +16,21 @@ const STRATEGIES: PointsSettings['bet_strategy'][] = [
   'high_odds',
   'top_bettor',
 ];
-/** What can be switched, with its picture. */
+/** What most look for, with its picture. */
 const SWITCHES = {
   live_only: 'coin',
-  subscribed_first: 'crown',
   claim_drops: 'parachute',
-  follow_raids: 'flag',
-  join_chat: 'bubble',
-  community_goals: 'heart',
   predictions: 'dice',
 } as const satisfies Partial<Record<keyof PointsSettings, SpriteName>>;
-type Switch = keyof typeof SWITCHES;
+/** As in the backend, see PointsSettings.kt. */
+const MORE_DEFAULTS = {
+  subscribed_first: false,
+  follow_raids: true,
+  join_chat: true,
+  community_goals: false,
+} as const satisfies Partial<PointsSettings>;
+type MoreSwitch = keyof typeof MORE_DEFAULTS;
+type Switch = keyof typeof SWITCHES | MoreSwitch;
 
 type Bets = Pick<PointsSettings, 'bet_strategy' | 'bet_percent' | BetNumber>;
 /** Good combinations, so that nobody has to understand every number. */
@@ -72,7 +79,7 @@ type BetNumber = keyof typeof BET_NUMBERS;
 /** What a points miner does besides watching. Every change is saved at once. */
 @Component({
   selector: 'app-points-settings',
-  imports: [SavedValue, Sprite],
+  imports: [MoreOptions, SavedValue, Sprite, SwitchRow],
   host: { class: 'block' },
   template: `
     <h2 class="panel-title mb-3">{{ t().options.title }}</h2>
@@ -195,6 +202,16 @@ type BetNumber = keyof typeof BET_NUMBERS;
           }
         </div>
       }
+      <app-more-options [changed]="changed()">
+        @for (name of more; track name) {
+          <app-switch-row
+            [text]="t().options[name]"
+            [value]="settings()[name]"
+            [disabled]="saving()"
+            (changed)="toggle(name, $event)"
+          />
+        }
+      </app-more-options>
     </div>
   `,
 })
@@ -202,7 +219,8 @@ export class PointsSettingsForm {
   protected readonly t = t;
   protected readonly strategies = STRATEGIES;
   protected readonly pictures = SWITCHES;
-  protected readonly switches = Object.keys(SWITCHES) as Switch[];
+  protected readonly switches = Object.keys(SWITCHES) as (keyof typeof SWITCHES)[];
+  protected readonly more = Object.keys(MORE_DEFAULTS) as MoreSwitch[];
   protected readonly presets = PRESET_NAMES;
   protected readonly formatNumber = formatNumber;
   protected readonly betNumbers = Object.keys(BET_NUMBERS) as BetNumber[];
@@ -212,6 +230,7 @@ export class PointsSettingsForm {
   readonly settings = input.required<PointsSettings>();
 
   protected readonly saving = computed(() => this.list.isBusy(this.instanceId()));
+  protected readonly changed = computed(() => countChanged(this.settings(), MORE_DEFAULTS));
   /** The user wants to see every number, even if they match a preset. */
   protected readonly customBets = signal(false);
   protected readonly preset = computed(() =>

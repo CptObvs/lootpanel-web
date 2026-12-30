@@ -1,4 +1,4 @@
-import { Component, model } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { t } from '../../../shared/i18n/i18n';
 
 const CHIPS = [
@@ -8,7 +8,12 @@ const CHIPS = [
   { value: 100, color: 'chip-black' },
 ];
 
-/** How many coins to bet at once. */
+/** The chosen chip, or the largest one below it that the coins are enough for. 0 if there is none. */
+export function affordableChip(chosen: number, coins: number): number {
+  return CHIPS.filter(({ value }) => value <= Math.min(chosen, coins)).at(-1)?.value ?? 0;
+}
+
+/** How many coins to bet at once. Nobody can choose more than they have. */
 @Component({
   selector: 'app-chip-choice',
   host: { class: 'flex gap-2 max-sm:w-full', role: 'group', '[attr.aria-label]': 't().casino.bet' },
@@ -17,8 +22,9 @@ const CHIPS = [
       <button
         type="button"
         [class]="'chip ' + chip.color"
+        [disabled]="chip.value > coins()"
         [attr.aria-pressed]="value() === chip.value"
-        (click)="value.set(chip.value)"
+        (click)="chosen.emit(chip.value)"
       >
         {{ chip.value }}
       </button>
@@ -28,5 +34,8 @@ const CHIPS = [
 export class ChipChoice {
   protected readonly t = t;
   protected readonly chips = CHIPS;
-  readonly value = model.required<number>();
+  readonly value = input.required<number>();
+  /** Those left to bet. */
+  readonly coins = input.required<number>();
+  readonly chosen = output<number>();
 }

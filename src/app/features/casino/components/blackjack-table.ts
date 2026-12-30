@@ -17,7 +17,7 @@ import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
 import { formatNumber } from '../../../shared/numbers';
 import { ToastService } from '../../../shared/toast.service';
-import { ChipChoice } from './chip-choice';
+import { affordableChip, ChipChoice } from './chip-choice';
 import { playSound } from '../sounds';
 import { celebrate } from '../wins';
 import { PlayingCard } from './playing-card';
@@ -82,15 +82,20 @@ import { WinBanner } from './win-banner';
           t().casino.hit
         }}</app-button>
       } @else {
-        <app-chip-choice class="mr-auto" [(value)]="chip" />
+        <app-chip-choice
+          class="mr-auto"
+          [value]="chip()"
+          [coins]="coins()"
+          (chosen)="wish.set($event)"
+        />
         <app-button
-          [disabled]="chip() > coins()"
+          [disabled]="chip() === 0"
           [loading]="busy()"
           (click)="play(casino.deal(chip()))"
           >{{ t().casino.deal }}</app-button
         >
-        @if (chip() > coins()) {
-          <p class="w-full text-right text-xs text-bad" role="alert">{{ t().casino.tooFew }}</p>
+        @if (chip() === 0) {
+          <p class="w-full text-right text-xs text-muted">{{ t().casino.noCoins }}</p>
         }
       }
     </div>
@@ -118,7 +123,8 @@ export class BlackjackTable {
   readonly failed = output();
 
   private readonly outcome = viewChild<ElementRef<HTMLElement>>('outcome');
-  protected readonly chip = signal(5);
+  protected readonly wish = signal(5);
+  protected readonly chip = computed(() => affordableChip(this.wish(), this.coins()));
   protected readonly busy = signal(false);
   protected readonly isOpen = computed(() => this.round()?.result === null);
   protected readonly hands = computed(() => {

@@ -26,17 +26,19 @@ export const waitsForSteam = ({ steam_state }: Instance): boolean =>
 export const isActive = (bot: Pick<Instance, 'status' | 'waits_for_drops' | 'retry_at'>): boolean =>
   bot.status !== 'stopped' || bot.waits_for_drops || !!bot.retry_at;
 
-/** The bot cannot go on by itself: it is broken or waits for a login. */
+/** The bot cannot go on by itself: it is broken, waits for a login or gets no points. */
 export const needsAttention = (instance: Instance): boolean =>
   instance.activation_code !== null ||
   waitsForKick(instance) ||
   waitsForSteam(instance) ||
+  instance.needs_login ||
   !!waitingStore(instance) ||
+  !!instance.idle_since ||
   isBroken(instance);
 
-/** Bots that need the user, then the others, both in their order. */
+/** The pinned bot, then those that need the user, then the others, all in their order. */
 export const attentionFirst = (bots: Instance[]): Instance[] =>
-  [...bots].sort((a, b) => +needsAttention(b) - +needsAttention(a));
+  [...bots].sort((a, b) => +b.pinned - +a.pinned || +needsAttention(b) - +needsAttention(a));
 
 /** E.g. "1 bot needs you", or nothing, and "1 of 3 active". */
 export function summarize(instances: Instance[]): { attention: string; state: string } {

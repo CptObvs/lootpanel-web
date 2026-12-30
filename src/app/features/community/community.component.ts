@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
+import { Button } from '../../shared/components/button';
 import { ChatPanel } from '../../shared/components/chat-panel';
 import { CommunityTabs } from '../../shared/components/community-tabs';
 import { ErrorView } from '../../shared/components/error-view';
@@ -17,19 +18,30 @@ import { pollWhileVisible } from '../../shared/polling';
 import { TableSort } from '../../shared/table-sort';
 import { AchievementList } from './components/achievement-list';
 import { CommunityStatsPanel } from './components/community-stats-panel';
+import { CommunityHelp } from './components/community-help';
 import { DailyChest } from './components/daily-chest';
 
-const VALUES = ['games', 'drops', 'points'] as const;
+const VALUES = ['games', 'drops', 'points', 'coins'] as const;
 const PERIODS = ['last_thirty_days', 'total'] as const;
 const REFRESH_MS = 300_000;
 const NOTHING = { games: 0, drops: 0, points: 0, xp: 0 };
+
+interface Row {
+  entry: LeaderboardEntry;
+  values: LeaderboardEntry['total'] & { coins: number };
+  isMe: boolean;
+  rank: number;
+  isFirst: boolean;
+}
 
 /** Levels, achievements, a leaderboard and the chat. */
 @Component({
   selector: 'app-community',
   imports: [
     AchievementList,
+    Button,
     ChatPanel,
+    CommunityHelp,
     CommunityStatsPanel,
     CommunityTabs,
     DailyChest,
@@ -53,6 +65,7 @@ export class CommunityComponent {
 
   protected readonly entries = lastingResource({ loader: () => this.instances.leaderboard() });
   protected readonly period = signal<(typeof PERIODS)[number]>('last_thirty_days');
+  protected readonly isHelpOpen = signal(false);
   /** Whose achievements are open in the table. */
   protected readonly opened = signal('');
   protected readonly levels = computed(
@@ -72,6 +85,11 @@ export class CommunityComponent {
         last_thirty_days: NOTHING,
         stores: 0,
         longest_streak: 0,
+        badge: null,
+        locks: 0,
+        visits: 0,
+        depth: 0,
+        coins: 0,
       }
     );
   });
@@ -80,21 +98,28 @@ export class CommunityComponent {
     return ((total.xp - level.starts_at) / (level.ends_at - level.starts_at)) * 100;
   });
 
-  protected readonly sort = new TableSort<ReturnType<typeof this.ranked>[number]>({
-    xp: ({ loot }) => loot.xp,
-    games: ({ loot }) => loot.games,
-    drops: ({ loot }) => loot.drops,
-    points: ({ loot }) => loot.points,
+  protected readonly sort = new TableSort<Row, keyof Row['values']>({
+    xp: ({ values }) => values.xp,
+    games: ({ values }) => values.games,
+    drops: ({ values }) => values.drops,
+    points: ({ values }) => values.points,
+    coins: ({ values }) => values.coins,
   });
-  /** The best first. Those with the same experience share a place. */
-  private readonly ranked = computed(() => {
+  /** The best first, by experience or what the user sorts by. Those with the same value share a place. */
+  private readonly ranked = computed((): Row[] => {
+    const column = this.sort.column() ?? 'xp';
     const rows = (this.entries.value() ?? [])
-      .map((entry) => ({ entry, loot: entry[this.period()], isMe: entry === this.me() }))
-      .sort((a, b) => b.loot.xp - a.loot.xp);
-    return rows.map((row) => ({
-      ...row,
-      rank: 1 + rows.filter((other) => other.loot.xp > row.loot.xp).length,
-    }));
+      .map((entry) => ({
+        entry,
+        values: { ...entry[this.period()], coins: entry.coins },
+        isMe: entry === this.me(),
+      }))
+      .sort((a, b) => b.values.xp - a.values.xp);
+    return rows.map((row) => {
+      const value = row.values[column];
+      const rank = 1 + rows.filter((other) => other.values[column] > value).length;
+      return { ...row, rank, isFirst: rank === 1 && value > 0 };
+    });
   });
   protected readonly rows = computed(() => this.sort.apply(this.ranked()));
 
