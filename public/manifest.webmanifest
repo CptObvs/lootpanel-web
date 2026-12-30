@@ -1,7 +1,8 @@
 {
   "name": "LootPanel",
   "short_name": "LootPanel",
-  "start_url": "/bots",
+  "id": "/bots",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#121016",
   "theme_color": "#121016",

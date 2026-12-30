@@ -7,6 +7,7 @@ import { ErrorView } from '../../shared/components/error-view';
 import { Icon } from '../../shared/components/icon';
 import { LoadingView } from '../../shared/components/loading-view';
 import { PageHeader } from '../../shared/components/page-header';
+import { PushOffer } from '../../shared/components/push-offer';
 import { t } from '../../shared/i18n/i18n';
 import { InstanceList } from '../../shared/instance-list';
 import {
@@ -41,6 +42,7 @@ const MAX_WITHOUT_FILTER = 6;
     InstanceRow,
     LoadingView,
     PageHeader,
+    PushOffer,
   ],
   templateUrl: './bots.component.html',
 })

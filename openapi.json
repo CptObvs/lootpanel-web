@@ -1,9 +1,22 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.2.0" },
+  "info": { "title": "LootPanel", "version": "1.3.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
+    "/leaderboard/visibility": {
+      "put": {
+        "tags": ["Community"],
+        "operationId": "updateVisibility",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/VisibilityRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/instances/{id}/redeemed-codes": {
       "put": {
         "tags": ["Results"],
@@ -95,6 +108,33 @@
         "requestBody": {
           "content": {
             "application/json": { "schema": { "$ref": "#/components/schemas/PushEndpointRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/account/notifications": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "getNotifications",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationChoice" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Account"],
+        "operationId": "chooseNotifications",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NotificationChoice" } }
           },
           "required": true
         },
@@ -374,6 +414,121 @@
             "description": "OK",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/InstanceResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/games/lock": {
+      "get": {
+        "tags": ["Games"],
+        "operationId": "getLock",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LockResponse" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Games"],
+        "operationId": "guessLock",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/GuessRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LockResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/games/duels": {
+      "post": {
+        "tags": ["Games"],
+        "operationId": "challenge",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/DuelRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DuelResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/games/duels/{id}/give-up": {
+      "post": {
+        "tags": ["Games"],
+        "operationId": "giveUp",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DuelResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/games/duels/{id}/dig": {
+      "post": {
+        "tags": ["Games"],
+        "operationId": "dig",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/DigRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DuelResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/games/duels/{id}/bots": {
+      "post": {
+        "tags": ["Games"],
+        "operationId": "sendBots",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/HeistRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DuelResponse" } }
             }
           }
         }
@@ -1090,6 +1245,20 @@
         }
       }
     },
+    "/games": {
+      "get": {
+        "tags": ["Games"],
+        "operationId": "getGames_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GamesResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/events": {
       "get": {
         "tags": ["Bots"],
@@ -1386,37 +1555,14 @@
         ],
         "responses": { "204": { "description": "No Content" } }
       }
-    },
-    "/account/notifications": {
-      "get": {
-        "tags": ["Account"],
-        "operationId": "getNotifications",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/NotificationChoice" }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": ["Account"],
-        "operationId": "chooseNotifications",
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/NotificationChoice" } }
-          },
-          "required": true
-        },
-        "responses": { "204": { "description": "No Content" } }
-      }
     }
   },
   "components": {
     "schemas": {
+      "VisibilityRequest": {
+        "properties": { "visible": { "type": "boolean" } },
+        "required": ["visible"]
+      },
       "RedeemedCodeRequest": {
         "properties": { "code": { "type": "string" }, "redeemed": { "type": "boolean" } },
         "required": ["code", "redeemed"]
@@ -1452,8 +1598,7 @@
           "epic_android": { "type": "boolean" },
           "epic_ios": { "type": "boolean" },
           "microsoft_dlcs": { "type": "boolean" },
-          "login_minutes": { "type": "integer", "format": "int32", "maximum": 120, "minimum": 3 },
-          "login_messages": { "type": "boolean" }
+          "login_minutes": { "type": "integer", "format": "int32", "maximum": 120, "minimum": 3 }
         },
         "required": [
           "daily_at",
@@ -1461,7 +1606,6 @@
           "epic_dlcs",
           "epic_ios",
           "interval_hours",
-          "login_messages",
           "login_minutes",
           "microsoft_dlcs",
           "search_on_start",
@@ -1517,6 +1661,9 @@
           "drops_order": {
             "anyOf": [{ "$ref": "#/components/schemas/DropsOrder" }, { "type": "null" }]
           },
+          "kick_settings": {
+            "anyOf": [{ "$ref": "#/components/schemas/KickSettings" }, { "type": "null" }]
+          },
           "drops_only": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
           "waits_for_drops": { "type": "boolean" },
           "retry_at": {
@@ -1565,6 +1712,7 @@
           "has_web_ui",
           "id",
           "kick_login",
+          "kick_settings",
           "last_error",
           "last_started_at",
           "last_stopped_at",
@@ -1605,6 +1753,14 @@
         },
         "required": ["code", "expires_at", "signed_in", "token_failed", "url"]
       },
+      "KickSettings": {
+        "properties": {
+          "unlinked_campaigns": { "$ref": "#/components/schemas/UnlinkedCampaigns" },
+          "skip_subscriptions": { "type": "boolean" },
+          "claim_challenges": { "type": "boolean" }
+        },
+        "required": ["claim_challenges", "skip_subscriptions", "unlinked_campaigns"]
+      },
       "LoginState": {
         "type": "string",
         "enum": ["waiting", "captcha", "signed_in", "missed", "not_needed"]
@@ -1612,6 +1768,7 @@
       "PointsSettings": {
         "properties": {
           "priority": { "$ref": "#/components/schemas/StreamerPriority" },
+          "subscribed_first": { "type": "boolean" },
           "claim_drops": { "type": "boolean" },
           "follow_raids": { "type": "boolean" },
           "join_chat": { "type": "boolean" },
@@ -1649,7 +1806,8 @@
           "follow_raids",
           "join_chat",
           "predictions",
-          "priority"
+          "priority",
+          "subscribed_first"
         ]
       },
       "SteamSettings": {
@@ -1658,14 +1816,22 @@
           "skip_refundable": { "type": "boolean" },
           "skip_unplayed": { "type": "boolean" },
           "show_online": { "type": "boolean" },
-          "cards_at_once": { "type": "boolean" }
+          "cards_at_once": { "type": "boolean" },
+          "claim_games": { "type": "boolean" },
+          "claim_extras": { "type": "boolean" },
+          "status_text": {
+            "anyOf": [{ "type": "string", "pattern": "[^{}\\p{Cntrl}]{1,60}" }, { "type": "null" }]
+          }
         },
         "required": [
           "cards_at_once",
+          "claim_extras",
+          "claim_games",
           "farming_order",
           "show_online",
           "skip_refundable",
-          "skip_unplayed"
+          "skip_unplayed",
+          "status_text"
         ]
       },
       "SteamState": {
@@ -1699,6 +1865,7 @@
         "type": "string",
         "enum": ["list_order", "fewest_points", "most_points"]
       },
+      "UnlinkedCampaigns": { "type": "string", "enum": ["include", "last", "skip"] },
       "SettingsDto": {
         "properties": {
           "max_bots_per_user": {
@@ -1758,6 +1925,20 @@
         },
         "required": ["auth", "endpoint", "language", "public_key"]
       },
+      "NotificationChoice": {
+        "properties": {
+          "muted": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationKind" },
+            "uniqueItems": true
+          }
+        },
+        "required": ["muted"]
+      },
+      "NotificationKind": {
+        "type": "string",
+        "enum": ["games", "drops", "codes", "logins", "bots", "duels", "admin"]
+      },
       "DiscordWebhookRequest": {
         "properties": {
           "url": {
@@ -1797,6 +1978,156 @@
       "OpenLoginRequest": {
         "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },
         "required": ["store"]
+      },
+      "GuessRequest": {
+        "properties": {
+          "day": { "type": "string", "format": "date" },
+          "guess": { "type": "string" }
+        },
+        "required": ["day", "guess"]
+      },
+      "LockGuess": {
+        "properties": {
+          "guess": { "type": "string" },
+          "placed": { "type": "integer", "format": "int32" },
+          "misplaced": { "type": "integer", "format": "int32" }
+        },
+        "required": ["guess", "misplaced", "placed"]
+      },
+      "LockResponse": {
+        "properties": {
+          "day": { "type": "string", "format": "date" },
+          "status": { "$ref": "#/components/schemas/LockStatus" },
+          "guesses": { "type": "array", "items": { "$ref": "#/components/schemas/LockGuess" } },
+          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "others": { "type": "array", "items": { "$ref": "#/components/schemas/LockScore" } }
+        },
+        "required": ["code", "day", "guesses", "others", "status"]
+      },
+      "LockScore": {
+        "properties": {
+          "username": { "type": "string" },
+          "guesses": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] }
+        },
+        "required": ["guesses", "username"]
+      },
+      "LockStatus": { "type": "string", "enum": ["playing", "solved", "failed"] },
+      "DuelRequest": {
+        "properties": {
+          "game": { "$ref": "#/components/schemas/Game" },
+          "opponent_id": { "type": "string" }
+        },
+        "required": ["game", "opponent_id"]
+      },
+      "Game": { "type": "string", "enum": ["hunt", "heist"] },
+      "DuelResponse": {
+        "properties": {
+          "id": { "type": "string" },
+          "game": { "$ref": "#/components/schemas/Game" },
+          "status": { "$ref": "#/components/schemas/DuelStatus" },
+          "opponent": { "$ref": "#/components/schemas/Player" },
+          "my_turn": { "type": "boolean" },
+          "started": { "type": "boolean" },
+          "result": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/DuelResult" }] },
+              { "type": "null" }
+            ]
+          },
+          "changed_at": { "type": "string", "format": "date-time" },
+          "hunt": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/HuntResponse" }] },
+              { "type": "null" }
+            ]
+          },
+          "heist": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/HeistResponse" }] },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "changed_at",
+          "game",
+          "heist",
+          "hunt",
+          "id",
+          "my_turn",
+          "opponent",
+          "result",
+          "started",
+          "status"
+        ]
+      },
+      "DuelResult": { "type": "string", "enum": ["won", "lost", "draw"] },
+      "DuelStatus": { "type": "string", "enum": ["open", "finished", "cancelled"] },
+      "EarlierHeist": {
+        "properties": {
+          "values": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "bots": { "type": "array", "items": { "type": "integer", "format": "int32" } }
+        },
+        "required": ["bots", "values"]
+      },
+      "HeistResponse": {
+        "properties": {
+          "values": { "type": "array", "items": { "type": "integer", "format": "int32" } },
+          "mine": {
+            "anyOf": [
+              { "type": "array", "items": { "type": "integer", "format": "int32" } },
+              { "type": "null" }
+            ]
+          },
+          "theirs": {
+            "anyOf": [
+              { "type": "array", "items": { "type": "integer", "format": "int32" } },
+              { "type": "null" }
+            ]
+          },
+          "opponent_ready": { "type": "boolean" },
+          "earlier": { "type": "array", "items": { "$ref": "#/components/schemas/EarlierHeist" } }
+        },
+        "required": ["earlier", "mine", "opponent_ready", "theirs", "values"]
+      },
+      "HuntResponse": {
+        "properties": {
+          "open": { "type": "array", "items": { "$ref": "#/components/schemas/OpenCell" } },
+          "my_chests": { "type": "integer", "format": "int32" },
+          "their_chests": { "type": "integer", "format": "int32" },
+          "last_cell": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
+          "hidden": { "type": "array", "items": { "type": "integer", "format": "int32" } }
+        },
+        "required": ["hidden", "last_cell", "my_chests", "open", "their_chests"]
+      },
+      "OpenCell": {
+        "properties": {
+          "cell": { "type": "integer", "format": "int32" },
+          "mine": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+          "clue": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] }
+        },
+        "required": ["cell", "clue", "mine"]
+      },
+      "Player": {
+        "properties": { "id": { "type": "string" }, "username": { "type": "string" } },
+        "required": ["id", "username"]
+      },
+      "DigRequest": {
+        "properties": {
+          "cell": { "type": "integer", "format": "int32", "maximum": 48, "minimum": 0 }
+        },
+        "required": ["cell"]
+      },
+      "HeistRequest": {
+        "properties": {
+          "bots": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int32" },
+            "maxItems": 5,
+            "minItems": 5
+          }
+        },
+        "required": ["bots"]
       },
       "GenerateCodeRequest": {
         "properties": {
@@ -1899,6 +2230,7 @@
           "created_at": { "type": "string", "format": "date-time" },
           "max_invite_codes": { "type": "integer", "format": "int32" },
           "notifications_enabled": { "type": "boolean" },
+          "on_leaderboard": { "type": "boolean" },
           "max_bots": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
           "own_max_bots": {
             "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
@@ -1915,6 +2247,7 @@
           "max_bots",
           "max_invite_codes",
           "notifications_enabled",
+          "on_leaderboard",
           "own_max_bots",
           "permissions",
           "role",
@@ -1993,7 +2326,8 @@
           "drops_only": { "type": "boolean" },
           "points_settings": { "$ref": "#/components/schemas/PointsSettings" },
           "claim_settings": { "$ref": "#/components/schemas/ClaimSettings" },
-          "steam_settings": { "$ref": "#/components/schemas/SteamSettings" }
+          "steam_settings": { "$ref": "#/components/schemas/SteamSettings" },
+          "kick_settings": { "$ref": "#/components/schemas/KickSettings" }
         }
       },
       "UpdateRoleRequest": {
@@ -2106,9 +2440,10 @@
           "online": { "type": "boolean" },
           "points": { "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }] },
           "today": { "type": "integer", "format": "int64" },
-          "last_seven_days": { "type": "integer", "format": "int64" }
+          "last_seven_days": { "type": "integer", "format": "int64" },
+          "days": { "type": "array", "items": { "type": "integer", "format": "int64" } }
         },
-        "required": ["last_seven_days", "name", "online", "points", "today"]
+        "required": ["days", "last_seven_days", "name", "online", "points", "today"]
       },
       "FreeGame": {
         "properties": {
@@ -2170,6 +2505,14 @@
           "url": { "type": "string" }
         },
         "required": ["ends_on", "kind", "platforms", "title", "url", "worth"]
+      },
+      "GiveawayKind": { "type": "string", "enum": ["game", "extra"] },
+      "GamesResponse": {
+        "properties": {
+          "duels": { "type": "array", "items": { "$ref": "#/components/schemas/DuelResponse" } },
+          "players": { "type": "array", "items": { "$ref": "#/components/schemas/Player" } }
+        },
+        "required": ["duels", "players"]
       },
       "EpicGame": {
         "properties": {
@@ -2380,21 +2723,6 @@
       "PushEndpointRequest": {
         "properties": { "endpoint": { "type": "string" } },
         "required": ["endpoint"]
-      },
-      "GiveawayKind": { "type": "string", "enum": ["game", "extra"] },
-      "NotificationKind": {
-        "type": "string",
-        "enum": ["games", "drops", "codes", "logins", "bots", "admin"]
-      },
-      "NotificationChoice": {
-        "properties": {
-          "muted": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NotificationKind" },
-            "uniqueItems": true
-          }
-        },
-        "required": ["muted"]
       }
     },
     "securitySchemes": {

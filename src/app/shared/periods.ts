@@ -45,3 +45,27 @@ export const recentMonths = (times: string[]): Bar[] =>
 /** A day without a time, e.g. 2026-01-31. */
 export const formatDay = (day: string): string =>
   new Date(day).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+export interface CalendarDay {
+  /** E.g. 2026-01-31 */
+  day: string;
+  count: number;
+}
+
+const DAYS_PER_WEEK = 7;
+
+/** Every day of the last weeks until today, from a Monday on, with how many of the times it has. */
+export function calendarOf(times: string[], weeks: number, now = new Date()): CalendarDay[] {
+  const dayOf = (date: Date) =>
+    [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map((part) => String(part).padStart(2, '0'))
+      .join('-');
+  const counts = new Map(countBy(times.map((time) => dayOf(new Date(time)))));
+  const sinceMonday = (now.getDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
+  const length = (weeks - 1) * DAYS_PER_WEEK + sinceMonday + 1;
+  return Array.from({ length }, (_, index) => {
+    // By the calendar, because days with a change of the clock are longer or shorter.
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - length + 1 + index);
+    return { day: dayOf(date), count: counts.get(dayOf(date)) ?? 0 };
+  });
+}

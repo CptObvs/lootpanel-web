@@ -15,6 +15,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { isActive, isBroken, needsAttention } from '../../shared/attention';
 import { EpicOffers } from '../../shared/components/epic-offers';
 import { DropsSummary } from '../../shared/components/drops-summary';
+import { GameList } from '../../shared/components/game-list';
 import { GamesSummary } from '../../shared/components/games-summary';
 import { PointsSummary } from '../../shared/components/points-summary';
 import { ErrorView } from '../../shared/components/error-view';
@@ -43,6 +44,7 @@ import { DropsResults } from './components/drops-results';
 import { GamesResults } from './components/games-results';
 import { InstanceTitle } from './components/instance-title';
 import { KickGames } from './components/kick-games';
+import { KickSettingsForm } from './components/kick-settings';
 import { PointsResults } from './components/points-results';
 import { PointsSettingsForm } from './components/points-settings';
 import { SteamGames } from './components/steam-games';
@@ -68,6 +70,8 @@ import { StoresSetting } from './components/stores-setting';
     InstanceTitle,
     InstanceUsage,
     KickGames,
+    KickSettingsForm,
+    GameList,
     LoadingView,
     PointsResults,
     PointsSettingsForm,
@@ -116,7 +120,7 @@ export class InstanceDetailComponent {
     );
   });
   protected readonly loot = injectFreeGames(
-    computed(() => (this.info().hasStoreLogins ? [this.id()] : [])),
+    computed(() => (this.info().hasStoreLogins || this.info().hasSteamCards ? [this.id()] : [])),
   );
   protected readonly name = computed(() => {
     const instance = this.instance();

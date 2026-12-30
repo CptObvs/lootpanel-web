@@ -361,6 +361,22 @@
     @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-150 pointer-coarse:h-11;
   }
 
+  /* A key without a text, in the games. Gold would shout from 49 of them. */
+  .dig-closed {
+    --edge: color-mix(in oklab, var(--color-line-strong) 45%, var(--color-surface));
+    @apply border bg-surface transition-colors duration-150;
+    border-color: var(--edge);
+    box-shadow: 0 2px 0 var(--edge);
+
+    &:not([aria-disabled='true'], :disabled) {
+      @apply hover:border-brand hover:bg-brand/15 active:translate-y-px;
+    }
+
+    &:disabled {
+      @apply opacity-50;
+    }
+  }
+
   /* A button that only shows an icon. */
   .button-icon {
     @apply w-9 shrink-0 px-0 pointer-coarse:w-11;

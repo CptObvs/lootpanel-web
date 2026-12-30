@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { PushService } from '../core/push.service';
 import { AccountRequestsService } from '../shared/account-requests.service';
 import { APP_NAME } from '../shared/app-name';
 import { needsAttention } from '../shared/attention';
 import { Chat } from '../shared/chat';
+import { Duels } from '../shared/duels';
 import { CodesService } from '../shared/codes.service';
 import { Button } from '../shared/components/button';
 import { Glyph } from '../shared/components/glyph';
@@ -23,7 +25,7 @@ const REQUESTS_REFRESH_MS = 300_000;
 @Component({
   selector: 'app-layout',
   imports: [Button, Glyph, Icon, InviteCodes, RouterLink, RouterLinkActive, RouterOutlet, Sprite],
-  providers: [Chat, InstanceList],
+  providers: [Chat, Duels, InstanceList],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
@@ -35,11 +37,11 @@ export class LayoutComponent {
   private readonly requests = inject(AccountRequestsService);
   private readonly list = inject(InstanceList);
   private readonly chat = inject(Chat);
+  private readonly duels = inject(Duels);
+  protected readonly push = inject(PushService);
 
   protected readonly t = t;
   protected readonly appName = APP_NAME;
-  /** Unread messages are nothing to do, so they are not gold. */
-  protected readonly chatPath = COMMUNITY_PATH;
   protected readonly navigation = computed(() =>
     NAVIGATION.filter((item) => !item.permission || this.auth.can(item.permission)).map((item) => ({
       ...item,
@@ -48,11 +50,12 @@ export class LayoutComponent {
   );
 
   constructor() {
+    this.push.refresh();
     pollWhileVisible(this.requests.requests, REQUESTS_REFRESH_MS);
   }
 
-  /** What waits for the user on a page. */
-  private hint(path: string): { count: number; text: string } | null {
+  /** What waits for the user on a page. Unread messages are nothing to do, so they are calm, not gold. */
+  private hint(path: string): { count: number; text: string; calm?: boolean } | null {
     if (path === ADMIN_PATH) {
       const updates = this.updates.available();
       const requests = this.requests.count();
@@ -67,8 +70,10 @@ export class LayoutComponent {
       return { count, text: t().nav.needAttention(count) };
     }
     if (path === COMMUNITY_PATH) {
+      const turns = this.duels.waiting();
+      if (turns > 0) return { count: turns, text: t().nav.turns(turns) };
       const count = this.chat.unread();
-      return { count, text: t().nav.unread(count) };
+      return { count, text: t().nav.unread(count), calm: true };
     }
     return null;
   }

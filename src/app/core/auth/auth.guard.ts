@@ -29,6 +29,6 @@ export const adminGuard: CanActivateFn = () => {
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.isLoggedIn()) return router.createUrlTree(['/bots']);
+  if (auth.isLoggedIn()) return router.createUrlTree(['/']);
   return true;
 };

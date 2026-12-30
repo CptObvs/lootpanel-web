@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { apply, form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { AuthService } from '../../core/auth/auth.service';
 import { newPasswordSchema, passwordRule } from '../../core/auth/password-rules';
@@ -11,10 +12,9 @@ import { InviteCodes } from '../../shared/components/invite-codes';
 import { Preferences } from '../../shared/components/preferences';
 import { t } from '../../shared/i18n/i18n';
 import { PageHeader } from '../../shared/components/page-header';
+import { START_PAGES, setStartPage, startPage } from '../../shared/start-page';
 import { NameSettings } from './components/name-settings';
-import { NotificationKinds } from './components/notification-kinds';
-import { NotificationSettings } from './components/notification-settings';
-import { PushSettings } from './components/push-settings';
+import { VisibilitySetting } from './components/visibility-setting';
 
 const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
@@ -29,16 +29,18 @@ const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: ''
     Icon,
     InviteCodes,
     NameSettings,
-    NotificationKinds,
-    NotificationSettings,
     PageHeader,
     Preferences,
-    PushSettings,
+    RouterLink,
+    VisibilitySetting,
   ],
   templateUrl: './settings.component.html',
 })
 export class SettingsComponent {
   protected readonly t = t;
+  protected readonly startPages = START_PAGES;
+  protected readonly startPage = startPage;
+  protected readonly setStartPage = setStartPage;
   protected readonly auth = inject(AuthService);
   protected readonly codes = inject(CodesService);
   protected readonly passwordFields = computed(

@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { Chat } from '../../shared/chat';
+import { Duels } from '../../shared/duels';
 import { InstancesService } from '../../shared/instances.service';
 import { CommunityComponent } from './community.component';
 
@@ -22,12 +24,15 @@ describe('CommunityComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         Chat,
+        Duels,
+        provideRouter([]),
         {
           provide: InstancesService,
           useValue: {
             events$: EMPTY,
             leaderboard: async () => entries,
             chest: async () => ({ xp: null, streak: 0 }),
+            games: async () => ({ duels: [], players: [] }),
             chatMessages: async () => [],
           },
         },

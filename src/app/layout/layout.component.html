@@ -26,7 +26,7 @@
             <span
               class="min-w-5 rounded px-1.5 text-center text-xs leading-5 font-bold tabular-nums max-md:absolute max-md:top-0 max-md:left-1/2 max-md:ml-2.5 md:ml-auto"
               [class]="
-                item.path === chatPath
+                item.hint!.calm
                   ? 'bg-raised text-ink inset-ring inset-ring-line-strong'
                   : 'bg-accent text-on-accent'
               "
@@ -40,8 +40,25 @@
     </nav>
 
     <div
-      class="flex min-w-0 items-center gap-1 md:mt-auto md:flex-col md:items-stretch md:gap-2 md:border-t md:border-line md:pt-3"
+      class="flex min-w-0 items-center gap-1 max-md:flex-row-reverse md:mt-auto md:flex-col md:items-stretch md:gap-2 md:border-t md:border-line md:pt-3"
     >
+      <a
+        routerLink="/notifications"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        #bell="routerLinkActive"
+        class="flex h-9 shrink-0 items-center gap-3 rounded-md text-sm font-semibold transition-colors duration-150 hover:text-ink max-md:w-9 max-md:justify-center md:px-3 pointer-coarse:h-11 max-md:pointer-coarse:w-11"
+        [class]="bell.isActive ? 'bg-raised text-ink' : 'text-muted'"
+      >
+        <app-icon class="size-5" [name]="push.state() === 'on' ? 'bell' : 'bell-off'" />
+        <span class="max-md:sr-only">{{ t().nav.notifications }}</span>
+        @if (push.state(); as state) {
+          <span class="sr-only">{{ state === 'on' ? t().settings.on : t().settings.off }}</span>
+          @if (state === 'on') {
+            <i class="ml-auto size-2 rounded-full bg-good max-md:hidden" aria-hidden="true"></i>
+          }
+        }
+      </a>
       @if (codes.canInvite()) {
         <details class="group mb-1 max-md:hidden" (toggle)="invites.set(details.open)" #details>
           <summary

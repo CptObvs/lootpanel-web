@@ -1,8 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { MoreOptions } from '../../../shared/components/more-options';
 import { SavedValue } from '../../../shared/components/saved-value';
+import { SwitchRow } from '../../../shared/components/switch-row';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { Instance, SteamSettings } from '../../../shared/miner-types';
+import { countChanged } from '../../../shared/settings-changes';
 
 const ORDERS: SteamSettings['farming_order'][] = [
   'most_cards',
@@ -10,12 +13,15 @@ const ORDERS: SteamSettings['farming_order'][] = [
   'most_played',
   'least_played',
 ];
-const SWITCHES = ['skip_refundable', 'skip_unplayed', 'show_online', 'cards_at_once'] as const;
+const CARDS = ['skip_refundable', 'skip_unplayed'] as const;
+const FREE = ['claim_games', 'claim_extras'] as const;
+const MORE = ['show_online', 'cards_at_once'] as const;
+const MORE_DEFAULTS = { show_online: false, cards_at_once: false, status_text: null };
 
 /** How a Steam bot collects its cards. Every change is saved at once. */
 @Component({
   selector: 'app-steam-settings',
-  imports: [SavedValue],
+  imports: [MoreOptions, SavedValue, SwitchRow],
   host: { class: 'block space-y-4 text-sm' },
   template: `
     <h2 class="panel-title">{{ t().options.title }}</h2>
@@ -34,35 +40,70 @@ const SWITCHES = ['skip_refundable', 'skip_unplayed', 'show_online', 'cards_at_o
         }
       </select>
     </div>
-    @for (name of switches; track name) {
-      <label class="flex cursor-pointer items-center justify-between gap-4">
-        <span>
-          <span class="font-medium">{{ t().steam.options[name].label }}</span>
-          <span class="block text-xs text-muted">{{ t().steam.options[name].hint }}</span>
-        </span>
-        <input
-          #box
-          type="checkbox"
-          class="switch"
-          role="switch"
-          [savedValue]="settings()[name]"
-          [disabled]="saving()"
-          (change)="toggle(name, box.checked)"
-        />
-      </label>
+    @for (name of cards; track name) {
+      <app-switch-row
+        [text]="t().steam.options[name]"
+        [value]="settings()[name]"
+        [disabled]="saving()"
+        (changed)="toggle(name, $event)"
+      />
     }
+    <div class="space-y-4 border-t border-line pt-4">
+      <h3 class="font-semibold">{{ t().steam.free }}</h3>
+      @for (name of free; track name) {
+        <app-switch-row
+          [text]="t().steam.options[name]"
+          [value]="settings()[name]"
+          [disabled]="saving()"
+          (changed)="toggle(name, $event)"
+        />
+      }
+    </div>
+    <app-more-options [changed]="changed()">
+      @for (name of more; track name) {
+        <app-switch-row
+          [text]="t().steam.options[name]"
+          [value]="settings()[name]"
+          [disabled]="saving()"
+          (changed)="toggle(name, $event)"
+        />
+      }
+      <div>
+        <label for="status-text" class="field-label">{{ t().steam.statusText }}</label>
+        <input
+          #text
+          id="status-text"
+          type="text"
+          class="field"
+          autocomplete="off"
+          maxlength="60"
+          [placeholder]="t().steam.statusExample"
+          [savedValue]="settings().status_text ?? ''"
+          [disabled]="saving()"
+          (change)="save({ status_text: withoutBraces(text.value) || null })"
+        />
+        <p class="mt-1 text-xs text-muted">{{ t().steam.statusHint }}</p>
+      </div>
+    </app-more-options>
   `,
 })
 export class SteamSettingsForm {
   protected readonly t = t;
   protected readonly orders = ORDERS;
-  protected readonly switches = SWITCHES;
+  protected readonly cards = CARDS;
+  protected readonly free = FREE;
+  protected readonly more = MORE;
   private readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
   readonly settings = input.required<SteamSettings>();
   protected readonly saving = computed(() => this.list.isBusy(this.instance().id));
 
-  protected toggle(name: (typeof SWITCHES)[number], isOn: boolean): void {
+  protected readonly changed = computed(() => countChanged(this.settings(), MORE_DEFAULTS));
+
+  /** ArchiSteamFarm would replace them. */
+  protected readonly withoutBraces = (text: string) => text.replace(/[{}]/g, '').trim();
+
+  protected toggle(name: keyof SteamSettings, isOn: boolean): void {
     this.save({ [name]: isOn });
   }
 

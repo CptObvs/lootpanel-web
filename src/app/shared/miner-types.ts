@@ -14,6 +14,7 @@ export type ClaimSettings = components['schemas']['ClaimSettings'];
 export type FoundGame = FreeGame & { instance_id: string };
 export type KickLogin = components['schemas']['KickLogin'];
 export type SteamSettings = components['schemas']['SteamSettings'];
+export type KickSettings = components['schemas']['KickSettings'];
 export type SteamGame = components['schemas']['SteamGame'];
 export type LoginState = components['schemas']['LoginState'];
 export type FreeGames = components['schemas']['FreeGamesResponse'];

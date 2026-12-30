@@ -1,6 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { BarChart } from '../../../shared/components/bar-chart';
 import { Button } from '../../../shared/components/button';
+import { DropCalendar } from '../../../shared/components/drop-calendar';
 import { KeyFigures } from '../../../shared/components/key-figures';
 import { Ranking } from '../../../shared/components/ranking';
 import { Sprite } from '../../../shared/components/sprite';
@@ -8,7 +8,7 @@ import { formatDate } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import type { Instance } from '../../../shared/miner-types';
 import { formatNumber } from '../../../shared/numbers';
-import { countBy, countSince, recentMonths } from '../../../shared/periods';
+import { countBy, countSince } from '../../../shared/periods';
 import { injectDrops } from '../../../shared/results';
 import { SortHeader } from '../../../shared/components/sort-header';
 import { TableSort, timeOf } from '../../../shared/table-sort';
@@ -18,7 +18,7 @@ const INITIAL_COUNT = 10;
 /** The drops that a miner has claimed. */
 @Component({
   selector: 'app-drops-results',
-  imports: [BarChart, Button, KeyFigures, Ranking, SortHeader, Sprite],
+  imports: [Button, DropCalendar, KeyFigures, Ranking, SortHeader, Sprite],
   host: { class: 'block space-y-6 empty:hidden' },
   template: `
     @if (drops.error()) {
@@ -29,7 +29,7 @@ const INITIAL_COUNT = 10;
         <div class="report">
           <app-key-figures [figures]="figures()" />
           <div class="chart-row">
-            <app-bar-chart class="p-4" [title]="t().drops.perMonth" [bars]="months()" />
+            <app-drop-calendar class="p-4" [times]="times()" />
             <app-ranking class="p-4" [title]="t().drops.perGame" [rows]="games()" />
           </div>
         </div>
@@ -96,8 +96,7 @@ export class DropsResults {
     const sorted = this.sort.apply(this.all());
     return this.showsAll() ? sorted : sorted.slice(0, INITIAL_COUNT);
   });
-  private readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
-  protected readonly months = computed(() => recentMonths(this.times()));
+  protected readonly times = computed(() => this.all().map(({ claimed_at }) => claimed_at));
   protected readonly games = computed(() =>
     // Some bots do not know the game.
     countBy(this.all().flatMap(({ game }) => game || [])).map(([label, value]) => ({

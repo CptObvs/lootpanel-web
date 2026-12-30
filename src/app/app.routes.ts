@@ -2,11 +2,12 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guard';
 import type { PageName } from './core/page-title';
 import { t } from './shared/i18n/i18n';
+import { startPage } from './shared/start-page';
 
 const named = (pageName: PageName) => ({ pageName });
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'bots', pathMatch: 'full' },
+  { path: '', redirectTo: () => startPage(), pathMatch: 'full' },
   {
     path: 'login',
     data: named(() => t().auth.login),
@@ -56,6 +57,20 @@ export const routes: Routes = [
         data: named(() => t().nav.community),
         loadComponent: () =>
           import('./features/community/community.component').then((m) => m.CommunityComponent),
+      },
+      {
+        path: 'community/games',
+        data: named(() => t().play.title),
+        loadComponent: () =>
+          import('./features/games/games.component').then((m) => m.GamesComponent),
+      },
+      {
+        path: 'notifications',
+        data: named(() => t().nav.notifications),
+        loadComponent: () =>
+          import('./features/notifications/notifications.component').then(
+            (m) => m.NotificationsComponent,
+          ),
       },
       { path: 'admin', redirectTo: 'admin/overview', pathMatch: 'full' },
       {

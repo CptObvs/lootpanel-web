@@ -13,6 +13,8 @@ export interface LastingResource<T> {
   /** Why the latest load failed, otherwise empty. */
   readonly error: Signal<string>;
   readonly isLoading: Signal<boolean>;
+  /** For an answer that already contains the new state. */
+  set(value: T): void;
   reload(): void;
 }
 
@@ -40,6 +42,7 @@ export function lastingResource<T, R>(options: {
     value: source.value.asReadonly(),
     error: error.asReadonly(),
     isLoading: source.isLoading,
+    set: (value) => source.set(value),
     reload: () =>
       untracked(() => {
         // Drop a running load: its answer may be outdated, and reload() would do nothing.

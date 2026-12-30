@@ -61,7 +61,7 @@ export class RegisterComponent {
         return;
       }
       await this.auth.register(username, password, registrationCode);
-      await this.router.navigate(['/bots']);
+      await this.router.navigate(['/']);
     } catch (error) {
       this.error.set((error as Error).message);
     }

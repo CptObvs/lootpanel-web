@@ -14,9 +14,28 @@
       <app-invite-codes />
     </section>
   }
-  <app-push-settings class="block p-4" />
-  <app-notification-settings class="block p-4" />
-  <app-notification-kinds class="p-4" />
+  <section class="flex flex-wrap items-center justify-between gap-3 p-4">
+    <h2 class="panel-title">{{ t().preferences.startPage }}</h2>
+    <div class="segments" role="group" [attr.aria-label]="t().preferences.startPage">
+      @for (option of startPages; track option) {
+        <button
+          type="button"
+          [attr.aria-pressed]="startPage() === option"
+          (click)="setStartPage(option)"
+        >
+          {{ t().nav[option] }}
+        </button>
+      }
+    </div>
+  </section>
+  <app-visibility-setting class="block p-4" />
+  <a
+    routerLink="/notifications"
+    class="flex min-h-14 items-center justify-between gap-3 p-4 hover:text-brand"
+  >
+    <span class="panel-title text-inherit">{{ t().nav.notifications }}</span>
+    <app-icon name="chevron-right" class="text-muted" />
+  </a>
 
   <app-folded-panel [title]="t().settings.name">
     <app-name-settings />

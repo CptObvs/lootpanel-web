@@ -10,10 +10,11 @@ import {
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { Button } from '../../../shared/components/button';
 import { Icon } from '../../../shared/components/icon';
+import { Sparkline } from '../../../shared/components/sparkline';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { Instance, PointsSettings, StreamerPoints } from '../../../shared/miner-types';
-import { formatChange, formatNumber } from '../../../shared/numbers';
+import { formatChange, formatNumber, sum } from '../../../shared/numbers';
 import { addTwitchNames, invalidTwitchName, parseTwitchNames } from '../../../shared/twitch-names';
 import { SavedValue } from '../../../shared/components/saved-value';
 
@@ -27,7 +28,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
 /** Whom a points miner watches, and in which order. Every change is saved at once. */
 @Component({
   selector: 'app-streamer-list',
-  imports: [Button, FormField, FormRoot, Icon, SavedValue],
+  imports: [Button, FormField, FormRoot, Icon, SavedValue, Sparkline],
   host: { class: 'panel block overflow-hidden' },
   template: `
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4">
@@ -65,6 +66,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
             <th scope="col" class="number">{{ t().twitch.points }}</th>
             <th scope="col" class="number">{{ t().results.todayTitle }}</th>
             <th scope="col" class="number">{{ t().results.sevenDays }}</th>
+            <th scope="col" class="max-lg:hidden">{{ t().results.thirtyDays }}</th>
             <th scope="col">
               <span class="sr-only">{{ t().common.actions }}</span>
             </th>
@@ -114,6 +116,10 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
               </td>
               <td class="number max-md:hidden">
                 {{ formatChange(streamer.last_seven_days) }}
+              </td>
+              <td class="w-32 max-lg:hidden">
+                <app-sparkline class="h-5 w-28" [changes]="streamer.days" />
+                <span class="sr-only">{{ formatChange(sum(streamer.days)) }}</span>
               </td>
               <td
                 class="w-px whitespace-nowrap max-md:absolute max-md:inset-y-0 max-md:gap-0 max-md:right-0 max-md:w-auto md:py-0.5"
@@ -177,6 +183,7 @@ const MAX_COLLAPSED = SHOWN_COLLAPSED + 1;
 export class StreamerList {
   protected readonly t = t;
   protected readonly formatNumber = formatNumber;
+  protected readonly sum = sum;
   protected readonly formatChange = formatChange;
   protected readonly priorities = PRIORITIES;
   protected readonly list = inject(InstanceList);

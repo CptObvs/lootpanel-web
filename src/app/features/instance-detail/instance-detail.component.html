@@ -168,6 +168,14 @@
       }
       @if (type.hasSteamCards) {
         <app-steam-games [instance]="instance" />
+        @if (loot.games().length > 0) {
+          <app-game-list
+            class="mt-6"
+            [games]="loot.games()"
+            [error]="loot.error()"
+            (changed)="loot.reload()"
+          />
+        }
       }
       @if (type.hasStoreLogins) {
         <app-epic-offers class="mb-6" />
@@ -193,7 +201,12 @@
           />
         }
         @if (type.hasKickGames) {
-          <app-kick-games class="panel p-4 sm:p-5" [instance]="instance" />
+          <div class="panel space-y-4 p-4 sm:p-5">
+            <app-kick-games [instance]="instance" />
+            @if (instance.kick_settings; as settings) {
+              <app-kick-settings [instance]="instance" [settings]="settings" />
+            }
+          </div>
         }
         @if (instance.steam_settings; as settings) {
           <app-steam-settings

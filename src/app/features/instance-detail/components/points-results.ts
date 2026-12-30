@@ -60,7 +60,14 @@ export class PointsResults {
     const known = new Map(this.points.value()?.streamers.map((entry) => [entry.name, entry]));
     return this.instance().streamers.map(
       (name): StreamerPoints =>
-        known.get(name) ?? { name, online: false, points: null, today: 0, last_seven_days: 0 },
+        known.get(name) ?? {
+          name,
+          online: false,
+          points: null,
+          today: 0,
+          last_seven_days: 0,
+          days: [],
+        },
     );
   });
   protected readonly days = computed(() => sinceFirstValue(pointsByDay(this.points.value())));

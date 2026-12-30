@@ -35,6 +35,7 @@ export class GameCharts {
       label: storeName(store),
       value,
       store,
+      open: filterGames(this.games(), 'open').filter((game) => game.store === store).length,
     })),
   );
 }

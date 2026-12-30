@@ -4,9 +4,9 @@ import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
 import type { ClaimSettings, Instance } from '../../../shared/miner-types';
 import { SavedValue } from '../../../shared/components/saved-value';
+import { SwitchRow } from '../../../shared/components/switch-row';
 
 const INTERVALS = [6, 12, HOURS_PER_DAY, 48, 72, 168];
-const SWITCHES = ['search_on_start', 'login_messages'] as const;
 const LOGIN_MINUTES = [5, 15, 30, 60, 120];
 /** Not an interval, but a time of the day. */
 const DAILY = 'daily';
@@ -16,7 +16,7 @@ const DEFAULT_TIME = '18:00';
 /** When a bot looks for games and how it asks for logins. Every change is saved at once. */
 @Component({
   selector: 'app-claim-settings',
-  imports: [SavedValue],
+  imports: [SavedValue, SwitchRow],
   host: { class: 'block space-y-4 text-sm' },
   template: `
     <h2 class="panel-title">{{ t().options.schedule }}</h2>
@@ -58,25 +58,12 @@ const DEFAULT_TIME = '18:00';
         }
       </div>
     </div>
-    @for (name of switches; track name) {
-      <label class="flex cursor-pointer items-center justify-between gap-4">
-        <span>
-          <span class="font-medium">{{ t().options[name].label }}</span>
-          @if (t().options[name].hint; as hint) {
-            <span class="block text-xs text-muted">{{ hint }}</span>
-          }
-        </span>
-        <input
-          #box
-          type="checkbox"
-          class="switch"
-          role="switch"
-          [savedValue]="settings()[name]"
-          [disabled]="saving()"
-          (change)="toggle(name, box.checked)"
-        />
-      </label>
-    }
+    <app-switch-row
+      [text]="t().options.search_on_start"
+      [value]="settings().search_on_start"
+      [disabled]="saving()"
+      (changed)="save({ search_on_start: $event })"
+    />
     <div>
       <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
       <select
@@ -99,7 +86,6 @@ const DEFAULT_TIME = '18:00';
 export class ClaimSettingsForm {
   protected readonly t = t;
   protected readonly daily = DAILY;
-  protected readonly switches = SWITCHES;
   protected readonly loginMinuteOptions = LOGIN_MINUTES;
   private readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
@@ -124,10 +110,6 @@ export class ClaimSettingsForm {
       daily_at: isDaily ? DEFAULT_TIME : null,
       interval_hours: isDaily || !value ? null : +value,
     });
-  }
-
-  protected toggle(name: (typeof SWITCHES)[number], isOn: boolean): void {
-    this.save({ [name]: isOn });
   }
 
   protected save(changes: Partial<ClaimSettings>): void {

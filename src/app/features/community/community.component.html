@@ -1,4 +1,5 @@
-<app-page-header [title]="t().nav.community" />
+<app-page-header class="mb-4" [title]="t().nav.community" />
+<app-community-tabs />
 @if (entries.value(); as list) {
   <div class="grid items-start gap-5 min-[90rem]:grid-cols-[minmax(0,1fr)_21rem]">
     <div class="min-w-0 space-y-5">

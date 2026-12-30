@@ -13,3 +13,16 @@ export const sinceFirstValue = (bars: Bar[]): Bar[] =>
       ),
     ),
   );
+
+/** The corners of a line from 0 to 100 in both directions, for sums of these changes. Empty without any. */
+export function risingLine(changes: number[]): string {
+  if (changes.every((change) => change === 0)) return '';
+  let sum = 0;
+  const sums = [0, ...changes.map((change) => (sum += change))];
+  const min = Math.min(...sums);
+  const size = Math.max(...sums) - min;
+  return sums
+    .map((value, index) => [(index / changes.length) * 100, 100 - ((value - min) / size) * 100])
+    .map((corner) => corner.map((number) => +number.toFixed(1)).join())
+    .join(' ');
+}

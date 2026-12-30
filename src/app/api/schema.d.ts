@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  '/leaderboard/visibility': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateVisibility'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/redeemed-codes': {
     parameters: {
       query?: never;
@@ -63,6 +79,22 @@ export interface paths {
     put: operations['subscribeToPush'];
     post?: never;
     delete: operations['unsubscribeFromPush'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getNotifications'];
+    put: operations['chooseNotifications'];
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -286,6 +318,86 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['extendInstance'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/games/lock': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getLock'];
+    put?: never;
+    post: operations['guessLock'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/games/duels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['challenge'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/games/duels/{id}/give-up': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['giveUp'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/games/duels/{id}/dig': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['dig'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/games/duels/{id}/bots': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['sendBots'];
     delete?: never;
     options?: never;
     head?: never;
@@ -868,6 +980,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/games': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getGames_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/events': {
     parameters: {
       query?: never;
@@ -1204,26 +1332,13 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/account/notifications': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getNotifications'];
-    put: operations['chooseNotifications'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    VisibilityRequest: {
+      visible: boolean;
+    };
     RedeemedCodeRequest: {
       code: string;
       redeemed: boolean;
@@ -1245,7 +1360,6 @@ export interface components {
       microsoft_dlcs: boolean;
       /** Format: int32 */
       login_minutes: number;
-      login_messages: boolean;
     };
     /** @enum {string} */
     DropsOrder: 'ending_soonest' | 'lowest_availability';
@@ -1282,6 +1396,7 @@ export interface components {
       games: string[];
       skip_games: boolean | null;
       drops_order: components['schemas']['DropsOrder'] | null;
+      kick_settings: components['schemas']['KickSettings'] | null;
       drops_only: boolean | null;
       waits_for_drops: boolean;
       retry_at: string | null;
@@ -1308,10 +1423,16 @@ export interface components {
       expires_at: string | null;
       token_failed: boolean;
     };
+    KickSettings: {
+      unlinked_campaigns: components['schemas']['UnlinkedCampaigns'];
+      skip_subscriptions: boolean;
+      claim_challenges: boolean;
+    };
     /** @enum {string} */
     LoginState: 'waiting' | 'captcha' | 'signed_in' | 'missed' | 'not_needed';
     PointsSettings: {
       priority: components['schemas']['StreamerPriority'];
+      subscribed_first: boolean;
       claim_drops: boolean;
       follow_raids: boolean;
       join_chat: boolean;
@@ -1332,6 +1453,9 @@ export interface components {
       skip_unplayed: boolean;
       show_online: boolean;
       cards_at_once: boolean;
+      claim_games: boolean;
+      claim_extras: boolean;
+      status_text: string | null;
     };
     SteamState: {
       signed_in: boolean;
@@ -1350,6 +1474,8 @@ export interface components {
     };
     /** @enum {string} */
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
+    /** @enum {string} */
+    UnlinkedCampaigns: 'include' | 'last' | 'skip';
     SettingsDto: {
       /** Format: int32 */
       max_bots_per_user: number;
@@ -1371,6 +1497,11 @@ export interface components {
       auth: string;
       language: components['schemas']['PushLanguage'];
     };
+    NotificationChoice: {
+      muted: components['schemas']['NotificationKind'][];
+    };
+    /** @enum {string} */
+    NotificationKind: 'games' | 'drops' | 'codes' | 'logins' | 'bots' | 'duels' | 'admin';
     DiscordWebhookRequest: {
       url: string;
     };
@@ -1392,6 +1523,92 @@ export interface components {
     };
     OpenLoginRequest: {
       store: components['schemas']['GameStore'];
+    };
+    GuessRequest: {
+      /** Format: date */
+      day: string;
+      guess: string;
+    };
+    LockGuess: {
+      guess: string;
+      /** Format: int32 */
+      placed: number;
+      /** Format: int32 */
+      misplaced: number;
+    };
+    LockResponse: {
+      /** Format: date */
+      day: string;
+      status: components['schemas']['LockStatus'];
+      guesses: components['schemas']['LockGuess'][];
+      code: string | null;
+      others: components['schemas']['LockScore'][];
+    };
+    LockScore: {
+      username: string;
+      guesses: number | null;
+    };
+    /** @enum {string} */
+    LockStatus: 'playing' | 'solved' | 'failed';
+    DuelRequest: {
+      game: components['schemas']['Game'];
+      opponent_id: string;
+    };
+    /** @enum {string} */
+    Game: 'hunt' | 'heist';
+    DuelResponse: {
+      id: string;
+      game: components['schemas']['Game'];
+      status: components['schemas']['DuelStatus'];
+      opponent: components['schemas']['Player'];
+      my_turn: boolean;
+      started: boolean;
+      result: components['schemas']['DuelResult'] | null;
+      /** Format: date-time */
+      changed_at: string;
+      hunt: components['schemas']['HuntResponse'] | null;
+      heist: components['schemas']['HeistResponse'] | null;
+    };
+    /** @enum {string} */
+    DuelResult: 'won' | 'lost' | 'draw';
+    /** @enum {string} */
+    DuelStatus: 'open' | 'finished' | 'cancelled';
+    EarlierHeist: {
+      values: number[];
+      bots: number[];
+    };
+    HeistResponse: {
+      values: number[];
+      mine: number[] | null;
+      theirs: number[] | null;
+      opponent_ready: boolean;
+      earlier: components['schemas']['EarlierHeist'][];
+    };
+    HuntResponse: {
+      open: components['schemas']['OpenCell'][];
+      /** Format: int32 */
+      my_chests: number;
+      /** Format: int32 */
+      their_chests: number;
+      last_cell: number | null;
+      hidden: number[];
+    };
+    OpenCell: {
+      /** Format: int32 */
+      cell: number;
+      mine: boolean | null;
+      clue: number | null;
+    };
+    Player: {
+      id: string;
+      username: string;
+    };
+    DigRequest: {
+      /** Format: int32 */
+      cell: number;
+    };
+    HeistRequest: {
+      bots: number[];
     };
     GenerateCodeRequest: {
       /** Format: int32 */
@@ -1456,6 +1673,7 @@ export interface components {
       /** Format: int32 */
       max_invite_codes: number;
       notifications_enabled: boolean;
+      on_leaderboard: boolean;
       max_bots: number | null;
       own_max_bots: number | null;
       last_seen_at: string | null;
@@ -1511,6 +1729,7 @@ export interface components {
       points_settings?: components['schemas']['PointsSettings'];
       claim_settings?: components['schemas']['ClaimSettings'];
       steam_settings?: components['schemas']['SteamSettings'];
+      kick_settings?: components['schemas']['KickSettings'];
     };
     UpdateRoleRequest: {
       role: components['schemas']['UserRole'];
@@ -1597,6 +1816,7 @@ export interface components {
       today: number;
       /** Format: int64 */
       last_seven_days: number;
+      days: number[];
     };
     FreeGame: {
       title: string;
@@ -1634,6 +1854,12 @@ export interface components {
       worth: string | null;
       ends_on: string | null;
       url: string;
+    };
+    /** @enum {string} */
+    GiveawayKind: 'game' | 'extra';
+    GamesResponse: {
+      duels: components['schemas']['DuelResponse'][];
+      players: components['schemas']['Player'][];
     };
     EpicGame: {
       title: string;
@@ -1778,13 +2004,6 @@ export interface components {
     PushEndpointRequest: {
       endpoint: string;
     };
-    /** @enum {string} */
-    GiveawayKind: 'game' | 'extra';
-    /** @enum {string} */
-    NotificationKind: 'games' | 'drops' | 'codes' | 'logins' | 'bots' | 'admin';
-    NotificationChoice: {
-      muted: components['schemas']['NotificationKind'][];
-    };
   };
   responses: never;
   parameters: never;
@@ -1794,6 +2013,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  updateVisibility: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VisibilityRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   markCode: {
     parameters: {
       query?: never;
@@ -1920,6 +2161,48 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['PushEndpointRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getNotifications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationChoice'];
+        };
+      };
+    };
+  };
+  chooseNotifications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NotificationChoice'];
       };
     };
     responses: {
@@ -2298,6 +2581,148 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  getLock: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LockResponse'];
+        };
+      };
+    };
+  };
+  guessLock: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GuessRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LockResponse'];
+        };
+      };
+    };
+  };
+  challenge: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DuelRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DuelResponse'];
+        };
+      };
+    };
+  };
+  giveUp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DuelResponse'];
+        };
+      };
+    };
+  };
+  dig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DigRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DuelResponse'];
+        };
+      };
+    };
+  };
+  sendBots: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['HeistRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DuelResponse'];
         };
       };
     };
@@ -3217,6 +3642,26 @@ export interface operations {
       };
     };
   };
+  getGames_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GamesResponse'];
+        };
+      };
+    };
+  };
   streamEvents: {
     parameters: {
       query?: never;
@@ -3631,48 +4076,6 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  getNotifications: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotificationChoice'];
-        };
-      };
-    };
-  };
-  chooseNotifications: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['NotificationChoice'];
-      };
-    };
     responses: {
       /** @description No Content */
       204: {

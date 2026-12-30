@@ -74,6 +74,14 @@ const INITIAL_COUNT = 10;
                     }
                     {{ t().steam.cards(game.cards_left, game.cards_collected) }}
                   </span>
+                  <span class="mt-1 flex flex-wrap gap-0.5" aria-hidden="true">
+                    @for (isCollected of pips(game); track $index) {
+                      <i
+                        class="h-2.5 w-2 rounded-[2px] border border-brand"
+                        [class.bg-brand]="isCollected"
+                      ></i>
+                    }
+                  </span>
                 </span>
                 @if (game.cards_left > 0) {
                   <input
@@ -151,6 +159,11 @@ export class SteamGames {
 
   protected readonly isOn = (game: SteamGame) => isWanted(this.instance(), game);
   protected readonly isOff = (game: SteamGame) => !this.isOn(game);
+
+  /** One for each card, the collected ones first. */
+  protected pips({ cards_left, cards_collected }: SteamGame): boolean[] {
+    return Array.from({ length: cards_left + cards_collected }, (_, i) => i < cards_collected);
+  }
 
   protected isFarming({ name }: SteamGame): boolean {
     const state = this.instance().steam_state;

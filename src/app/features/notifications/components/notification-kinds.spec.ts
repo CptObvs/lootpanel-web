@@ -22,7 +22,7 @@ describe('NotificationKinds', () => {
     const mute = vi.fn(async () => undefined);
     const { fixture, boxes } = render(mute);
     await fixture.whenStable();
-    expect(boxes().map((box) => box.checked)).toEqual([true, true, false, true, true]);
+    expect(boxes().map((box) => box.checked)).toEqual([true, true, false, true, true, true]);
     boxes()[3].click();
     await fixture.whenStable();
     expect(mute).toHaveBeenCalledWith(['games', 'drops']);
