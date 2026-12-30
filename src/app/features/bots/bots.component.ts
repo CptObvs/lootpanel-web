@@ -18,7 +18,6 @@ import {
 } from '../../shared/miner-types';
 import { InstanceCard } from '../../shared/components/instance-card';
 import { InstanceRow } from '../../shared/components/instance-row';
-import { StoreOffers } from '../../shared/components/store-offers';
 import { GiveawayList } from '../../shared/components/giveaway-list';
 import { BOT_VIEWS, botView, setBotView } from '../../shared/bot-view';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
@@ -33,7 +32,6 @@ const MAX_WITHOUT_FILTER = 6;
     BotOffer,
     Button,
     CreateInstanceDialog,
-    StoreOffers,
     ErrorView,
     FormField,
     GiveawayList,

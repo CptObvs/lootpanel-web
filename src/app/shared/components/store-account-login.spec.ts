@@ -26,6 +26,7 @@ describe('StoreAccountLogin', () => {
   async function open(store: GameStore, redirect: string | null) {
     service.startLogin.mockResolvedValue({ url: 'https://store.test/login', redirect });
     const fixture = TestBed.createComponent(StoreAccountLogin);
+    fixture.componentRef.setInput('instanceId', 'bot');
     fixture.componentRef.setInput('store', store);
     const connected = vi.fn();
     fixture.componentInstance.connected.subscribe(connected);
@@ -49,7 +50,7 @@ describe('StoreAccountLogin', () => {
     service.checkLogin.mockResolvedValue({ connected: false });
     link.click();
     await wait(3_000);
-    expect(service.checkLogin).toHaveBeenCalledWith('epic');
+    expect(service.checkLogin).toHaveBeenCalledWith('bot', 'epic');
     expect(connected).not.toHaveBeenCalled();
 
     service.checkLogin.mockRejectedValue(new Error('offline'));
@@ -92,7 +93,7 @@ describe('StoreAccountLogin', () => {
     expect(service.finishLogin).not.toHaveBeenCalled();
     paste(`${REDIRECT}&code=1`);
     await wait();
-    expect(service.finishLogin).toHaveBeenCalledWith('gog', `${REDIRECT}&code=1`);
+    expect(service.finishLogin).toHaveBeenCalledWith('bot', 'gog', `${REDIRECT}&code=1`);
     expect(connected).toHaveBeenCalledOnce();
   });
 });

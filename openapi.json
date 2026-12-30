@@ -4,55 +4,6 @@
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
-    "/stores/{store}/options": {
-      "put": {
-        "tags": ["Stores"],
-        "operationId": "setStoreOptions",
-        "parameters": [
-          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/StoreOptions" } }
-          },
-          "required": true
-        },
-        "responses": { "204": { "description": "No Content" } }
-      }
-    },
-    "/stores/{store}/login": {
-      "put": {
-        "tags": ["Stores"],
-        "operationId": "finishStoreLogin",
-        "parameters": [
-          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/StoreLoginRequest" } }
-          },
-          "required": true
-        },
-        "responses": { "204": { "description": "No Content" } }
-      },
-      "post": {
-        "tags": ["Stores"],
-        "operationId": "startStoreLogin",
-        "parameters": [
-          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/StoreLoginResponse" }
-              }
-            }
-          }
-        }
-      }
-    },
     "/shop/flair": {
       "put": {
         "tags": ["Shop"],
@@ -77,6 +28,41 @@
           "required": true
         },
         "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/instances/{id}/stores/{store}/login": {
+      "put": {
+        "tags": ["Stores"],
+        "operationId": "finishStoreLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StoreLoginRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "post": {
+        "tags": ["Stores"],
+        "operationId": "startStoreLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StoreLoginResponse" }
+              }
+            }
+          }
+        }
       }
     },
     "/instances/{id}/redeemed-codes": {
@@ -221,33 +207,6 @@
         "tags": ["Account"],
         "operationId": "removeDiscordWebhook",
         "responses": { "204": { "description": "No Content" } }
-      }
-    },
-    "/stores/{store}/login/check": {
-      "post": {
-        "tags": ["Stores"],
-        "operationId": "checkStoreLogin",
-        "parameters": [
-          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/StoreLoginState" } }
-            }
-          }
-        }
-      }
-    },
-    "/stores/{store}/check": {
-      "post": {
-        "tags": ["Stores"],
-        "operationId": "checkStore",
-        "parameters": [
-          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": { "202": { "description": "Accepted" } }
       }
     },
     "/shop/rewards/{id}/buy": {
@@ -485,6 +444,24 @@
             "description": "OK",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/UiSessionResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/instances/{id}/stores/{store}/login/check": {
+      "post": {
+        "tags": ["Stores"],
+        "operationId": "checkStoreLogin",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/StoreLoginState" } }
             }
           }
         }
@@ -1359,25 +1336,6 @@
         }
       }
     },
-    "/stores": {
-      "get": {
-        "tags": ["Stores"],
-        "operationId": "getStores",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/StoreResponse" }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/shop": {
       "get": {
         "tags": ["Shop"],
@@ -1824,22 +1782,23 @@
         }
       }
     },
-    "/stores/{store}": {
-      "delete": {
-        "tags": ["Stores"],
-        "operationId": "disconnectStore",
-        "parameters": [
-          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": { "204": { "description": "No Content" } }
-      }
-    },
     "/shop/offers/{id}": {
       "delete": {
         "tags": ["Shop"],
         "operationId": "withdrawOffer",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/instances/{id}/stores/{store}": {
+      "delete": {
+        "tags": ["Stores"],
+        "operationId": "disconnectStore",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "store", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": { "204": { "description": "No Content" } }
       }
@@ -1917,14 +1876,6 @@
   },
   "components": {
     "schemas": {
-      "StoreOptions": {
-        "properties": { "mobile": { "type": "boolean" }, "discounts": { "type": "boolean" } },
-        "required": ["discounts", "mobile"]
-      },
-      "StoreLoginRequest": {
-        "properties": { "address": { "type": "string" } },
-        "required": ["address"]
-      },
       "Flair": {
         "type": "string",
         "enum": ["heart", "ticket", "ghost", "handheld", "chest", "crown"]
@@ -1935,6 +1886,10 @@
       "VisibilityRequest": {
         "properties": { "visible": { "type": "boolean" } },
         "required": ["visible"]
+      },
+      "StoreLoginRequest": {
+        "properties": { "address": { "type": "string" } },
+        "required": ["address"]
       },
       "RedeemedCodeRequest": {
         "properties": { "code": { "type": "string" }, "redeemed": { "type": "boolean" } },
@@ -1970,12 +1925,14 @@
           "epic_dlcs": { "type": "boolean" },
           "epic_android": { "type": "boolean" },
           "epic_ios": { "type": "boolean" },
+          "epic_discounts": { "type": "boolean" },
           "microsoft_dlcs": { "type": "boolean" },
           "login_minutes": { "type": "integer", "format": "int32", "maximum": 120, "minimum": 3 }
         },
         "required": [
           "daily_at",
           "epic_android",
+          "epic_discounts",
           "epic_dlcs",
           "epic_ios",
           "interval_hours",
@@ -2232,9 +2189,10 @@
       "StoreLogin": {
         "properties": {
           "store": { "$ref": "#/components/schemas/GameStore" },
-          "state": { "$ref": "#/components/schemas/LoginState" }
+          "state": { "$ref": "#/components/schemas/LoginState" },
+          "connected": { "type": "boolean" }
         },
-        "required": ["state", "store"]
+        "required": ["connected", "state", "store"]
       },
       "StreamerPriority": {
         "type": "string",
@@ -2322,17 +2280,6 @@
           }
         },
         "required": ["url"]
-      },
-      "StoreLoginResponse": {
-        "properties": {
-          "url": { "type": "string" },
-          "redirect": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
-        },
-        "required": ["redirect", "url"]
-      },
-      "StoreLoginState": {
-        "properties": { "connected": { "type": "boolean" } },
-        "required": ["connected"]
       },
       "BuyRequest": {
         "properties": { "price": { "type": "integer", "format": "int64" } },
@@ -2535,6 +2482,17 @@
         "required": ["miner_type"]
       },
       "UiSessionResponse": { "properties": { "url": { "type": "string" } }, "required": ["url"] },
+      "StoreLoginResponse": {
+        "properties": {
+          "url": { "type": "string" },
+          "redirect": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": ["redirect", "url"]
+      },
+      "StoreLoginState": {
+        "properties": { "connected": { "type": "boolean" } },
+        "required": ["connected"]
+      },
       "OpenLoginRequest": {
         "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },
         "required": ["store"]
@@ -2888,85 +2846,6 @@
         "properties": { "blocked": { "type": "boolean" } },
         "required": ["blocked"]
       },
-      "FreeGame": {
-        "properties": {
-          "title": { "type": "string" },
-          "store": { "$ref": "#/components/schemas/GameStore" },
-          "state": { "$ref": "#/components/schemas/GameState" },
-          "detail": { "type": "string" },
-          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "cover_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "time": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
-          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "redeem_on": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "redeemed": { "type": "boolean" }
-        },
-        "required": [
-          "code",
-          "cover_url",
-          "detail",
-          "redeem_on",
-          "redeemed",
-          "state",
-          "store",
-          "time",
-          "title",
-          "url"
-        ]
-      },
-      "FreeOffer": {
-        "properties": {
-          "title": { "type": "string" },
-          "ends_at": { "type": "string", "format": "date-time" }
-        },
-        "required": ["ends_at", "title"]
-      },
-      "GameState": { "type": "string", "enum": ["claimed", "owned", "open"] },
-      "StoreAccountResponse": {
-        "properties": {
-          "name": { "type": "string" },
-          "signed_in": { "type": "boolean" },
-          "last_checked_at": {
-            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
-          },
-          "options": { "$ref": "#/components/schemas/StoreOptions" },
-          "games": { "type": "array", "items": { "$ref": "#/components/schemas/FreeGame" } }
-        },
-        "required": ["games", "last_checked_at", "name", "options", "signed_in"]
-      },
-      "StoreOffers": {
-        "properties": {
-          "games": { "type": "array", "items": { "$ref": "#/components/schemas/FreeOffer" } },
-          "claim_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "next": { "type": "array", "items": { "$ref": "#/components/schemas/UpcomingOffer" } }
-        },
-        "required": ["claim_url", "games", "next"]
-      },
-      "StoreResponse": {
-        "properties": {
-          "store": { "$ref": "#/components/schemas/GameStore" },
-          "offers": {
-            "anyOf": [
-              { "allOf": [{ "$ref": "#/components/schemas/StoreOffers" }] },
-              { "type": "null" }
-            ]
-          },
-          "account": {
-            "anyOf": [
-              { "allOf": [{ "$ref": "#/components/schemas/StoreAccountResponse" }] },
-              { "type": "null" }
-            ]
-          }
-        },
-        "required": ["account", "offers", "store"]
-      },
-      "UpcomingOffer": {
-        "properties": {
-          "title": { "type": "string" },
-          "starts_at": { "type": "string", "format": "date-time" }
-        },
-        "required": ["starts_at", "title"]
-      },
       "FlairResponse": {
         "properties": {
           "flair": { "$ref": "#/components/schemas/Flair" },
@@ -3092,6 +2971,32 @@
         },
         "required": ["days", "last_seven_days", "name", "online", "points", "today"]
       },
+      "FreeGame": {
+        "properties": {
+          "title": { "type": "string" },
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "state": { "$ref": "#/components/schemas/GameState" },
+          "detail": { "type": "string" },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "cover_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "time": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "redeem_on": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "redeemed": { "type": "boolean" }
+        },
+        "required": [
+          "code",
+          "cover_url",
+          "detail",
+          "redeem_on",
+          "redeemed",
+          "state",
+          "store",
+          "time",
+          "title",
+          "url"
+        ]
+      },
       "FreeGamesResponse": {
         "properties": {
           "accounts": { "type": "array", "items": { "$ref": "#/components/schemas/StoreAccount" } },
@@ -3099,6 +3004,7 @@
         },
         "required": ["accounts", "games"]
       },
+      "GameState": { "type": "string", "enum": ["claimed", "owned", "open"] },
       "StoreAccount": {
         "properties": {
           "store": { "$ref": "#/components/schemas/GameStore" },

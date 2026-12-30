@@ -25,7 +25,7 @@ import { Modal } from './modal';
 const ASK_MS = 3_000;
 
 /**
- * Connects an account. The user logs in on the store's own page. Where the store does not tell
+ * Connects an account to a games bot. The user logs in on the store's own page. Where the store does not tell
  * LootPanel about it, the user brings back the last address.
  */
 @Component({
@@ -132,13 +132,14 @@ export class StoreAccountLogin {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   protected readonly address = viewChild<ElementRef<HTMLInputElement>>('address');
+  readonly instanceId = input.required<string>();
   readonly store = input.required<GameStore>();
   readonly connected = output();
   readonly close = output();
   protected readonly login = lastingResource({
     // Only now, because the login does not wait for long.
     params: () => (this.isAccepted() ? this.store() : undefined),
-    loader: ({ params }) => this.stores.startLogin(params),
+    loader: ({ params }) => this.stores.startLogin(this.instanceId(), params),
   });
   /** Not the old one, which is used up, while there is a new one coming. */
   protected readonly target = computed(() =>
@@ -174,7 +175,7 @@ export class StoreAccountLogin {
   private ask(): void {
     // Not only after a click: the link may also be opened with the middle button or a menu.
     if (this.target()?.redirect !== null) return;
-    trackLoading(this.busy, this.stores.checkLogin(this.store())).then(
+    trackLoading(this.busy, this.stores.checkLogin(this.instanceId(), this.store())).then(
       ({ connected }) => connected && this.finish(),
       (error: Error) => {
         // Without a connection the login goes on.
@@ -195,7 +196,7 @@ export class StoreAccountLogin {
   protected connect(address?: string): void {
     if (!address || this.busy()) return;
     this.error.set('');
-    trackLoading(this.busy, this.stores.finishLogin(this.store(), address)).then(
+    trackLoading(this.busy, this.stores.finishLogin(this.instanceId(), this.store(), address)).then(
       () => this.finish(),
       (error: Error) => {
         this.error.set(error.message);

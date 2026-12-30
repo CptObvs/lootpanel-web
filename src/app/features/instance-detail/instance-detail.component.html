@@ -178,7 +178,6 @@
         }
       }
       @if (type.hasStoreLogins) {
-        <app-store-offers class="mb-6" />
         <app-games-results
           [games]="loot.games()"
           [error]="loot.error()"
@@ -222,11 +221,13 @@
             [settings]="settings"
             [accounts]="loot.accounts()"
           />
-          <app-claim-settings
-            class="panel p-4 sm:p-5"
-            [instance]="instance"
-            [settings]="settings"
-          />
+          @if (usesBrowser()) {
+            <app-claim-settings
+              class="panel p-4 sm:p-5"
+              [instance]="instance"
+              [settings]="settings"
+            />
+          }
         }
       </div>
     }

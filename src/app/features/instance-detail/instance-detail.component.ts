@@ -13,7 +13,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { isActive, isBroken, needsAttention } from '../../shared/attention';
-import { StoreOffers } from '../../shared/components/store-offers';
 import { DropsSummary } from '../../shared/components/drops-summary';
 import { GameList } from '../../shared/components/game-list';
 import { GamesSummary } from '../../shared/components/games-summary';
@@ -49,6 +48,7 @@ import { PointsResults } from './components/points-results';
 import { PointsSettingsForm } from './components/points-settings';
 import { SteamGames } from './components/steam-games';
 import { SteamSettingsForm } from './components/steam-settings';
+import { usesBrowser } from '../../shared/stores';
 import { StoresSetting } from './components/stores-setting';
 
 @Component({
@@ -57,7 +57,6 @@ import { StoresSetting } from './components/stores-setting';
     Button,
     ClaimSettingsForm,
     Console,
-    StoreOffers,
     ErrorView,
     DropsResults,
     DropsSummary,
@@ -122,6 +121,11 @@ export class InstanceDetailComponent {
   protected readonly loot = injectFreeGames(
     computed(() => (this.info().hasStoreLogins || this.info().hasSteamCards ? [this.id()] : [])),
   );
+  /** The schedule is only for that. */
+  protected readonly usesBrowser = computed(() => {
+    const instance = this.instance();
+    return !!instance?.stores.some((store) => usesBrowser(instance, store));
+  });
   protected readonly name = computed(() => {
     const instance = this.instance();
     return instance && instanceName(instance);

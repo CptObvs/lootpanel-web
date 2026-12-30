@@ -40,8 +40,14 @@
               @if (instance.login_store) {
                 <p class="mt-1 text-sm">{{ t().storeLogin.stayHint }}</p>
               }
-              @if (hasCaptcha() && store === 'epic') {
-                <p class="mt-1 text-sm">{{ t().storeLogin.epicHint }}</p>
+              @if (!instance.login_store && isDirect(store)) {
+                <p class="mt-3 text-sm">{{ t().storeLogin.directHint }}</p>
+                <app-button
+                  class="mt-2 block"
+                  variant="secondary"
+                  (click)="connecting.set(store)"
+                  >{{ t().stores.login.title(storeName(store)) }}</app-button
+                >
               }
               @if (store === 'steam') {
                 <p class="mt-1 text-sm">{{ t().storeLogin.steamHint }}</p>
@@ -50,7 +56,7 @@
                 <div class="mt-3 flex flex-wrap gap-2">
                   <app-button
                     [loading]="list.isBusy(instance.id)"
-                    (click)="list.confirmLogin(instance.id, next())"
+                    (click)="list.confirmLogin(instance.id, nextInBrowser())"
                     >{{ t().storeLogin.confirm }}</app-button
                   >
                   <app-button
@@ -72,12 +78,22 @@
             }
             @case ('choose') {
               @let store = next()!;
-              <app-button
-                [loading]="list.isBusy(instance.id)"
-                (click)="list.openLogin(instance.id, store)"
-                >{{ t().storeLogin.logInTo(storeName(store)) }}</app-button
-              >
-              <p class="mt-2 text-sm text-muted">{{ t().storeLogin.chooseText }}</p>
+              <div class="flex flex-wrap gap-2">
+                <app-button [loading]="list.isBusy(instance.id)" (click)="logIn(store)">{{
+                  t().storeLogin.logInTo(storeName(store))
+                }}</app-button>
+                @if (canStart()) {
+                  <app-button
+                    variant="ghost"
+                    [disabled]="list.isBusy(instance.id)"
+                    (click)="list.control(instance.id, 'start')"
+                    >{{ t().storeLogin.finish }}</app-button
+                  >
+                }
+              </div>
+              @if (!isDirect(store) && instance.status !== 'stopped') {
+                <p class="mt-2 text-sm text-muted">{{ t().storeLogin.chooseText }}</p>
+              }
             }
             @case ('done') {
               <p class="flex items-center gap-2 font-semibold">
@@ -97,9 +113,6 @@
           }
         </div>
 
-        @if (hasCaptcha() && waiting() === 'epic') {
-          <app-store-offers only="epic" />
-        }
         <app-instance-notices [instance]="instance" />
         @if (error(); as message) {
           <app-error-view [message]="message" />
@@ -137,11 +150,18 @@
                   </p>
                 }
               </div>
-              @if (entry.store !== waiting()) {
+              @if (entry.isConnected) {
+                <app-button variant="ghost" (click)="disconnecting.set(entry.store)">{{
+                  t().stores.disconnect
+                }}</app-button>
+              }
+              @if (
+                entry.store !== waiting() && !(entry.isConnected && entry.state === 'signed_in')
+              ) {
                 <app-button
                   variant="ghost"
                   [disabled]="transitional() || list.isBusy(instance.id)"
-                  (click)="list.openLogin(instance.id, entry.store)"
+                  (click)="logIn(entry.store)"
                   >{{
                     entry.state === 'signed_in' ? t().storeLogin.logInAgain : t().storeLogin.logIn
                   }}</app-button
@@ -152,6 +172,23 @@
         </ol>
       </section>
     </div>
+    @if (connecting(); as store) {
+      <app-store-account-login
+        [instanceId]="instance.id"
+        [store]="store"
+        (connected)="onConnected(store)"
+        (close)="connecting.set(undefined)"
+      />
+    }
+    @if (disconnecting(); as store) {
+      <app-confirm-dialog
+        [title]="t().stores.disconnectTitle(storeName(store))"
+        [message]="t().stores.disconnectText"
+        [action]="t().stores.disconnect"
+        (confirmed)="disconnect(store)"
+        (close)="disconnecting.set(undefined)"
+      />
+    }
   }
 } @else if (list.loading()) {
   <app-loading-view />

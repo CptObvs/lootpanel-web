@@ -4,38 +4,6 @@
  */
 
 export interface paths {
-  '/stores/{store}/options': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put: operations['setStoreOptions'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/stores/{store}/login': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put: operations['finishStoreLogin'];
-    post: operations['startStoreLogin'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/shop/flair': {
     parameters: {
       query?: never;
@@ -62,6 +30,22 @@ export interface paths {
     get?: never;
     put: operations['updateVisibility'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/instances/{id}/stores/{store}/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['finishStoreLogin'];
+    post: operations['startStoreLogin'];
     delete?: never;
     options?: never;
     head?: never;
@@ -159,38 +143,6 @@ export interface paths {
     put: operations['setDiscordWebhook'];
     post?: never;
     delete: operations['removeDiscordWebhook'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/stores/{store}/login/check': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['checkStoreLogin'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/stores/{store}/check': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['checkStore'];
-    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -382,6 +334,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['openSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/instances/{id}/stores/{store}/login/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['checkStoreLogin'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1124,22 +1092,6 @@ export interface paths {
     patch: operations['updateBlocked'];
     trace?: never;
   };
-  '/stores': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getStores'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/shop': {
     parameters: {
       query?: never;
@@ -1572,22 +1524,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/stores/{store}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: operations['disconnectStore'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/shop/offers/{id}': {
     parameters: {
       query?: never;
@@ -1599,6 +1535,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['withdrawOffer'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/instances/{id}/stores/{store}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['disconnectStore'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1720,13 +1672,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    StoreOptions: {
-      mobile: boolean;
-      discounts: boolean;
-    };
-    StoreLoginRequest: {
-      address: string;
-    };
     /** @enum {string} */
     Flair: 'heart' | 'ticket' | 'ghost' | 'handheld' | 'chest' | 'crown';
     WearRequest: {
@@ -1734,6 +1679,9 @@ export interface components {
     };
     VisibilityRequest: {
       visible: boolean;
+    };
+    StoreLoginRequest: {
+      address: string;
     };
     RedeemedCodeRequest: {
       code: string;
@@ -1753,6 +1701,7 @@ export interface components {
       epic_dlcs: boolean;
       epic_android: boolean;
       epic_ios: boolean;
+      epic_discounts: boolean;
       microsoft_dlcs: boolean;
       /** Format: int32 */
       login_minutes: number;
@@ -1868,6 +1817,7 @@ export interface components {
     StoreLogin: {
       store: components['schemas']['GameStore'];
       state: components['schemas']['LoginState'];
+      connected: boolean;
     };
     /** @enum {string} */
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
@@ -1901,13 +1851,6 @@ export interface components {
     NotificationKind: 'games' | 'drops' | 'codes' | 'logins' | 'bots' | 'shop' | 'admin';
     DiscordWebhookRequest: {
       url: string;
-    };
-    StoreLoginResponse: {
-      url: string;
-      redirect: string | null;
-    };
-    StoreLoginState: {
-      connected: boolean;
     };
     BuyRequest: {
       /** Format: int64 */
@@ -2055,6 +1998,13 @@ export interface components {
     };
     UiSessionResponse: {
       url: string;
+    };
+    StoreLoginResponse: {
+      url: string;
+      redirect: string | null;
+    };
+    StoreLoginState: {
+      connected: boolean;
     };
     OpenLoginRequest: {
       store: components['schemas']['GameStore'];
@@ -2270,47 +2220,6 @@ export interface components {
     UpdateBlockedRequest: {
       blocked: boolean;
     };
-    FreeGame: {
-      title: string;
-      store: components['schemas']['GameStore'];
-      state: components['schemas']['GameState'];
-      detail: string;
-      url: string | null;
-      cover_url: string | null;
-      time: string | null;
-      code: string | null;
-      redeem_on: string | null;
-      redeemed: boolean;
-    };
-    FreeOffer: {
-      title: string;
-      /** Format: date-time */
-      ends_at: string;
-    };
-    /** @enum {string} */
-    GameState: 'claimed' | 'owned' | 'open';
-    StoreAccountResponse: {
-      name: string;
-      signed_in: boolean;
-      last_checked_at: string | null;
-      options: components['schemas']['StoreOptions'];
-      games: components['schemas']['FreeGame'][];
-    };
-    StoreOffers: {
-      games: components['schemas']['FreeOffer'][];
-      claim_url: string | null;
-      next: components['schemas']['UpcomingOffer'][];
-    };
-    StoreResponse: {
-      store: components['schemas']['GameStore'];
-      offers: components['schemas']['StoreOffers'] | null;
-      account: components['schemas']['StoreAccountResponse'] | null;
-    };
-    UpcomingOffer: {
-      title: string;
-      /** Format: date-time */
-      starts_at: string;
-    };
     FlairResponse: {
       flair: components['schemas']['Flair'];
       /** Format: int64 */
@@ -2401,10 +2310,24 @@ export interface components {
       last_seven_days: number;
       days: number[];
     };
+    FreeGame: {
+      title: string;
+      store: components['schemas']['GameStore'];
+      state: components['schemas']['GameState'];
+      detail: string;
+      url: string | null;
+      cover_url: string | null;
+      time: string | null;
+      code: string | null;
+      redeem_on: string | null;
+      redeemed: boolean;
+    };
     FreeGamesResponse: {
       accounts: components['schemas']['StoreAccount'][];
       games: components['schemas']['FreeGame'][];
     };
+    /** @enum {string} */
+    GameState: 'claimed' | 'owned' | 'open';
     StoreAccount: {
       store: components['schemas']['GameStore'];
       name: string;
@@ -2612,76 +2535,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  setStoreOptions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        store: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StoreOptions'];
-      };
-    };
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  finishStoreLogin: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        store: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StoreLoginRequest'];
-      };
-    };
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  startStoreLogin: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        store: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StoreLoginResponse'];
-        };
-      };
-    };
-  };
   wearFlair: {
     parameters: {
       query?: never;
@@ -2723,6 +2576,54 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  finishStoreLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StoreLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  startStoreLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StoreLoginResponse'];
+        };
       };
     };
   };
@@ -2939,48 +2840,6 @@ export interface operations {
     responses: {
       /** @description No Content */
       204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  checkStoreLogin: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        store: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StoreLoginState'];
-        };
-      };
-    };
-  };
-  checkStore: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        store: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Accepted */
-      202: {
         headers: {
           [name: string]: unknown;
         };
@@ -3294,6 +3153,29 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UiSessionResponse'];
+        };
+      };
+    };
+  };
+  checkStoreLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        store: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StoreLoginState'];
         };
       };
     };
@@ -4459,26 +4341,6 @@ export interface operations {
       };
     };
   };
-  getStores: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StoreResponse'][];
-        };
-      };
-    };
-  };
   getShop: {
     parameters: {
       query?: never;
@@ -5039,12 +4901,12 @@ export interface operations {
       };
     };
   };
-  disconnectStore: {
+  withdrawOffer: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        store: string;
+        id: string;
       };
       cookie?: never;
     };
@@ -5059,12 +4921,13 @@ export interface operations {
       };
     };
   };
-  withdrawOffer: {
+  disconnectStore: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         id: string;
+        store: string;
       };
       cookie?: never;
     };

@@ -25,13 +25,13 @@ describe('InstanceSetup', () => {
   };
 
   it('explains the login until the user is logged in to every store', () => {
-    const steps = show([{ store: 'prime', state: 'signed_in' }]);
+    const steps = show([{ store: 'prime', state: 'signed_in', connected: false }]);
     expect(steps.querySelectorAll('li').length).toBeGreaterThan(1);
     expect(steps.querySelector('a')).not.toBeNull();
     TestBed.resetTestingModule();
     const done = show([
-      { store: 'prime', state: 'signed_in' },
-      { store: 'gog', state: 'not_needed' },
+      { store: 'prime', state: 'signed_in', connected: false },
+      { store: 'gog', state: 'not_needed', connected: false },
     ]);
     expect(done.children.length).toBe(0);
   });
