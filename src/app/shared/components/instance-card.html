@@ -39,7 +39,11 @@
     <app-points-summary [instance]="instance()" />
   }
   @if (info().hasDrops) {
-    <app-drops-summary [instance]="instance()" />
+    <app-drops-summary
+      [size]="info().hasStreamers ? 'row' : 'card'"
+      [instance]="instance()"
+      [alongside]="info().hasStreamers"
+    />
   }
   @if (info().hasStoreLogins) {
     <app-games-summary [instance]="instance()" />

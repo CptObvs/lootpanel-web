@@ -1004,6 +1004,22 @@
         }
       }
     },
+    "/giveaways": {
+      "get": {
+        "tags": ["Results"],
+        "operationId": "getGiveaways",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Giveaway" } }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events": {
       "get": {
         "tags": ["Bots"],
@@ -1985,6 +2001,16 @@
         },
         "required": ["campaign", "claimed_at", "game", "reward"]
       },
+      "Giveaway": {
+        "properties": {
+          "title": { "type": "string" },
+          "platforms": { "type": "array", "items": { "type": "string" } },
+          "worth": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "ends_on": { "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }] },
+          "url": { "type": "string" }
+        },
+        "required": ["ends_on", "platforms", "title", "url", "worth"]
+      },
       "EpicGame": {
         "properties": {
           "title": { "type": "string" },
@@ -1995,9 +2021,17 @@
       "EpicGames": {
         "properties": {
           "games": { "type": "array", "items": { "$ref": "#/components/schemas/EpicGame" } },
-          "claim_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+          "claim_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "next": { "type": "array", "items": { "$ref": "#/components/schemas/UpcomingEpicGame" } }
         },
-        "required": ["claim_url", "games"]
+        "required": ["claim_url", "games", "next"]
+      },
+      "UpcomingEpicGame": {
+        "properties": {
+          "title": { "type": "string" },
+          "starts_at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["starts_at", "title"]
       },
       "AccountRequestResponse": {
         "properties": {

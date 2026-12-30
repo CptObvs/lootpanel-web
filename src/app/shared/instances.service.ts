@@ -9,6 +9,7 @@ import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } f
 type Points = components['schemas']['PointsResponse'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
 type EpicGames = components['schemas']['EpicGames'];
+export type Giveaway = components['schemas']['Giveaway'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type Chest = components['schemas']['ChestResponse'];
@@ -144,6 +145,11 @@ export class InstancesService {
   /** What Epic gives away now. */
   epicGames(): Promise<EpicGames> {
     return request(api.GET('/epic/free-games'));
+  }
+
+  /** What all stores give away now. */
+  giveaways(): Promise<Giveaway[]> {
+    return request(api.GET('/giveaways'));
   }
 
   freeGames(id: string): Promise<FreeGames> {

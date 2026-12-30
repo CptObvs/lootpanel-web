@@ -788,6 +788,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/giveaways': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getGiveaways'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/events': {
     parameters: {
       query?: never;
@@ -1496,6 +1512,13 @@ export interface components {
       /** Format: date-time */
       claimed_at: string;
     };
+    Giveaway: {
+      title: string;
+      platforms: string[];
+      worth: string | null;
+      ends_on: string | null;
+      url: string;
+    };
     EpicGame: {
       title: string;
       /** Format: date-time */
@@ -1504,6 +1527,12 @@ export interface components {
     EpicGames: {
       games: components['schemas']['EpicGame'][];
       claim_url: string | null;
+      next: components['schemas']['UpcomingEpicGame'][];
+    };
+    UpcomingEpicGame: {
+      title: string;
+      /** Format: date-time */
+      starts_at: string;
     };
     AccountRequestResponse: {
       id: string;
@@ -2953,6 +2982,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ClaimedDrop'][];
+        };
+      };
+    };
+  };
+  getGiveaways: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Giveaway'][];
         };
       };
     };

@@ -86,7 +86,7 @@ import { invalidTwitchName, toTwitchName } from '../../../shared/twitch-names';
           @if (overlaps()) {
             <p class="text-sm text-warn" role="status">{{ t().twitch.overlaps }}</p>
           }
-          @if (chosen().hasDrops) {
+          @if (chosen().hasDrops && !chosen().hasStreamers) {
             <p class="text-muted">{{ t().twitch.gamesLater }}</p>
           }
         </div>

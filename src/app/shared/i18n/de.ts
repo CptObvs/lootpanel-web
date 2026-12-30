@@ -300,6 +300,12 @@ export const de: Messages = {
   epic: {
     freeUntil: (date) => `Gratis bei Epic bis ${date}`,
     claim: 'Bei Epic abholen',
+    next: (titles, date) => `Danach: ${titles}, ab ${date}`,
+  },
+  giveaways: {
+    title: 'Gerade gratis',
+    until: (date) => `bis ${date}`,
+    source: 'Quelle:',
   },
   drops: {
     title: 'Drops',

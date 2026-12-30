@@ -39,7 +39,7 @@ const LATEST = 2;
             <app-bar-chart small [title]="t().drops.perMonth" [bars]="months()" />
           }
         }
-      } @else if (size() !== 'screen') {
+      } @else if (size() !== 'screen' && !alongside()) {
         <p class="text-sm text-muted">{{ t().drops.empty }}</p>
       }
     }
@@ -51,6 +51,8 @@ export class DropsSummary {
   readonly instance = input.required<Instance>();
   /** Only a card has room for more than the number. */
   readonly size = input<FigureSize>('card');
+  /** For a bot that collects something else first. Shows nothing without drops. */
+  readonly alongside = input<boolean | undefined>(false);
   protected readonly drops = injectDrops(computed(() => this.instance().id));
   protected readonly latest = computed(() => this.drops.value()?.slice(0, LATEST) ?? []);
   private readonly times = computed(

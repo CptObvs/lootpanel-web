@@ -24,6 +24,9 @@ const STORAGE_KEY = 'epic-opened';
         <div class="min-w-0 flex-1 basis-56">
           <p class="font-semibold break-words">{{ titles() }}</p>
           <p class="text-xs text-muted">{{ t().epic.freeUntil(end()) }}</p>
+          @if (next(); as games) {
+            <p class="text-xs break-words text-muted">{{ games }}</p>
+          }
         </div>
         <a
           [href]="offers.claim_url"
@@ -53,6 +56,12 @@ export class EpicOffers {
   protected readonly end = computed(() => {
     const ends = (this.offers.value()?.games ?? []).map(({ ends_at }) => ends_at).sort();
     return ends.length > 0 ? formatDateTime(ends[0]) : '';
+  });
+  protected readonly next = computed(() => {
+    const games = this.offers.value()?.next ?? [];
+    if (games.length === 0 || Date.parse(games[0].starts_at) <= this.now()) return '';
+    const titles = games.map(({ title }) => title).join(', ');
+    return t().epic.next(titles, formatDateTime(games[0].starts_at));
   });
   protected readonly shown = computed(() => {
     const offers = this.offers.value();

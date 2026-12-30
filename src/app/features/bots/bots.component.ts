@@ -18,6 +18,7 @@ import {
 import { InstanceCard } from '../../shared/components/instance-card';
 import { InstanceRow } from '../../shared/components/instance-row';
 import { EpicOffers } from '../../shared/components/epic-offers';
+import { GiveawayList } from '../../shared/components/giveaway-list';
 import { BOT_VIEWS, botView, setBotView } from '../../shared/bot-view';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
 import { BOT_STATES, matchesMiner, type MinerFilter } from './miner-filter';
@@ -34,6 +35,7 @@ const MAX_WITHOUT_FILTER = 6;
     EpicOffers,
     ErrorView,
     FormField,
+    GiveawayList,
     Icon,
     InstanceCard,
     InstanceRow,

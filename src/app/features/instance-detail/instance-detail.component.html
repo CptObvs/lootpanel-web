@@ -137,7 +137,11 @@
         <app-points-results [instance]="instance" />
       }
       @if (type.hasDrops) {
-        <app-drops-results [instance]="instance" />
+        <app-drops-results
+          [class.mt-6]="type.hasStreamers"
+          [instance]="instance"
+          [alongside]="type.hasStreamers"
+        />
       }
       @if (type.hasStoreLogins) {
         <app-epic-offers class="mb-6" />

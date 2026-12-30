@@ -47,6 +47,7 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
     sprite: 'coin',
     tint: 'twitch',
     hasStreamers: true,
+    hasDrops: true,
     collects: ['coin', 'parachute'],
   },
   TwitchDropsMiner: {

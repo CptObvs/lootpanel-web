@@ -297,6 +297,12 @@ export const en = {
   epic: {
     freeUntil: (date: string) => `Free at Epic until ${date}`,
     claim: 'Claim at Epic',
+    next: (titles: string, date: string) => `Next: ${titles}, from ${date}`,
+  },
+  giveaways: {
+    title: 'Free games right now',
+    until: (date: string) => `until ${date}`,
+    source: 'Source:',
   },
   drops: {
     title: 'Drops',
