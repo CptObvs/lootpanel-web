@@ -40,6 +40,13 @@ describe('InstanceSetup', () => {
     expect(done.children.length).toBe(0);
   });
 
+  it('shows no code if Twitch does not know the name', () => {
+    const points = { miner_type: 'TwitchPointsMiner', stores: [], twitch_username: 'mia' };
+    const page = show([], { ...points, activation_code: 'ABC123', unknown_username: true });
+    expect(page.querySelector('code')).toBeNull();
+    expect(page.textContent).toContain('mia');
+  });
+
   it('asks for a lost login instead of showing the first steps', () => {
     const drops = { miner_type: 'TwitchDropsMiner', stores: [] };
     const fresh = show([], drops);

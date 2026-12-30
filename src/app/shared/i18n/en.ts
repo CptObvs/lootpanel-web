@@ -149,6 +149,8 @@ export const en = {
     updatePending: 'Update ready',
     hideSteps: 'Got it',
     twitchLoginOfOwner: 'Waiting for the owner’s Twitch login',
+    unknownUsername: (name: string) =>
+      `Twitch does not know “${name}”. Create the bot again with the right Twitch name.`,
     needsTwitchLogin: 'The miner is not logged in to Twitch.',
     openTwitch: 'Open Twitch',
     enterCode: 'Enter this code on Twitch:',

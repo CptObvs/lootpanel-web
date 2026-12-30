@@ -18,7 +18,11 @@ import { SteamLogin } from './steam-login';
   host: { class: 'flex flex-col items-start gap-3 empty:hidden' },
   template: `
     @if (instance().activation_code; as code) {
-      @if (isOwner()) {
+      @if (instance().unknown_username) {
+        <p class="text-sm font-semibold" role="status">
+          {{ t().bot.unknownUsername(instance().twitch_username ?? '') }}
+        </p>
+      } @else if (isOwner()) {
         <p class="text-sm font-semibold">{{ t().bot.enterCode }}</p>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
           <span class="flex items-center gap-1">

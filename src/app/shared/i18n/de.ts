@@ -149,6 +149,8 @@ export const de: Messages = {
     updatePending: 'Update bereit',
     hideSteps: 'Verstanden',
     twitchLoginOfOwner: 'Wartet auf den Twitch-Login des Besitzers',
+    unknownUsername: (name) =>
+      `Twitch kennt „${name}“ nicht. Leg den Bot mit dem richtigen Twitch-Namen neu an.`,
     needsTwitchLogin: 'Der Miner ist nicht bei Twitch eingeloggt.',
     openTwitch: 'Twitch öffnen',
     enterCode: 'Gib diesen Code bei Twitch ein:',

@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.5.0" },
+  "info": { "title": "LootPanel", "version": "1.6.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -2241,6 +2241,7 @@
           },
           "has_web_ui": { "type": "boolean" },
           "twitch_username": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "unknown_username": { "type": "boolean" },
           "activation_code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "activation_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "kick_login": {
@@ -2335,6 +2336,7 @@
           "stores",
           "streamers",
           "twitch_username",
+          "unknown_username",
           "update_available",
           "user_id",
           "waits_for_drops"

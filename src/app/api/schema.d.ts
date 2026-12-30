@@ -1979,6 +1979,7 @@ export interface components {
       idle_since: string | null;
       has_web_ui: boolean;
       twitch_username: string | null;
+      unknown_username: boolean;
       activation_code: string | null;
       activation_url: string | null;
       kick_login: components['schemas']['KickLogin'] | null;
