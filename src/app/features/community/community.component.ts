@@ -63,6 +63,7 @@ export class CommunityComponent {
       this.entries.value()?.find((entry) => entry.user_id === user?.id) ?? {
         user_id: user?.id ?? '',
         username: user?.username ?? '',
+        flair: null,
         level: { number: 1, starts_at: 0, ends_at: 100 },
         total: NOTHING,
         last_thirty_days: NOTHING,

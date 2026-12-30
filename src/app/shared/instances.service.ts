@@ -9,13 +9,10 @@ import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } f
 type SteamGame = components['schemas']['SteamGame'];
 type Points = components['schemas']['PointsResponse'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
-type EpicGames = components['schemas']['EpicGames'];
 export type Giveaway = components['schemas']['Giveaway'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type Chest = components['schemas']['ChestResponse'];
-export type Duel = components['schemas']['DuelResponse'];
-export type Player = components['schemas']['Player'];
 type Lock = components['schemas']['LockResponse'];
 export type InstanceStats = components['schemas']['InstanceStats'];
 
@@ -28,9 +25,7 @@ export type ServerUpdate =
   | { type: 'changed'; instance: Instance }
   | { type: 'deleted'; id: string }
   | { type: 'chat'; message: ChatMessage }
-  | { type: 'chat_deleted'; id: string }
-  /** Somebody has played, or challenged the user. */
-  | { type: 'duel' };
+  | { type: 'chat_deleted'; id: string };
 
 const path = (id: string) => ({ params: { path: { id } } });
 
@@ -44,8 +39,6 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
       return [{ type: 'chat', message: JSON.parse(data) as ChatMessage }];
     case 'chat_message_deleted':
       return [{ type: 'chat_deleted', id: (JSON.parse(data) as Pick<ChatMessage, 'id'>).id }];
-    case 'duel':
-      return [{ type: 'duel' }];
     default:
       return [];
   }
@@ -153,27 +146,6 @@ export class InstancesService {
     return request(api.PUT('/leaderboard/visibility', { body: { visible } }));
   }
 
-  /** One's own duels and everyone to play against. */
-  games(): Promise<components['schemas']['GamesResponse']> {
-    return request(api.GET('/games'));
-  }
-
-  challenge(game: Duel['game'], opponentId: string): Promise<Duel> {
-    return request(api.POST('/games/duels', { body: { game, opponent_id: opponentId } }));
-  }
-
-  dig(id: string, cell: number): Promise<Duel> {
-    return request(api.POST('/games/duels/{id}/dig', { ...path(id), body: { cell } }));
-  }
-
-  sendBots(id: string, bots: number[]): Promise<Duel> {
-    return request(api.POST('/games/duels/{id}/bots', { ...path(id), body: { bots } }));
-  }
-
-  giveUp(id: string): Promise<Duel> {
-    return request(api.POST('/games/duels/{id}/give-up', path(id)));
-  }
-
   /** The lock of the day. */
   lock(): Promise<Lock> {
     return request(api.GET('/games/lock'));
@@ -193,11 +165,6 @@ export class InstancesService {
 
   deleteChatMessage(id: string): Promise<unknown> {
     return request(api.DELETE('/chat/{id}', path(id)));
-  }
-
-  /** What Epic gives away now. */
-  epicGames(): Promise<EpicGames> {
-    return request(api.GET('/epic/free-games'));
   }
 
   /** What all stores give away now. */

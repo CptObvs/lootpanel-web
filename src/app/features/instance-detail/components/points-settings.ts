@@ -15,6 +15,7 @@ const STRATEGIES: PointsSettings['bet_strategy'][] = [
 ];
 /** What can be switched, with its picture. */
 const SWITCHES = {
+  live_only: 'coin',
   subscribed_first: 'crown',
   claim_drops: 'parachute',
   follow_raids: 'flag',

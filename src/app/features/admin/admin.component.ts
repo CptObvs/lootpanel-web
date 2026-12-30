@@ -18,6 +18,7 @@ import { BotsSection } from './sections/bots';
 import { Overview } from './sections/overview';
 import { RulesSection } from './sections/rules';
 import { ServerSection } from './sections/server';
+import { ShopSection } from './sections/shop';
 import { UpdatesSection } from './sections/updates';
 import { UsersSection } from './sections/users';
 import { ServerChecks } from './server-checks';
@@ -34,6 +35,7 @@ import { ServerChecks } from './server-checks';
     RouterLinkActive,
     RulesSection,
     ServerSection,
+    ShopSection,
     UpdatesSection,
     UsersSection,
   ],
@@ -47,7 +49,15 @@ export class AdminComponent {
   protected readonly question = inject(Confirmation).question;
   /** Part of the URL */
   readonly tab = input.required<string>();
-  protected readonly tabs = ['overview', 'bots', 'users', 'updates', 'server', 'rules'] as const;
+  protected readonly tabs = [
+    'overview',
+    'bots',
+    'users',
+    'shop',
+    'updates',
+    'server',
+    'rules',
+  ] as const;
   private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
 
   constructor() {

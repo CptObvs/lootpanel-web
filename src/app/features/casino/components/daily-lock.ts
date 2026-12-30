@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -167,6 +168,8 @@ const REFRESH_MS = 300_000;
 })
 export class DailyLock {
   protected readonly t = t;
+  /** It gives coins. */
+  readonly solved = output();
   protected readonly symbols = SYMBOLS;
   protected readonly length = LENGTH;
   protected readonly guesses = GUESSES;
@@ -213,7 +216,9 @@ export class DailyLock {
   private showResult(status: string): void {
     const outcome = this.outcome()?.nativeElement;
     (outcome ?? this.element.querySelector<HTMLElement>('[role=group] button'))?.focus();
-    if (status === 'solved') burst(outcome);
+    if (status !== 'solved') return;
+    burst(outcome);
+    this.solved.emit();
   }
 
   protected submit(day: string): void {

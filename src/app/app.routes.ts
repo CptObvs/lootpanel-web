@@ -58,11 +58,17 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/community/community.component').then((m) => m.CommunityComponent),
       },
+      { path: 'community/games', redirectTo: 'community/casino' },
       {
-        path: 'community/games',
-        data: named(() => t().play.title),
+        path: 'community/casino',
+        data: named(() => t().casino.title),
         loadComponent: () =>
-          import('./features/games/games.component').then((m) => m.GamesComponent),
+          import('./features/casino/casino.component').then((m) => m.CasinoComponent),
+      },
+      {
+        path: 'community/shop',
+        data: named(() => t().shop.title),
+        loadComponent: () => import('./features/shop/shop.component').then((m) => m.ShopComponent),
       },
       {
         path: 'notifications',

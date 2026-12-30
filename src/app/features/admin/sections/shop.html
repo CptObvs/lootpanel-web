@@ -1,0 +1,77 @@
+@if (shop.error()) {
+  <app-error-view [message]="shop.error()" />
+}
+@if (shop.value(); as value) {
+  <section class="panel">
+    <div class="flex items-center gap-2 p-4">
+      <h2 class="panel-title mr-auto">{{ t().shop.rewards }}</h2>
+      <app-button variant="secondary" (click)="editing.set(null)">{{
+        t().shop.newReward
+      }}</app-button>
+    </div>
+    <ul class="divide-y divide-line border-t border-line text-sm">
+      @for (reward of rewards(); track reward.id) {
+        <li class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+          <div class="min-w-48 flex-1">
+            <p class="font-medium break-words">{{ reward.title }}</p>
+            <p class="text-xs break-words text-muted">
+              {{ t().shop.coins(formatNumber(reward.price)) }},
+              @if (reward.seller) {
+                {{ t().shop.from(reward.seller) }}
+              } @else {
+                {{ t().shop.left(reward.stock) }}
+              }
+            </p>
+            <!-- Everyone sees the note, so read it before approving. -->
+            @if (reward.note) {
+              <p class="text-xs break-words">{{ reward.note }}</p>
+            }
+          </div>
+          @if (!reward.approved) {
+            <app-button (click)="approve(reward)">{{ t().shop.approve }}</app-button>
+          } @else if (!reward.seller) {
+            <app-button variant="secondary" (click)="editing.set(reward)">{{
+              t().shop.restock
+            }}</app-button>
+          }
+          <app-button variant="ghost" (click)="askToDelete(reward)">{{
+            t().common.delete
+          }}</app-button>
+        </li>
+      } @empty {
+        <li class="p-4 text-muted">{{ t().shop.adminEmpty }}</li>
+      }
+    </ul>
+  </section>
+  @if (value.purchases.length > 0) {
+    <section class="panel">
+      <h2 class="panel-title p-4">{{ t().shop.latest }}</h2>
+      <ul class="divide-y divide-line border-t border-line text-sm">
+        @for (item of value.purchases; track item.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <div class="min-w-48 flex-1">
+              <p class="font-medium break-words">{{ item.title }}</p>
+              <p class="text-xs text-muted">{{ summary(item) }}</p>
+            </div>
+            @if (item.refunded) {
+              <span class="tag">{{ t().shop.refunded }}</span>
+            } @else {
+              <app-button variant="ghost" (click)="askToRefund(item)">{{
+                t().shop.refund
+              }}</app-button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (!shop.error()) {
+  <app-loading-view />
+}
+@if (editing() !== undefined) {
+  <app-reward-dialog
+    [reward]="editing()!"
+    (saved)="shop.reload()"
+    (close)="editing.set(undefined)"
+  />
+}

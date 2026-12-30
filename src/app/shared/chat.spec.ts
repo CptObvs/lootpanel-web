@@ -8,6 +8,7 @@ const message = (id: string, username = 'lena', sent_at = '2100-01-01T00:00:00Z'
   id,
   user_id: username,
   username,
+  flair: null,
   message: id,
   sent_at,
 });

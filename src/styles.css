@@ -377,6 +377,60 @@
     }
   }
 
+  /* The colours of roulette are the same on light and dark. */
+  .roulette {
+    @apply border-2 text-[#fff8e7];
+    border-color: rgb(0 0 0 / 0.25);
+
+    &:enabled:hover {
+      filter: brightness(1.2);
+    }
+  }
+
+  .roulette-red {
+    background: #bd3449;
+  }
+
+  .roulette-black {
+    background: #2b2140;
+  }
+
+  .roulette-green {
+    background: #1f7a58;
+  }
+
+  .roulette-field {
+    @apply relative min-h-10 min-w-0 rounded px-1 text-sm font-semibold pointer-coarse:min-h-11;
+  }
+
+  .roulette-chip {
+    @apply pointer-events-none absolute -top-1.5 -right-1.5 z-1 grid h-5 min-w-5 place-items-center rounded-full border-2 border-accent-edge bg-accent px-0.5 text-[0.6875rem] leading-none text-on-accent tabular-nums;
+  }
+
+  .playing-card {
+    @apply flex h-24 w-17 shrink-0 flex-col justify-between rounded-md border-2 p-1.5 font-pixel;
+    border-color: #2b2140;
+    background: #fff8e7;
+    color: #2b2140;
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
+    animation: deal 0.25s steps(5) backwards;
+
+    > :nth-child(2) {
+      align-self: end;
+    }
+  }
+
+  .playing-card-red {
+    color: #bd3449;
+  }
+
+  @keyframes deal {
+    from {
+      transform: translateY(-1.5rem);
+      opacity: 0;
+    }
+  }
+
   /* A button that only shows an icon. */
   .button-icon {
     @apply w-9 shrink-0 px-0 pointer-coarse:w-11;

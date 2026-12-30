@@ -5,6 +5,7 @@ import { Chat } from '../../../shared/chat';
 import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
 import { Icon } from '../../../shared/components/icon';
+import { Sprite } from '../../../shared/components/sprite';
 import { formatDateTime, formatTime } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { ToastService } from '../../../shared/toast.service';
@@ -14,7 +15,7 @@ const MAX_LENGTH = 300;
 /** The chat of all users. */
 @Component({
   selector: 'app-chat-panel',
-  imports: [Button, ErrorView, FormField, FormRoot, Icon],
+  imports: [Button, ErrorView, FormField, FormRoot, Icon, Sprite],
   host: { class: 'panel flex flex-col overflow-hidden', '(document:visibilitychange)': 'read()' },
   template: `
     <h2 class="panel-title border-b border-line p-4">{{ t().community.chat }}</h2>
@@ -35,6 +36,9 @@ const MAX_LENGTH = 300;
               <span class="truncate font-semibold" [class.text-brand]="item.isOwn">{{
                 item.username
               }}</span>
+              @if (item.flair) {
+                <app-sprite class="size-4 shrink-0 self-center" [name]="item.flair" />
+              }
               @if (item.level) {
                 <span class="shrink-0 text-xs text-muted">{{
                   t().community.level(item.level)

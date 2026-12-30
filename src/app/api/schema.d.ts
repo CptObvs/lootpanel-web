@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  '/shop/flair': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['wearFlair'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/leaderboard/visibility': {
     parameters: {
       query?: never;
@@ -46,6 +62,22 @@ export interface paths {
     get?: never;
     put: operations['setKickToken'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/epic/account/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['finishEpicLogin'];
+    post: operations['startEpicLogin'];
     delete?: never;
     options?: never;
     head?: never;
@@ -111,6 +143,54 @@ export interface paths {
     put: operations['setDiscordWebhook'];
     post?: never;
     delete: operations['removeDiscordWebhook'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/shop/rewards/{id}/buy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyReward'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/shop/offers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['offerReward'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/shop/flairs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyFlair'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -340,7 +420,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/games/duels': {
+  '/epic/account/check': {
     parameters: {
       query?: never;
       header?: never;
@@ -349,55 +429,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['challenge'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/games/duels/{id}/give-up': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['giveUp'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/games/duels/{id}/dig': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['dig'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/games/duels/{id}/bots': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['sendBots'];
+    post: operations['checkEpicAccount'];
     delete?: never;
     options?: never;
     head?: never;
@@ -430,6 +462,86 @@ export interface paths {
     get: operations['listChatMessages'];
     put?: never;
     post: operations['sendChatMessage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/roulette': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['spinRoulette'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/blackjack': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['dealBlackjack'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/blackjack/stand': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['standBlackjack'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/blackjack/hit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['hitBlackjack'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/blackjack/double': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['doubleBlackjack'];
     delete?: never;
     options?: never;
     head?: never;
@@ -628,6 +740,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/shop/rewards': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['addReward'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/shop/rewards/{id}/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['restockReward'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/shop/rewards/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['approveReward'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/shop/purchases/{id}/refund': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['refundPurchase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/bots/stop': {
     parameters: {
       query?: never;
@@ -820,6 +996,22 @@ export interface paths {
     patch: operations['updateBlocked'];
     trace?: never;
   };
+  '/shop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getShop'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/leaderboard': {
     parameters: {
       query?: never;
@@ -980,22 +1172,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/games': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getGames_1'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/events': {
     parameters: {
       query?: never;
@@ -1028,6 +1204,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/epic/account': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getEpicAccount'];
+    put?: never;
+    post?: never;
+    delete: operations['disconnectEpicAccount'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/covers/{id}': {
     parameters: {
       query?: never;
@@ -1052,6 +1244,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['listCodes'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getCasino'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1156,6 +1364,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/shop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getShopOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/log': {
     parameters: {
       query?: never;
@@ -1236,6 +1460,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/shop/offers/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['withdrawOffer'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/codes/{id}': {
     parameters: {
       query?: never;
@@ -1300,6 +1540,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/shop/rewards/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['deleteReward'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/banned-ips/{ip}': {
     parameters: {
       query?: never;
@@ -1336,6 +1592,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** @enum {string} */
+    Flair: 'heart' | 'ticket' | 'ghost' | 'handheld' | 'chest' | 'crown';
+    WearRequest: {
+      flair?: components['schemas']['Flair'];
+    };
     VisibilityRequest: {
       visible: boolean;
     };
@@ -1433,6 +1694,7 @@ export interface components {
     PointsSettings: {
       priority: components['schemas']['StreamerPriority'];
       subscribed_first: boolean;
+      live_only: boolean;
       claim_drops: boolean;
       follow_raids: boolean;
       join_chat: boolean;
@@ -1476,6 +1738,29 @@ export interface components {
     StreamerPriority: 'list_order' | 'fewest_points' | 'most_points';
     /** @enum {string} */
     UnlinkedCampaigns: 'include' | 'last' | 'skip';
+    EpicLoginRequest: {
+      address: string;
+    };
+    EpicAccountResponse: {
+      name: string | null;
+      signed_in: boolean;
+      last_checked_at: string | null;
+      games: components['schemas']['FreeGame'][];
+    };
+    FreeGame: {
+      title: string;
+      store: components['schemas']['GameStore'];
+      state: components['schemas']['GameState'];
+      detail: string;
+      url: string | null;
+      cover_url: string | null;
+      time: string | null;
+      code: string | null;
+      redeem_on: string | null;
+      redeemed: boolean;
+    };
+    /** @enum {string} */
+    GameState: 'claimed' | 'owned' | 'open';
     SettingsDto: {
       /** Format: int32 */
       max_bots_per_user: number;
@@ -1501,9 +1786,45 @@ export interface components {
       muted: components['schemas']['NotificationKind'][];
     };
     /** @enum {string} */
-    NotificationKind: 'games' | 'drops' | 'codes' | 'logins' | 'bots' | 'duels' | 'admin';
+    NotificationKind: 'games' | 'drops' | 'codes' | 'logins' | 'bots' | 'shop' | 'admin';
     DiscordWebhookRequest: {
       url: string;
+    };
+    BuyRequest: {
+      /** Format: int64 */
+      price: number;
+    };
+    PurchaseResponse: {
+      id: string;
+      title: string;
+      content: string;
+      /** Format: int64 */
+      price: number;
+      refunded: boolean;
+      /** Format: date-time */
+      bought_at: string;
+    };
+    OfferRequest: {
+      title: string;
+      note: string;
+      /** Format: int64 */
+      price: number;
+      content: string;
+    };
+    RewardResponse: {
+      id: string;
+      title: string;
+      note: string;
+      /** Format: int64 */
+      price: number;
+      seller: string | null;
+      mine: boolean;
+      approved: boolean;
+      /** Format: int32 */
+      stock: number;
+    };
+    BuyFlairRequest: {
+      flair: components['schemas']['Flair'];
     };
     ChestResponse: {
       xp: number | null;
@@ -1550,65 +1871,8 @@ export interface components {
     };
     /** @enum {string} */
     LockStatus: 'playing' | 'solved' | 'failed';
-    DuelRequest: {
-      game: components['schemas']['Game'];
-      opponent_id: string;
-    };
-    /** @enum {string} */
-    Game: 'hunt' | 'heist';
-    DuelResponse: {
-      id: string;
-      game: components['schemas']['Game'];
-      status: components['schemas']['DuelStatus'];
-      opponent: components['schemas']['Player'];
-      my_turn: boolean;
-      started: boolean;
-      result: components['schemas']['DuelResult'] | null;
-      /** Format: date-time */
-      changed_at: string;
-      hunt: components['schemas']['HuntResponse'] | null;
-      heist: components['schemas']['HeistResponse'] | null;
-    };
-    /** @enum {string} */
-    DuelResult: 'won' | 'lost' | 'draw';
-    /** @enum {string} */
-    DuelStatus: 'open' | 'finished' | 'cancelled';
-    EarlierHeist: {
-      values: number[];
-      bots: number[];
-    };
-    HeistResponse: {
-      values: number[];
-      mine: number[] | null;
-      theirs: number[] | null;
-      opponent_ready: boolean;
-      earlier: components['schemas']['EarlierHeist'][];
-    };
-    HuntResponse: {
-      open: components['schemas']['OpenCell'][];
-      /** Format: int32 */
-      my_chests: number;
-      /** Format: int32 */
-      their_chests: number;
-      last_cell: number | null;
-      hidden: number[];
-    };
-    OpenCell: {
-      /** Format: int32 */
-      cell: number;
-      mine: boolean | null;
-      clue: number | null;
-    };
-    Player: {
-      id: string;
-      username: string;
-    };
-    DigRequest: {
-      /** Format: int32 */
-      cell: number;
-    };
-    HeistRequest: {
-      bots: number[];
+    EpicLoginResponse: {
+      url: string;
     };
     GenerateCodeRequest: {
       /** Format: int32 */
@@ -1633,10 +1897,52 @@ export interface components {
       id: string;
       user_id: string;
       username: string;
+      flair: components['schemas']['Flair'] | null;
       message: string;
       /** Format: date-time */
       sent_at: string;
     };
+    RouletteBet: {
+      field: components['schemas']['RouletteField'];
+      pick: number | null;
+      /** Format: int64 */
+      amount: number;
+    };
+    /** @enum {string} */
+    RouletteField: 'number' | 'dozen' | 'red' | 'black' | 'even' | 'odd' | 'low' | 'high';
+    RouletteRequest: {
+      bets: components['schemas']['RouletteBet'][];
+    };
+    RouletteResponse: {
+      /** Format: int32 */
+      number: number;
+      /** Format: int64 */
+      won: number;
+      /** Format: int64 */
+      coins: number;
+    };
+    BlackjackRequest: {
+      /** Format: int64 */
+      bet: number;
+    };
+    BlackjackResponse: {
+      player: string[];
+      /** Format: int32 */
+      player_total: number;
+      dealer: string[];
+      /** Format: int32 */
+      dealer_total: number;
+      /** Format: int64 */
+      bet: number;
+      can_double: boolean;
+      result: components['schemas']['BlackjackResult'] | null;
+      /** Format: int64 */
+      won: number;
+      /** Format: int64 */
+      coins: number;
+    };
+    /** @enum {string} */
+    BlackjackResult: 'blackjack' | 'won' | 'draw' | 'lost';
     TokenResponse: {
       access_token: string;
       token_type: string;
@@ -1693,6 +1999,16 @@ export interface components {
     ApprovalResponse: {
       password: string | null;
     };
+    RewardRequest: {
+      title: string;
+      note: string;
+      /** Format: int64 */
+      price: number;
+      items: string[];
+    };
+    RestockRequest: {
+      items: string[];
+    };
     BulkResponse: {
       /** Format: int32 */
       count: number;
@@ -1743,9 +2059,24 @@ export interface components {
     UpdateBlockedRequest: {
       blocked: boolean;
     };
+    FlairResponse: {
+      flair: components['schemas']['Flair'];
+      /** Format: int64 */
+      price: number;
+      owned: boolean;
+    };
+    ShopResponse: {
+      /** Format: int64 */
+      coins: number;
+      rewards: components['schemas']['RewardResponse'][];
+      purchases: components['schemas']['PurchaseResponse'][];
+      flairs: components['schemas']['FlairResponse'][];
+      wearing: components['schemas']['Flair'] | null;
+    };
     LeaderboardEntry: {
       user_id: string;
       username: string;
+      flair: components['schemas']['Flair'] | null;
       level: components['schemas']['Level'];
       total: components['schemas']['Loot'];
       last_thirty_days: components['schemas']['Loot'];
@@ -1818,24 +2149,10 @@ export interface components {
       last_seven_days: number;
       days: number[];
     };
-    FreeGame: {
-      title: string;
-      store: components['schemas']['GameStore'];
-      state: components['schemas']['GameState'];
-      detail: string;
-      url: string | null;
-      cover_url: string | null;
-      time: string | null;
-      code: string | null;
-      redeem_on: string | null;
-      redeemed: boolean;
-    };
     FreeGamesResponse: {
       accounts: components['schemas']['StoreAccount'][];
       games: components['schemas']['FreeGame'][];
     };
-    /** @enum {string} */
-    GameState: 'claimed' | 'owned' | 'open';
     StoreAccount: {
       store: components['schemas']['GameStore'];
       name: string;
@@ -1857,10 +2174,6 @@ export interface components {
     };
     /** @enum {string} */
     GiveawayKind: 'game' | 'extra';
-    GamesResponse: {
-      duels: components['schemas']['DuelResponse'][];
-      players: components['schemas']['Player'][];
-    };
     EpicGame: {
       title: string;
       /** Format: date-time */
@@ -1876,6 +2189,40 @@ export interface components {
       /** Format: date-time */
       starts_at: string;
     };
+    BigWin: {
+      username: string;
+      flair: components['schemas']['Flair'] | null;
+      game: components['schemas']['CasinoGame'];
+      /** Format: int64 */
+      amount: number;
+    };
+    /** @enum {string} */
+    CasinoGame: 'roulette' | 'blackjack';
+    CasinoResponse: {
+      /** Format: int64 */
+      coins: number;
+      round: components['schemas']['BlackjackResponse'] | null;
+      changes: components['schemas']['CoinChange'][];
+      wins: components['schemas']['BigWin'][];
+    };
+    CoinChange: {
+      /** Format: date */
+      day: string;
+      source: components['schemas']['CoinSource'];
+      /** Format: int64 */
+      amount: number;
+    };
+    /** @enum {string} */
+    CoinSource:
+      | 'bots'
+      | 'saving'
+      | 'loot'
+      | 'chest'
+      | 'playing'
+      | 'roulette'
+      | 'blackjack'
+      | 'shop'
+      | 'sales';
     AccountRequestResponse: {
       id: string;
       type: components['schemas']['AccountRequestType'];
@@ -1959,6 +2306,20 @@ export interface components {
       /** Format: int64 */
       build_cache_bytes: number;
     };
+    AdminPurchaseResponse: {
+      id: string;
+      username: string;
+      title: string;
+      /** Format: int64 */
+      price: number;
+      refunded: boolean;
+      /** Format: date-time */
+      bought_at: string;
+    };
+    AdminShopResponse: {
+      rewards: components['schemas']['RewardResponse'][];
+      purchases: components['schemas']['AdminPurchaseResponse'][];
+    };
     LogEntry: {
       /** Format: date-time */
       time: string;
@@ -2013,6 +2374,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  wearFlair: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WearRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   updateVisibility: {
     parameters: {
       query?: never;
@@ -2081,6 +2464,50 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InstanceResponse'];
+        };
+      };
+    };
+  };
+  finishEpicLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EpicLoginRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EpicAccountResponse'];
+        };
+      };
+    };
+  };
+  startEpicLogin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EpicLoginResponse'];
         };
       };
     };
@@ -2245,6 +2672,78 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  buyReward: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BuyRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseResponse'];
+        };
+      };
+    };
+  };
+  offerReward: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OfferRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RewardResponse'];
+        };
+      };
+    };
+  };
+  buyFlair: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BuyFlairRequest'];
+      };
+    };
     responses: {
       /** @description No Content */
       204: {
@@ -2629,101 +3128,21 @@ export interface operations {
       };
     };
   };
-  challenge: {
+  checkEpicAccount: {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DuelRequest'];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DuelResponse'];
-        };
-      };
-    };
-  };
-  giveUp: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
     requestBody?: never;
     responses: {
-      /** @description OK */
-      200: {
+      /** @description Accepted */
+      202: {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          'application/json': components['schemas']['DuelResponse'];
-        };
-      };
-    };
-  };
-  dig: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DigRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DuelResponse'];
-        };
-      };
-    };
-  };
-  sendBots: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['HeistRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DuelResponse'];
-        };
+        content?: never;
       };
     };
   };
@@ -2791,6 +3210,114 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ChatMessage'];
+        };
+      };
+    };
+  };
+  spinRoulette: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RouletteRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RouletteResponse'];
+        };
+      };
+    };
+  };
+  dealBlackjack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BlackjackRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlackjackResponse'];
+        };
+      };
+    };
+  };
+  standBlackjack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlackjackResponse'];
+        };
+      };
+    };
+  };
+  hitBlackjack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlackjackResponse'];
+        };
+      };
+    };
+  };
+  doubleBlackjack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlackjackResponse'];
         };
       };
     };
@@ -3067,6 +3594,92 @@ export interface operations {
       query?: never;
       header?: never;
       path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  addReward: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RewardRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  restockReward: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RestockRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  approveReward: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  refundPurchase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
       cookie?: never;
     };
     requestBody?: never;
@@ -3426,6 +4039,26 @@ export interface operations {
       };
     };
   };
+  getShop: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ShopResponse'];
+        };
+      };
+    };
+  };
   getLeaderboard: {
     parameters: {
       query?: never;
@@ -3642,26 +4275,6 @@ export interface operations {
       };
     };
   };
-  getGames_1: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['GamesResponse'];
-        };
-      };
-    };
-  };
   streamEvents: {
     parameters: {
       query?: never;
@@ -3699,6 +4312,44 @@ export interface operations {
         content: {
           'application/json': components['schemas']['EpicGames'];
         };
+      };
+    };
+  };
+  getEpicAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EpicAccountResponse'];
+        };
+      };
+    };
+  };
+  disconnectEpicAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -3740,6 +4391,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InviteCodeResponse'][];
+        };
+      };
+    };
+  };
+  getCasino: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CasinoResponse'];
         };
       };
     };
@@ -3864,6 +4535,26 @@ export interface operations {
       };
     };
   };
+  getShopOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminShopResponse'];
+        };
+      };
+    };
+  };
   getLog: {
     parameters: {
       query?: never;
@@ -3966,6 +4657,26 @@ export interface operations {
       };
     };
   };
+  withdrawOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   deleteCode: {
     parameters: {
       query?: never;
@@ -4027,6 +4738,26 @@ export interface operations {
     };
   };
   rejectAccountRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  deleteReward: {
     parameters: {
       query?: never;
       header?: never;
