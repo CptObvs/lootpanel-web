@@ -10,20 +10,22 @@ const SUITS: Record<string, string> = {
   C: '\u2663\uFE0E',
 };
 
-/** A card such as "10H", or its back. */
+/** A card such as "10H", or its back. It turns over once it is known. */
 @Component({
   selector: 'app-playing-card',
   imports: [Sprite],
-  host: { class: 'playing-card', '[class.playing-card-red]': 'isRed()' },
+  host: { class: 'playing-card', '[class.playing-card-hidden]': 'card() === null' },
   template: `
-    @if (card()) {
-      <span class="text-xl leading-none" aria-hidden="true">{{ rank() }}</span>
-      <span class="text-3xl leading-none" aria-hidden="true">{{ suits[suit()] }}</span>
-      <span class="sr-only">{{ t().casino.card(rank(), suit()) }}</span>
-    } @else {
-      <app-sprite class="m-auto size-10" name="chest" />
-      <span class="sr-only">{{ t().casino.hiddenCard }}</span>
-    }
+    <span class="playing-card-front" [class.playing-card-red]="isRed()" aria-hidden="true">
+      <span>{{ rank() }}</span>
+      <span>{{ suits[suit()] }}</span>
+    </span>
+    <span class="playing-card-back" aria-hidden="true"
+      ><app-sprite class="size-8" name="chest"
+    /></span>
+    <span class="sr-only">{{
+      card() ? t().casino.card(rank(), suit()) : t().casino.hiddenCard
+    }}</span>
   `,
 })
 export class PlayingCard {
@@ -32,5 +34,5 @@ export class PlayingCard {
   readonly card = input.required<string | null>();
   protected readonly rank = computed(() => this.card()?.slice(0, -1) ?? '');
   protected readonly suit = computed(() => this.card()?.slice(-1) ?? '');
-  protected readonly isRed = computed(() => 'HD'.includes(this.suit()) && this.card() !== null);
+  protected readonly isRed = computed(() => ['H', 'D'].includes(this.suit()));
 }

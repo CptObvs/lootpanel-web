@@ -33,6 +33,82 @@
   @apply top-auto right-auto -bottom-1.5 -left-1.5 h-6 min-w-6 border-[#fff8e7] bg-[#7446d8] text-xs text-[#fff8e7];
 }
 
+.roulette-chip-won {
+  animation: chip-won 0.45s steps(6) 3;
+}
+
+.roulette-chip-lost {
+  @apply opacity-30 transition-opacity duration-500;
+}
+
+@keyframes chip-won {
+  50% {
+    transform: translateY(-0.6rem);
+  }
+}
+
+/* Where the ball has landed. */
+.roulette-hit {
+  @apply outline-3 outline-accent;
+  animation: hit 0.45s steps(2) 3;
+}
+
+@keyframes hit {
+  50% {
+    outline-color: transparent;
+  }
+}
+
+.wheel {
+  --size: clamp(34rem, 130cqw, 56rem);
+  @apply relative overflow-hidden;
+  height: clamp(10.5rem, 33cqw, 13rem);
+}
+
+.wheel-layer,
+.wheel-arm {
+  @apply absolute top-2 left-1/2;
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+}
+
+.wheel text {
+  @apply font-extrabold;
+  fill: #fff8e7;
+  font-size: 7px;
+  text-anchor: middle;
+}
+
+.wheel-red {
+  fill: #bd3449;
+}
+
+.wheel-black {
+  fill: #2b2140;
+}
+
+.wheel-green {
+  fill: #1f7a58;
+}
+
+/* As narrow as the ball, so that it takes hardly any memory to turn. */
+.wheel-arm {
+  --ball: calc(var(--size) * 0.036);
+  width: var(--ball);
+  margin-left: calc(var(--ball) / -2);
+  will-change: transform;
+}
+
+.wheel-ball {
+  @apply absolute inset-x-0 block aspect-square rounded-full bg-[#fff8e7];
+  top: 2.6%;
+  transform: translateY(420%);
+  box-shadow:
+    inset -2px -2px 0 rgb(0 0 0 / 0.25),
+    0 2px 0 rgb(0 0 0 / 0.35);
+}
+
 /* A chip to bet with. Its edge has the notches of a real one. */
 .chip {
   --edge: #fff8e7;
@@ -93,15 +169,35 @@
 }
 
 .playing-card {
-  @apply flex h-24 w-17 shrink-0 flex-col justify-between rounded-md border-2 p-1.5 font-pixel;
+  --height: 6rem;
+  @apply relative shrink-0;
+  width: calc(var(--height) * 0.7);
+  height: var(--height);
+  transform-style: preserve-3d;
+  transition: transform 0.3s steps(8);
+}
+
+.playing-card-hidden {
+  transform: rotateY(180deg);
+}
+
+.playing-card-front,
+.playing-card-back {
+  @apply absolute inset-0 rounded-md border-2;
   border-color: #2b2140;
+  backface-visibility: hidden;
+}
+
+.playing-card-front {
+  @apply flex flex-col justify-between p-1 leading-none font-extrabold tabular-nums;
   background: #fff8e7;
   color: #2b2140;
+  font-size: calc(var(--height) * 0.26);
   box-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
-  animation: deal 0.25s steps(5) backwards;
 
   > :nth-child(2) {
     align-self: end;
+    font-size: 1.4em;
   }
 }
 
@@ -109,9 +205,211 @@
   color: #bd3449;
 }
 
-@keyframes deal {
-  from {
-    transform: translateY(-1.5rem);
-    opacity: 0;
+.playing-card-back {
+  @apply grid place-items-center;
+  background: repeating-linear-gradient(45deg, #7446d8 0 4px, #6238bd 4px 8px);
+  box-shadow: inset 0 0 0 3px #fff8e7;
+  transform: rotateY(180deg);
+}
+
+.hand {
+  --height: 4.5rem;
+  @apply flex justify-center gap-1;
+  min-height: var(--height);
+
+  > .playing-card {
+    --height: inherit;
+  }
+
+  /* Many cards lie over each other. */
+  &:has(> :nth-child(4)) > :not(:first-child) {
+    margin-left: calc(var(--height) * -0.35);
+  }
+}
+
+.hand-own {
+  --height: 6rem;
+}
+
+.hand-small {
+  --height: 2.6rem;
+  @apply gap-0;
+
+  > :not(:first-child) {
+    margin-left: calc(var(--height) * -0.35);
+  }
+
+  &:has(> :nth-child(4)) > :not(:first-child) {
+    margin-left: calc(var(--height) * -0.55);
+  }
+
+  .playing-card-front {
+    font-size: 0.8rem;
+  }
+}
+
+/* The table looks the same on light and dark. */
+.felt {
+  @apply relative grid justify-items-center gap-y-1.5 p-3 text-[#fff8e7];
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 50% 0, #23805e, #175c43);
+  box-shadow:
+    inset 0 0 0 4px #6d4129,
+    inset 0 0 0 5px #c9a35c;
+}
+
+.felt-label {
+  @apply flex h-6 items-center justify-center gap-2 text-sm font-semibold;
+}
+
+.felt-dealer .felt-label {
+  @apply mb-1.5;
+}
+
+.felt-front .felt-label {
+  @apply mt-2;
+}
+
+.felt-total {
+  @apply rounded bg-black/35 px-1.5 text-xs leading-5 font-bold tabular-nums;
+}
+
+.felt-bet {
+  @apply grid h-5 min-w-5 place-items-center rounded-full border-2 border-accent-edge bg-accent px-1 text-xs leading-none font-extrabold text-on-accent tabular-nums;
+}
+
+.felt-seat .felt-total {
+  @apply absolute top-7.5 right-0.5 z-1 bg-[#10291f] leading-4;
+}
+
+.felt-seat app-user-name app-sprite {
+  @apply @max-xl:hidden!;
+}
+
+.felt-deck {
+  @apply absolute top-4 right-4 grid h-16 w-11 place-items-center rounded-md border-2;
+  border-color: #2b2140;
+  background: repeating-linear-gradient(45deg, #7446d8 0 4px, #6238bd 4px 8px);
+  box-shadow:
+    inset 0 0 0 3px #fff8e7,
+    2px 2px 0 #fff8e7,
+    3px 3px 0 #2b2140,
+    5px 5px 0 #fff8e7,
+    6px 6px 0 #2b2140;
+}
+
+.felt-timer {
+  @apply absolute top-23 right-3 w-16 text-center text-xs leading-tight tabular-nums;
+}
+
+/* Words and places are printed on the felt. */
+.felt-print {
+  @apply w-full max-w-sm;
+
+  text {
+    @apply font-pixel;
+    fill: rgb(255 248 231 / 0.75);
+    font-size: 15px;
+  }
+}
+
+.felt-place {
+  @apply rounded-md border-2 border-dashed border-[#fff8e7]/30;
+  width: calc(var(--height) * 0.7);
+  height: var(--height);
+}
+
+.felt-seats {
+  @apply grid w-full grid-cols-5 gap-1;
+}
+
+.felt-seat {
+  @apply relative flex h-25 min-w-0 flex-col items-center justify-end gap-0.5 rounded-md border-2 border-[#fff8e7]/15 px-0.5 pb-1;
+}
+
+.felt-seat-active {
+  border-color: #fff8e7;
+}
+
+.felt-seat-lost {
+  @apply opacity-60;
+}
+
+/* Three pixels that take turns. */
+.thinking {
+  @apply flex gap-0.5;
+
+  i {
+    @apply size-1 bg-current;
+    animation: thinking 1.2s steps(1) infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  }
+}
+
+@keyframes thinking {
+  33% {
+    opacity: 0.25;
+  }
+}
+
+/* With enough space, the others sit around the table. The first one is next to the user. */
+@container (width >= 36rem) {
+  .felt {
+    @apply pt-4 pb-5;
+  }
+
+  .felt-dealer .hand {
+    --height: 5rem;
+  }
+
+  .hand-own {
+    --height: 8rem;
+  }
+
+  .hand-small {
+    --height: 3rem;
+
+    &:has(> :nth-child(4)) > :not(:first-child) {
+      margin-left: calc(var(--height) * -0.35);
+    }
+  }
+
+  .felt-seat .felt-total {
+    @apply right-3;
+  }
+
+  .felt-seats {
+    @apply contents;
+  }
+
+  .felt-seat {
+    @apply absolute w-31;
+
+    &:nth-child(1) {
+      @apply bottom-5 left-8;
+    }
+
+    &:nth-child(2) {
+      @apply right-8 bottom-5;
+    }
+
+    &:nth-child(3) {
+      @apply bottom-32 left-5;
+    }
+
+    &:nth-child(4) {
+      @apply right-5 bottom-32;
+    }
+
+    &:nth-child(5) {
+      @apply top-4 left-3;
+    }
   }
 }

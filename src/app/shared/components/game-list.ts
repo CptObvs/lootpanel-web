@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { formatDate } from '../dates';
 import { t, translateServerMessage } from '../i18n/i18n';
@@ -15,7 +16,6 @@ import type { FoundGame, FreeGame, GameStore } from '../miner-types';
 import { storeName } from '../stores';
 import { InstancesService } from '../instances.service';
 import { trackLoading } from '../loading';
-import { formatNumber } from '../numbers';
 import { ToastService } from '../toast.service';
 import { Button } from './button';
 import { CopyableCode } from './copyable-code';
@@ -25,34 +25,51 @@ import { ShareCodeDialog } from './share-code-dialog';
 import { Sprite } from './sprite';
 import { StoreIcon } from './store-icon';
 
+/** How many of the newest games are shown at first. */
+const PREVIEW_SIZE = 8;
 const PAGE_SIZE = 24;
 
-/** Games that the bots have found, as tiles or as a list. Closed at first, because there can be many. */
+/** Games that a bot has found: the newest ones, and on request all of them with a search. */
 @Component({
   selector: 'app-game-list',
-  imports: [Button, CopyableCode, GameCover, Icon, ShareCodeDialog, Sprite, StoreIcon],
+  imports: [
+    NgTemplateOutlet,
+    Button,
+    CopyableCode,
+    GameCover,
+    Icon,
+    ShareCodeDialog,
+    Sprite,
+    StoreIcon,
+  ],
   host: { class: 'block' },
   template: `
     @if (error()) {
       <p class="pb-3 text-sm text-bad" role="alert">{{ error() }}</p>
     }
-    <details class="group" (toggle)="opened.set(details.open)" #details>
-      <summary
-        class="mb-3 flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 hover:text-brand"
-      >
-        <app-icon name="chevron-right" class="text-muted group-open:rotate-90" />
+    <section #section>
+      <div class="mb-3 flex items-baseline justify-between gap-3">
         <h2 class="panel-title">{{ t().games.loot }}</h2>
-        <span class="text-sm text-muted tabular-nums">{{ formatNumber(games().length) }}</span>
-      </summary>
-      @if (opened()) {
-        @if (games().length > 0) {
-          <div class="mb-4 flex flex-wrap items-center gap-2">
+        @if (showsAll() || selected().length > previewSize) {
+          <button
+            type="button"
+            class="link text-sm"
+            [attr.aria-expanded]="showsAll()"
+            (click)="toggleAll()"
+          >
+            {{ showsAll() ? t().common.showLess : t().games.showAll(selected().length) }}
+          </button>
+        }
+      </div>
+      @if (showsAll() || filters().length > 0) {
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          @if (filters().length > 0) {
             <div
               class="segments max-w-full overflow-x-auto"
               role="group"
               [attr.aria-label]="t().games.filter"
             >
-              @for (option of filters; track option) {
+              @for (option of filters(); track option) {
                 <button
                   type="button"
                   class="shrink-0 gap-1.5 whitespace-nowrap"
@@ -64,6 +81,8 @@ const PAGE_SIZE = 24;
                 </button>
               }
             </div>
+          }
+          @if (showsAll()) {
             <div class="flex min-w-0 grow flex-wrap gap-2 xl:justify-end">
               <input
                 type="search"
@@ -108,6 +127,7 @@ const PAGE_SIZE = 24;
                     [attr.aria-label]="t().games.layouts[option]"
                     [title]="t().games.layouts[option]"
                     [attr.aria-pressed]="layout() === option"
+                    [disabled]="filter() === 'code'"
                     (click)="setLayout(option)"
                   >
                     <app-icon [name]="option" />
@@ -115,76 +135,86 @@ const PAGE_SIZE = 24;
                 }
               </div>
             </div>
-          </div>
-        }
-        <ul
-          [class]="
-            layout() === 'list'
-              ? 'divide-y divide-line'
-              : 'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]'
-          "
-        >
-          @for (game of visible(); track key(game)) {
-            <li
-              class="relative flex"
-              [class]="layout() === 'list' ? 'gap-3 py-3' : 'flex-col gap-2'"
+          }
+        </div>
+      }
+      <ul
+        [class]="
+          asRows() ? 'divide-y divide-line' : 'grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4'
+        "
+      >
+        @for (game of visible(); track key(game)) {
+          <li class="relative flex" [class]="asRows() ? 'gap-3 py-3' : 'flex-col gap-2'">
+            <app-game-cover
+              class="shrink-0"
+              [class]="asRows() ? 'w-28 self-start' : 'w-full'"
+              [class.opacity-60]="game.state === 'open'"
+              [class.grayscale]="game.state === 'open'"
+              [game]="game"
+            />
+            <div
+              class="min-w-0 flex-1 text-xs text-muted"
+              [class]="asRows() ? 'sm:flex sm:items-start sm:justify-between sm:gap-6' : ''"
             >
-              <app-game-cover
-                class="shrink-0"
-                [class]="layout() === 'list' ? 'w-28 self-start' : 'w-full'"
-                [class.opacity-60]="game.state === 'open'"
-                [class.grayscale]="game.state === 'open'"
-                [game]="game"
-              />
-              <div
-                class="min-w-0 flex-1 text-xs text-muted"
-                [class]="
-                  layout() === 'list' ? 'sm:flex sm:items-start sm:justify-between sm:gap-6' : ''
-                "
-              >
-                <div class="min-w-0">
-                  <h3 class="line-clamp-2 text-sm font-semibold text-ink">
-                    @if (game.url) {
-                      <a
-                        [href]="game.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="underline-offset-2 after:absolute after:inset-0 hover:underline"
-                        >{{ game.title }}
-                        <app-icon name="external" class="size-3.5 align-[-0.125em] text-muted"
-                      /></a>
-                    } @else {
-                      {{ game.title }}
-                    }
-                  </h3>
-                  <p class="mt-0.5">
-                    @if (game.state === 'claimed') {
-                      <app-icon name="check" class="size-3.5 align-[-0.2em] text-good" />
-                      <span class="sr-only">{{ t().games.claimed }}: </span>
-                    }
-                    <app-store-icon
-                      [store]="game.store"
-                      class="mx-0.5 inline-block size-3.5 align-[-0.15em]"
-                    />
-                    {{ storeName(game.store) }}
-                    @if (game.time) {
-                      · {{ formatDate(game.time) }}
+              <div class="min-w-0">
+                <h3 class="line-clamp-2 text-sm font-semibold text-ink">
+                  @if (game.url) {
+                    <a
+                      [href]="game.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline-offset-2 after:absolute after:inset-0 hover:underline"
+                      >{{ game.title }}
+                      @if (asRows()) {
+                        <app-icon name="external" class="size-3.5 align-[-0.125em] text-muted" />
+                      }
+                    </a>
+                  } @else {
+                    {{ game.title }}
+                  }
+                </h3>
+                <p class="mt-0.5">
+                  @if (game.state === 'claimed') {
+                    <span class="sr-only">{{ t().games.claimed }}: </span>
+                  }
+                  <app-store-icon
+                    [store]="game.store"
+                    class="mr-0.5 inline-block size-3.5 align-[-0.15em]"
+                  />
+                  <span [class.sr-only]="!asRows()">{{ storeName(game.store) }}</span>
+                  @if (game.time) {
+                    {{ asRows() ? '· ' : '' }}{{ formatDate(game.time) }}
+                  }
+                </p>
+                @if (game.state !== 'claimed') {
+                  <p [class.text-warn]="game.state === 'open'">
+                    {{ t().games[game.state] }}
+                    @if (game.state === 'open' && reason(game); as reason) {
+                      · {{ reason }}
                     }
                   </p>
-                  @if (game.state !== 'claimed') {
-                    <p [class.text-warn]="game.state === 'open'">
-                      {{ t().games[game.state] }}
-                      @if (game.state === 'open' && reason(game); as reason) {
-                        · {{ reason }}
-                      }
-                    </p>
-                  }
-                </div>
-                @if (game.code) {
+                }
+              </div>
+              @if (game.code) {
+                @if (filter() === 'code') {
+                  <ng-container [ngTemplateOutlet]="code" />
+                } @else {
+                  <details class="relative z-1">
+                    <summary
+                      class="w-fit list-none py-1 pointer-coarse:py-3 [&::-webkit-details-marker]:hidden"
+                    >
+                      <span class="link">{{
+                        game.redeemed ? t().games.redeemed : t().games.showCode
+                      }}</span>
+                    </summary>
+                    <ng-container [ngTemplateOutlet]="code" />
+                  </details>
+                }
+                <!-- Above the link, which covers the whole game -->
+                <ng-template #code>
                   <div class="shrink-0">
-                    <p class="mt-1.5" [class.sm:mt-0]="layout() === 'list'">
+                    <p class="mt-1.5 sm:mt-0">
                       @if (game.redeem_url) {
-                        <!-- Above the link, which covers the whole game -->
                         <a
                           [href]="game.redeem_url"
                           target="_blank"
@@ -197,10 +227,9 @@ const PAGE_SIZE = 24;
                         {{ t().games.redeem(game.redeem_on) }}
                       }
                     </p>
-                    <!-- Above the link, which covers the whole game -->
                     <app-copyable-code class="relative z-1 mt-1 w-fit" [text]="game.code" />
                     <label
-                      class="relative z-1 mt-2 flex w-fit cursor-pointer items-center gap-2 py-1"
+                      class="relative z-1 mt-1 flex w-fit cursor-pointer items-center gap-2 py-1"
                     >
                       <input
                         #redeemed
@@ -222,44 +251,44 @@ const PAGE_SIZE = 24;
                       </button>
                     }
                   </div>
-                }
-              </div>
-            </li>
-          } @empty {
-            <li class="col-span-full flex items-center gap-3 text-sm text-muted">
-              <app-sprite name="ghost" class="size-12" />
-              {{ games().length > 0 ? t().games.noMatch : t().games.empty }}
-            </li>
-          }
-        </ul>
-        @if (pageCount() > 1) {
-          <nav
-            class="mt-5 flex items-center justify-center gap-3 text-sm"
-            [attr.aria-label]="t().games.pages"
-          >
-            <app-button
-              variant="secondary"
-              [label]="t().games.previousPage"
-              [disabled]="page() === 0"
-              (click)="turnTo(page() - 1, details)"
-            >
-              <app-icon name="chevron-left" />
-            </app-button>
-            <span class="tabular-nums" aria-live="polite">{{
-              t().games.page(page() + 1, pageCount())
-            }}</span>
-            <app-button
-              variant="secondary"
-              [label]="t().games.nextPage"
-              [disabled]="page() + 1 === pageCount()"
-              (click)="turnTo(page() + 1, details)"
-            >
-              <app-icon name="chevron-right" />
-            </app-button>
-          </nav>
+                </ng-template>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="col-span-full flex items-center gap-3 text-sm text-muted">
+            <app-sprite name="ghost" class="size-12" />
+            {{ games().length > 0 ? t().games.noMatch : t().games.empty }}
+          </li>
         }
+      </ul>
+      @if (showsAll() && pageCount() > 1) {
+        <nav
+          class="mt-5 flex items-center justify-center gap-3 text-sm"
+          [attr.aria-label]="t().games.pages"
+        >
+          <app-button
+            variant="secondary"
+            [label]="t().games.previousPage"
+            [disabled]="page() === 0"
+            (click)="turnTo(page() - 1, section)"
+          >
+            <app-icon name="chevron-left" />
+          </app-button>
+          <span class="tabular-nums" aria-live="polite">{{
+            t().games.page(page() + 1, pageCount())
+          }}</span>
+          <app-button
+            variant="secondary"
+            [label]="t().games.nextPage"
+            [disabled]="page() + 1 === pageCount()"
+            (click)="turnTo(page() + 1, section)"
+          >
+            <app-icon name="chevron-right" />
+          </app-button>
+        </nav>
       }
-    </details>
+    </section>
     @if (sharing(); as game) {
       <app-share-code-dialog [game]="game" (shared)="changed.emit()" (close)="sharing.set(null)" />
     }
@@ -275,7 +304,7 @@ export class GameList {
   protected readonly t = t;
   protected readonly formatDate = formatDate;
   protected readonly storeName = storeName;
-  protected readonly filters = GAME_FILTERS;
+  protected readonly previewSize = PREVIEW_SIZE;
   protected readonly orders = GAME_ORDERS;
   protected readonly layouts = GAME_LAYOUTS;
   protected readonly layout = gameLayout;
@@ -286,9 +315,16 @@ export class GameList {
   protected readonly store = signal<GameStore | ''>('');
   protected readonly filter = signal<GameFilter>('all');
   protected readonly order = signal<GameOrder>('newest');
-  protected readonly opened = signal(false);
-  protected readonly formatNumber = formatNumber;
+  protected readonly showsAll = signal(false);
+  /** Codes need the space of a row. */
+  protected readonly asRows = computed(() => this.layout() === 'list' || this.filter() === 'code');
 
+  /** None as long as all games have been claimed. The chosen one stays when its last game goes. */
+  protected readonly filters = computed(() => {
+    const has = (filter: GameFilter) => filterGames(this.games(), filter).length > 0;
+    if (this.filter() === 'all' && !has('code') && !has('open')) return [];
+    return GAME_FILTERS.filter((filter) => filter === this.filter() || has(filter));
+  });
   protected readonly stores = computed(() => [...new Set(this.games().map(({ store }) => store))]);
   private readonly found = computed(() => searchGames(this.games(), this.text(), this.store()));
   protected readonly counts = computed(
@@ -311,7 +347,9 @@ export class GameList {
     Math.max(0, Math.min(this.wantedPage(), this.pageCount() - 1)),
   );
   protected readonly visible = computed(() =>
-    this.selected().slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE),
+    this.showsAll()
+      ? this.selected().slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE)
+      : this.selected().slice(0, PREVIEW_SIZE),
   );
   private readonly instances = inject(InstancesService);
   private readonly toast = inject(ToastService);
@@ -330,6 +368,15 @@ export class GameList {
         this.toast.showError(error);
       },
     );
+  }
+
+  /** The short list has no fields to undo a search. */
+  protected toggleAll(): void {
+    this.showsAll.update((all) => !all);
+    if (this.showsAll()) return;
+    this.text.set('');
+    this.store.set('');
+    this.order.set('newest');
   }
 
   /** Keeps the elements of a game when others appear or go. */

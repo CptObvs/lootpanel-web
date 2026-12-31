@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { BlackjackRound } from '../../shared/blackjack-round';
 import { CasinoService } from '../../shared/casino.service';
 import { Chat } from '../../shared/chat';
 import { InstancesService } from '../../shared/instances.service';
@@ -17,7 +18,6 @@ const entry = (username: string, xp: number, recent: number, points: number) => 
   stores: 0,
   longest_streak: 0,
   badge: null,
-  locks: 0,
   visits: 0,
   depth: 0,
   coins: username === 'fee' ? 9 : 0,
@@ -29,9 +29,16 @@ describe('CommunityComponent', () => {
     const entries = [entry('mira', 20, 0, 50), entry('jonas', 50, 0, 10), entry('fee', 20, 0, 90)];
     TestBed.configureTestingModule({
       providers: [
+        BlackjackRound,
         Chat,
         RouletteRound,
-        { provide: CasinoService, useValue: { table: () => new Promise(() => {}) } },
+        {
+          provide: CasinoService,
+          useValue: {
+            blackjack: () => new Promise(() => {}),
+            roulette: () => new Promise(() => {}),
+          },
+        },
         provideRouter([]),
         {
           provide: InstancesService,

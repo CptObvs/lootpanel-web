@@ -35,3 +35,39 @@ export function place(
     isSame(bet, field, pick) ? { ...bet, amount: Math.min(MAX_BET, amount + chip) } : bet,
   );
 }
+
+/** Same as in the backend. The zero only wins as a number. */
+export function wins(field: RouletteField, pick: number | null, number: number): boolean {
+  if (field === 'number') return number === pick;
+  if (number === 0) return false;
+  switch (field) {
+    case 'dozen':
+      return Math.ceil(number / 12) === pick;
+    case 'even':
+      return number % 2 === 0;
+    case 'odd':
+      return number % 2 === 1;
+    case 'low':
+      return number <= 18;
+    case 'high':
+      return number > 18;
+    default:
+      return colorOf(number) === field;
+  }
+}
+
+const TURN = 360;
+/** How far to turn the wheel for a number to be at the top. */
+export const angleOf = (number: number): number => (-WHEEL.indexOf(number) * TURN) / WHEEL.length;
+
+/** When the ball lies in its pocket, as a part of the time. From then on, it moves with the wheel. */
+export const LANDS_AT = 0.82;
+const BALL_TURNS = 5;
+
+/** Where the wheel and the ball are, in degrees. Both start and end at the top, in opposite directions. */
+export function spinAt(time: number, from: number, to: number): { wheel: number; ball: number } {
+  const travel = TURN + ((((angleOf(to) - angleOf(from)) % TURN) + TURN) % TURN);
+  const left = travel * (1 - time) ** 2;
+  const lead = (BALL_TURNS * TURN + travel) * Math.max(0, 1 - time / LANDS_AT) ** 2;
+  return { wheel: angleOf(to) - left, ball: lead - left };
+}

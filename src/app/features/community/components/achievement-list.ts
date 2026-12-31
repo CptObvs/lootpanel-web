@@ -11,7 +11,7 @@ import { achievementsOf, TIERS } from '../achievements';
   imports: [Sprite],
   host: { class: 'block' },
   template: `
-    <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
       @for (item of achievements(); track item.id) {
         <li class="flex min-w-0 items-start gap-3">
           <app-sprite

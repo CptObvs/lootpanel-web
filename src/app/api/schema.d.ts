@@ -660,22 +660,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/games/lock': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getLock'];
-    put?: never;
-    post: operations['guessLock'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/codes/generate': {
     parameters: {
       query?: never;
@@ -715,9 +699,9 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    get: operations['getBlackjack'];
     put?: never;
-    post: operations['dealBlackjack'];
+    post: operations['betBlackjack'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1308,6 +1292,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['getLeaderboard'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/leaderboard/shared-games': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getSharedGames'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1984,6 +1984,7 @@ export interface components {
       activation_url: string | null;
       kick_login: components['schemas']['KickLogin'] | null;
       needs_login: boolean;
+      unlinked_games: string[];
       streamers: string[];
       steam_state: components['schemas']['SteamState'] | null;
       steam_login: string | null;
@@ -2209,6 +2210,8 @@ export interface components {
       gold: number;
       /** Format: int32 */
       chests: number;
+      /** Format: int64 */
+      coins: number;
     };
     HelperResponse: {
       helper: components['schemas']['MineHelper'];
@@ -2224,6 +2227,13 @@ export interface components {
     };
     /** @enum {string} */
     MineBranch: 'hand' | 'helpers' | 'luck' | 'bots';
+    MineChestResponse: {
+      /** Format: double */
+      hardness: number;
+      /** Format: double */
+      gold: number;
+      vault: boolean;
+    };
     MineFactors: {
       /** Format: double */
       stars: number;
@@ -2260,9 +2270,7 @@ export interface components {
       depth: number;
       /** Format: double */
       progress: number;
-      /** Format: double */
-      hardness: number;
-      vault: boolean;
+      chests: components['schemas']['MineChestResponse'][];
       /** Format: int32 */
       critical: number;
       /** Format: int32 */
@@ -2292,10 +2300,8 @@ export interface components {
       bots: number;
       /** Format: int64 */
       coins: number;
-      /** Format: int64 */
-      coins_today: number;
-      /** Format: int64 */
-      coins_per_day: number;
+      /** Format: int32 */
+      coins_per_hour: number;
       away: components['schemas']['AwayResponse'] | null;
       best: components['schemas']['MineScore'][];
       shared: components['schemas']['SharedShaftResponse'];
@@ -2413,32 +2419,6 @@ export interface components {
     OpenLoginRequest: {
       store: components['schemas']['GameStore'];
     };
-    GuessRequest: {
-      /** Format: date */
-      day: string;
-      guess: string;
-    };
-    LockGuess: {
-      guess: string;
-      /** Format: int32 */
-      placed: number;
-      /** Format: int32 */
-      misplaced: number;
-    };
-    LockResponse: {
-      /** Format: date */
-      day: string;
-      status: components['schemas']['LockStatus'];
-      guesses: components['schemas']['LockGuess'][];
-      code: string | null;
-      others: components['schemas']['LockScore'][];
-    };
-    LockScore: {
-      username: string;
-      guesses: number | null;
-    };
-    /** @enum {string} */
-    LockStatus: 'playing' | 'solved' | 'failed';
     GenerateCodeRequest: {
       /** Format: int32 */
       expires_in_hours: number;
@@ -2474,24 +2454,41 @@ export interface components {
       /** Format: int64 */
       bet: number;
     };
-    BlackjackResponse: {
-      player: string[];
-      /** Format: int32 */
-      player_total: number;
-      dealer: string[];
-      /** Format: int32 */
-      dealer_total: number;
+    BlackjackPlayer: {
+      user_id: string;
+      username: string;
+      flair: components['schemas']['Flair'] | null;
+      name_color: components['schemas']['NameColor'] | null;
       /** Format: int64 */
       bet: number;
-      can_double: boolean;
+      cards: string[];
+      /** Format: int32 */
+      total: number;
+      done: boolean;
       result: components['schemas']['BlackjackResult'] | null;
       /** Format: int64 */
       won: number;
-      /** Format: int64 */
-      coins: number;
     };
     /** @enum {string} */
     BlackjackResult: 'blackjack' | 'won' | 'draw' | 'lost';
+    BlackjackRound: {
+      id: string;
+      dealer: string[];
+      /** Format: int32 */
+      dealer_total: number;
+      players: components['schemas']['BlackjackPlayer'][];
+    };
+    BlackjackTable: {
+      /** Format: int64 */
+      version: number;
+      starts_in_ms: number | null;
+      ends_in_ms: number | null;
+      dealer: string[];
+      /** Format: int32 */
+      dealer_total: number;
+      players: components['schemas']['BlackjackPlayer'][];
+      last_round: components['schemas']['BlackjackRound'] | null;
+    };
     AcidMineResponse: {
       stones: number[];
       /** Format: int64 */
@@ -2666,8 +2663,6 @@ export interface components {
       /** Format: int32 */
       longest_streak: number;
       /** Format: int32 */
-      locks: number;
-      /** Format: int32 */
       visits: number;
       /** Format: int32 */
       depth: number;
@@ -2691,6 +2686,10 @@ export interface components {
       points: number;
       /** Format: int32 */
       xp: number;
+    };
+    SharedGame: {
+      title: string;
+      owners: string[];
     };
     ChannelReward: {
       title: string;
@@ -2802,7 +2801,6 @@ export interface components {
     CasinoResponse: {
       /** Format: int64 */
       coins: number;
-      round: components['schemas']['BlackjackResponse'] | null;
       changes: components['schemas']['CoinChange'][];
       wins: components['schemas']['BigWin'][];
     };
@@ -4077,50 +4075,6 @@ export interface operations {
       };
     };
   };
-  getLock: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LockResponse'];
-        };
-      };
-    };
-  };
-  guessLock: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['GuessRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LockResponse'];
-        };
-      };
-    };
-  };
   generateCode: {
     parameters: {
       query?: never;
@@ -4189,7 +4143,27 @@ export interface operations {
       };
     };
   };
-  dealBlackjack: {
+  getBlackjack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlackjackTable'];
+        };
+      };
+    };
+  };
+  betBlackjack: {
     parameters: {
       query?: never;
       header?: never;
@@ -4208,7 +4182,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['BlackjackResponse'];
+          'application/json': components['schemas']['BlackjackTable'];
         };
       };
     };
@@ -4228,7 +4202,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['BlackjackResponse'];
+          'application/json': components['schemas']['BlackjackTable'];
         };
       };
     };
@@ -4248,7 +4222,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['BlackjackResponse'];
+          'application/json': components['schemas']['BlackjackTable'];
         };
       };
     };
@@ -4268,7 +4242,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['BlackjackResponse'];
+          'application/json': components['schemas']['BlackjackTable'];
         };
       };
     };
@@ -5134,6 +5108,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['LeaderboardEntry'][];
+        };
+      };
+    };
+  };
+  getSharedGames: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SharedGame'][];
         };
       };
     };

@@ -2,91 +2,118 @@ import { Component, computed, inject, input } from '@angular/core';
 import { formatHours, HOURS_PER_DAY } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
-import type { ClaimSettings, Instance } from '../../../shared/miner-types';
+import type { ClaimSettings, GameStore, Instance } from '../../../shared/miner-types';
 import { MoreOptions } from '../../../shared/components/more-options';
 import { SavedValue } from '../../../shared/components/saved-value';
 import { SwitchRow } from '../../../shared/components/switch-row';
 import { countChanged } from '../../../shared/settings-changes';
+import { storeName, usesBrowser } from '../../../shared/stores';
 
 const INTERVALS = [6, 12, HOURS_PER_DAY, 48, 72, 168];
 const LOGIN_MINUTES = [5, 15, 30, 60, 120];
-/** As in the backend, see ClaimSettings.kt. */
-const MORE_DEFAULTS = { search_on_start: false, login_minutes: 30 };
+/** The choices for each store, with the values of a new bot, see ClaimSettings.kt. */
+const STORE_OPTIONS = {
+  epic: { epic_android: true, epic_ios: true, epic_discounts: false },
+  steam: { steam_dlcs: false, steam_search: true },
+  microsoft: { microsoft_dlcs: false },
+} as const satisfies Partial<Record<GameStore, Partial<ClaimSettings>>>;
+type StoreOption = {
+  [S in keyof typeof STORE_OPTIONS]: keyof (typeof STORE_OPTIONS)[S];
+}[keyof typeof STORE_OPTIONS];
+const BROWSER_DEFAULTS = { search_on_start: false, login_minutes: 30 };
 /** Not an interval, but a time of the day. */
 const DAILY = 'daily';
 /** Epic Games changes its offers at 17:00 in Central Europe. */
 const DEFAULT_TIME = '18:00';
 
-/** When a bot looks for games and how it asks for logins. Every change is saved at once. */
+/** When a bot looks for games, what it claims and how it asks for logins. Every change is saved at once. */
 @Component({
   selector: 'app-claim-settings',
   imports: [MoreOptions, SavedValue, SwitchRow],
   host: { class: 'block space-y-4 text-sm' },
   template: `
-    <h2 class="panel-title">{{ t().options.schedule }}</h2>
-    <div>
-      <label for="schedule" class="field-label">{{ t().options.interval }}</label>
-      <div class="flex gap-2">
-        <select
-          #schedule
-          id="schedule"
-          class="field"
-          [savedValue]="settings().daily_at ? daily : (chosen() ?? '')"
-          [disabled]="saving()"
-          (change)="saveSchedule(schedule.value)"
-        >
-          <option value="">
-            {{ label(shortest()) }}
-          </option>
-          @for (hours of longer(); track hours) {
-            <option [value]="hours">
-              {{ label(hours) }}
-            </option>
-          }
-          @if (canBeDaily()) {
-            <option [value]="daily">
-              {{ t().options.dailyAt }}
-            </option>
-          }
-        </select>
-        @if (settings().daily_at; as time) {
-          <input
-            #dailyAt
-            type="time"
-            class="field w-auto"
-            [attr.aria-label]="t().options.time"
-            [savedValue]="time"
-            [disabled]="saving()"
-            (change)="dailyAt.value && save({ daily_at: dailyAt.value })"
-          />
-        }
-      </div>
-    </div>
-    <app-more-options [changed]="changed()">
-      <app-switch-row
-        [text]="t().options.search_on_start"
-        [value]="settings().search_on_start"
-        [disabled]="saving()"
-        (changed)="save({ search_on_start: $event })"
-      />
+    @if (hasSchedule()) {
       <div>
-        <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
-        <select
-          #loginMinutes
-          id="login-minutes"
-          class="field"
-          [savedValue]="settings().login_minutes"
-          [disabled]="saving()"
-          (change)="save({ login_minutes: +loginMinutes.value })"
-        >
-          @for (minutes of loginMinuteOptions; track minutes) {
-            <option [value]="minutes">
-              {{ t().options.minutes(minutes) }}
+        <label for="schedule" class="field-label">{{ t().options.interval }}</label>
+        <div class="flex gap-2">
+          <select
+            #schedule
+            id="schedule"
+            class="field"
+            [savedValue]="settings().daily_at ? daily : (chosen() ?? '')"
+            [disabled]="saving()"
+            (change)="saveSchedule(schedule.value)"
+          >
+            <option value="">
+              {{ label(shortest()) }}
             </option>
+            @for (hours of longer(); track hours) {
+              <option [value]="hours">
+                {{ label(hours) }}
+              </option>
+            }
+            @if (canBeDaily()) {
+              <option [value]="daily">
+                {{ t().options.dailyAt }}
+              </option>
+            }
+          </select>
+          @if (settings().daily_at; as time) {
+            <input
+              #dailyAt
+              type="time"
+              class="field w-auto"
+              [attr.aria-label]="t().options.time"
+              [savedValue]="time"
+              [disabled]="saving()"
+              (change)="dailyAt.value && save({ daily_at: dailyAt.value })"
+            />
           }
-        </select>
+        </div>
       </div>
-    </app-more-options>
+    }
+    @if (hasSchedule() || storeOptions().length > 0) {
+      <app-more-options [changed]="changed()">
+        @for (group of storeOptions(); track group.store) {
+          <fieldset class="space-y-3">
+            <legend class="mb-2 text-xs text-muted">{{ storeName(group.store) }}</legend>
+            @for (name of group.names; track name) {
+              <app-switch-row
+                [text]="{ label: t().storeOptions[name], hint: hints()[name] ?? '' }"
+                [value]="settings()[name]"
+                [disabled]="saving()"
+                (changed)="saveOption(name, $event)"
+              />
+            }
+          </fieldset>
+        }
+        @if (hasSchedule()) {
+          <app-switch-row
+            [text]="t().options.search_on_start"
+            [value]="settings().search_on_start"
+            [disabled]="saving()"
+            (changed)="save({ search_on_start: $event })"
+          />
+          <div>
+            <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
+            <select
+              #loginMinutes
+              id="login-minutes"
+              class="field"
+              [savedValue]="settings().login_minutes"
+              [disabled]="saving()"
+              (change)="save({ login_minutes: +loginMinutes.value })"
+            >
+              @for (minutes of loginMinuteOptions; track minutes) {
+                <option [value]="minutes">
+                  {{ t().options.minutes(minutes) }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+      </app-more-options>
+    }
   `,
 })
 export class ClaimSettingsForm {
@@ -98,7 +125,27 @@ export class ClaimSettingsForm {
   readonly settings = input.required<ClaimSettings>();
 
   protected readonly saving = computed(() => this.list.isBusy(this.instance().id));
-  protected readonly changed = computed(() => countChanged(this.settings(), MORE_DEFAULTS));
+  protected readonly storeName = storeName;
+  /** Only the bot's browser follows a schedule and waits for logins. */
+  protected readonly hasSchedule = computed(() =>
+    this.instance().stores.some((store) => usesBrowser(this.instance(), store)),
+  );
+  protected readonly storeOptions = computed(() =>
+    (Object.keys(STORE_OPTIONS) as (keyof typeof STORE_OPTIONS)[])
+      .filter((store) => this.instance().stores.includes(store))
+      .map((store) => ({ store, names: Object.keys(STORE_OPTIONS[store]) as StoreOption[] })),
+  );
+  protected readonly hints = computed<Partial<Record<StoreOption, string>>>(() => {
+    const { steam, microsoft } = t().storeOptions.dlcHints;
+    return { steam_dlcs: steam, microsoft_dlcs: microsoft };
+  });
+  protected readonly changed = computed(() => {
+    const shown = this.storeOptions().map(({ store }) => STORE_OPTIONS[store]);
+    return countChanged<ClaimSettings>(
+      this.settings(),
+      Object.assign({}, ...shown, this.hasSchedule() && BROWSER_DEFAULTS),
+    );
+  });
   /** Set by the admin. */
   protected readonly shortest = computed(() => this.instance().shortest_interval_hours ?? 1);
   protected readonly longer = computed(() => INTERVALS.filter((hours) => hours > this.shortest()));
@@ -117,6 +164,10 @@ export class ClaimSettingsForm {
       daily_at: isDaily ? DEFAULT_TIME : null,
       interval_hours: isDaily || !value ? null : +value,
     });
+  }
+
+  protected saveOption(name: StoreOption, isOn: boolean): void {
+    this.save({ [name]: isOn });
   }
 
   protected save(changes: Partial<ClaimSettings>): void {

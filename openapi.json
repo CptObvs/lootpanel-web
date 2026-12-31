@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.6.1" },
+  "info": { "title": "LootPanel", "version": "1.7.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -798,38 +798,6 @@
         }
       }
     },
-    "/games/lock": {
-      "get": {
-        "tags": ["Games"],
-        "operationId": "getLock",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LockResponse" } }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": ["Games"],
-        "operationId": "guessLock",
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/GuessRequest" } }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LockResponse" } }
-            }
-          }
-        }
-      }
-    },
     "/codes/generate": {
       "post": {
         "tags": ["Invite codes"],
@@ -890,9 +858,21 @@
       }
     },
     "/casino/blackjack": {
+      "get": {
+        "tags": ["Casino"],
+        "operationId": "getBlackjack",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
+            }
+          }
+        }
+      },
       "post": {
         "tags": ["Casino"],
-        "operationId": "dealBlackjack",
+        "operationId": "betBlackjack",
         "requestBody": {
           "content": {
             "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackRequest" } }
@@ -903,7 +883,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackResponse" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
             }
           }
         }
@@ -917,7 +897,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackResponse" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
             }
           }
         }
@@ -931,7 +911,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackResponse" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
             }
           }
         }
@@ -945,7 +925,7 @@
           "200": {
             "description": "OK",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackResponse" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
             }
           }
         }
@@ -1573,6 +1553,25 @@
                 "schema": {
                   "type": "array",
                   "items": { "$ref": "#/components/schemas/LeaderboardEntry" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leaderboard/shared-games": {
+      "get": {
+        "tags": ["Community"],
+        "operationId": "getSharedGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SharedGame" }
                 }
               }
             }
@@ -2248,6 +2247,7 @@
             "anyOf": [{ "$ref": "#/components/schemas/KickLogin" }, { "type": "null" }]
           },
           "needs_login": { "type": "boolean" },
+          "unlinked_games": { "type": "array", "items": { "type": "string" } },
           "streamers": { "type": "array", "items": { "type": "string" } },
           "steam_state": {
             "anyOf": [{ "$ref": "#/components/schemas/SteamState" }, { "type": "null" }]
@@ -2337,6 +2337,7 @@
           "streamers",
           "twitch_username",
           "unknown_username",
+          "unlinked_games",
           "update_available",
           "user_id",
           "waits_for_drops"
@@ -2718,9 +2719,10 @@
       "AwayResponse": {
         "properties": {
           "gold": { "type": "number", "format": "double" },
-          "chests": { "type": "integer", "format": "int32" }
+          "chests": { "type": "integer", "format": "int32" },
+          "coins": { "type": "integer", "format": "int64" }
         },
-        "required": ["chests", "gold"]
+        "required": ["chests", "coins", "gold"]
       },
       "HelperResponse": {
         "properties": {
@@ -2736,6 +2738,14 @@
         "required": ["count", "helper", "next_milestone", "per_second", "price", "price_of_ten"]
       },
       "MineBranch": { "type": "string", "enum": ["hand", "helpers", "luck", "bots"] },
+      "MineChestResponse": {
+        "properties": {
+          "hardness": { "type": "number", "format": "double" },
+          "gold": { "type": "number", "format": "double" },
+          "vault": { "type": "boolean" }
+        },
+        "required": ["gold", "hardness", "vault"]
+      },
       "MineFactors": {
         "properties": {
           "stars": { "type": "number", "format": "double" },
@@ -2773,8 +2783,10 @@
           "hit_power": { "type": "number", "format": "double" },
           "depth": { "type": "integer", "format": "int32" },
           "progress": { "type": "number", "format": "double" },
-          "hardness": { "type": "number", "format": "double" },
-          "vault": { "type": "boolean" },
+          "chests": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MineChestResponse" }
+          },
           "critical": { "type": "integer", "format": "int32" },
           "combo": { "type": "integer", "format": "int32" },
           "combo_hits": { "type": "integer", "format": "int32" },
@@ -2801,8 +2813,7 @@
           "factors": { "$ref": "#/components/schemas/MineFactors" },
           "bots": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" },
-          "coins_today": { "type": "integer", "format": "int64" },
-          "coins_per_day": { "type": "integer", "format": "int64" },
+          "coins_per_hour": { "type": "integer", "format": "int32" },
           "away": {
             "anyOf": [
               { "allOf": [{ "$ref": "#/components/schemas/AwayResponse" }] },
@@ -2816,9 +2827,9 @@
           "away",
           "best",
           "bots",
+          "chests",
           "coins",
-          "coins_per_day",
-          "coins_today",
+          "coins_per_hour",
           "combo",
           "combo_hits",
           "critical",
@@ -2827,7 +2838,6 @@
           "exit_depth",
           "factors",
           "gold",
-          "hardness",
           "helpers",
           "hit_power",
           "next_tool",
@@ -2841,8 +2851,7 @@
           "stars_earned",
           "stars_now",
           "stats",
-          "tool",
-          "vault"
+          "tool"
         ]
       },
       "MineReward": {
@@ -2948,7 +2957,7 @@
       },
       "DigRequest": {
         "properties": {
-          "hits": { "type": "integer", "format": "int32", "maximum": 1000, "minimum": 0 }
+          "hits": { "type": "integer", "format": "int32", "maximum": 10000, "minimum": 0 }
         },
         "required": ["hits"]
       },
@@ -2994,39 +3003,6 @@
         "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },
         "required": ["store"]
       },
-      "GuessRequest": {
-        "properties": {
-          "day": { "type": "string", "format": "date" },
-          "guess": { "type": "string" }
-        },
-        "required": ["day", "guess"]
-      },
-      "LockGuess": {
-        "properties": {
-          "guess": { "type": "string" },
-          "placed": { "type": "integer", "format": "int32" },
-          "misplaced": { "type": "integer", "format": "int32" }
-        },
-        "required": ["guess", "misplaced", "placed"]
-      },
-      "LockResponse": {
-        "properties": {
-          "day": { "type": "string", "format": "date" },
-          "status": { "$ref": "#/components/schemas/LockStatus" },
-          "guesses": { "type": "array", "items": { "$ref": "#/components/schemas/LockGuess" } },
-          "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "others": { "type": "array", "items": { "$ref": "#/components/schemas/LockScore" } }
-        },
-        "required": ["code", "day", "guesses", "others", "status"]
-      },
-      "LockScore": {
-        "properties": {
-          "username": { "type": "string" },
-          "guesses": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] }
-        },
-        "required": ["guesses", "username"]
-      },
-      "LockStatus": { "type": "string", "enum": ["playing", "solved", "failed"] },
       "GenerateCodeRequest": {
         "properties": {
           "expires_in_hours": {
@@ -3103,36 +3079,81 @@
         },
         "required": ["bet"]
       },
-      "BlackjackResponse": {
+      "BlackjackPlayer": {
         "properties": {
-          "player": { "type": "array", "items": { "type": "string" } },
-          "player_total": { "type": "integer", "format": "int32" },
-          "dealer": { "type": "array", "items": { "type": "string" } },
-          "dealer_total": { "type": "integer", "format": "int32" },
+          "user_id": { "type": "string" },
+          "username": { "type": "string" },
+          "flair": {
+            "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
+          },
+          "name_color": {
+            "anyOf": [{ "$ref": "#/components/schemas/NameColor" }, { "type": "null" }]
+          },
           "bet": { "type": "integer", "format": "int64" },
-          "can_double": { "type": "boolean" },
+          "cards": { "type": "array", "items": { "type": "string" } },
+          "total": { "type": "integer", "format": "int32" },
+          "done": { "type": "boolean" },
           "result": {
             "anyOf": [
               { "allOf": [{ "$ref": "#/components/schemas/BlackjackResult" }] },
               { "type": "null" }
             ]
           },
-          "won": { "type": "integer", "format": "int64" },
-          "coins": { "type": "integer", "format": "int64" }
+          "won": { "type": "integer", "format": "int64" }
         },
         "required": [
           "bet",
-          "can_double",
-          "coins",
-          "dealer",
-          "dealer_total",
-          "player",
-          "player_total",
+          "cards",
+          "done",
+          "flair",
+          "name_color",
           "result",
+          "total",
+          "user_id",
+          "username",
           "won"
         ]
       },
       "BlackjackResult": { "type": "string", "enum": ["blackjack", "won", "draw", "lost"] },
+      "BlackjackRound": {
+        "properties": {
+          "id": { "type": "string" },
+          "dealer": { "type": "array", "items": { "type": "string" } },
+          "dealer_total": { "type": "integer", "format": "int32" },
+          "players": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BlackjackPlayer" }
+          }
+        },
+        "required": ["dealer", "dealer_total", "id", "players"]
+      },
+      "BlackjackTable": {
+        "properties": {
+          "version": { "type": "integer", "format": "int64" },
+          "starts_in_ms": {
+            "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }]
+          },
+          "ends_in_ms": { "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }] },
+          "dealer": { "type": "array", "items": { "type": "string" } },
+          "dealer_total": { "type": "integer", "format": "int32" },
+          "players": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BlackjackPlayer" }
+          },
+          "last_round": {
+            "anyOf": [{ "$ref": "#/components/schemas/BlackjackRound" }, { "type": "null" }]
+          }
+        },
+        "required": [
+          "dealer",
+          "dealer_total",
+          "ends_in_ms",
+          "last_round",
+          "players",
+          "starts_in_ms",
+          "version"
+        ]
+      },
       "AcidMineResponse": {
         "properties": {
           "stones": { "type": "array", "items": { "type": "integer", "format": "int32" } },
@@ -3434,7 +3455,6 @@
           "last_thirty_days": { "$ref": "#/components/schemas/Loot" },
           "stores": { "type": "integer", "format": "int32" },
           "longest_streak": { "type": "integer", "format": "int32" },
-          "locks": { "type": "integer", "format": "int32" },
           "visits": { "type": "integer", "format": "int32" },
           "depth": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" }
@@ -3446,7 +3466,6 @@
           "flair",
           "last_thirty_days",
           "level",
-          "locks",
           "longest_streak",
           "name_color",
           "stores",
@@ -3472,6 +3491,13 @@
           "xp": { "type": "integer", "format": "int32" }
         },
         "required": ["drops", "games", "points", "xp"]
+      },
+      "SharedGame": {
+        "properties": {
+          "title": { "type": "string" },
+          "owners": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["owners", "title"]
       },
       "ChannelReward": {
         "properties": {
@@ -3634,16 +3660,10 @@
       "CasinoResponse": {
         "properties": {
           "coins": { "type": "integer", "format": "int64" },
-          "round": {
-            "anyOf": [
-              { "allOf": [{ "$ref": "#/components/schemas/BlackjackResponse" }] },
-              { "type": "null" }
-            ]
-          },
           "changes": { "type": "array", "items": { "$ref": "#/components/schemas/CoinChange" } },
           "wins": { "type": "array", "items": { "$ref": "#/components/schemas/BigWin" } }
         },
-        "required": ["changes", "coins", "round", "wins"]
+        "required": ["changes", "coins", "wins"]
       },
       "CoinChange": {
         "properties": {

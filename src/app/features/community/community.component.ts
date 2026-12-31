@@ -20,6 +20,7 @@ import { AchievementList } from './components/achievement-list';
 import { CommunityStatsPanel } from './components/community-stats-panel';
 import { CommunityHelp } from './components/community-help';
 import { DailyChest } from './components/daily-chest';
+import { SharedGames } from './components/shared-games';
 
 const VALUES = ['games', 'drops', 'points', 'coins'] as const;
 const PERIODS = ['last_thirty_days', 'total'] as const;
@@ -49,6 +50,7 @@ interface Row {
     Icon,
     LoadingView,
     PageHeader,
+    SharedGames,
     SortHeader,
     Sprite,
     UserName,
@@ -86,7 +88,6 @@ export class CommunityComponent {
         stores: 0,
         longest_streak: 0,
         badge: null,
-        locks: 0,
         visits: 0,
         depth: 0,
         coins: 0,

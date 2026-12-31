@@ -24,7 +24,7 @@ const MAX_NAMES = 3;
         }}</a>
       </p>
     } @else if (total(); as points) {
-      <app-card-figure sprite="coin" [size]="size()" [value]="points" [label]="t().twitch.points">
+      <app-card-figure sprite="points" [size]="size()" [value]="points" [label]="t().twitch.points">
         @if (today(); as change) {
           <span [class.text-ink]="change < 0"
             >{{ formatChange(change) }} {{ t().results.today }}</span

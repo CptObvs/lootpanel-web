@@ -53,5 +53,5 @@ export class AuthPage {
   readonly error = input.required<string>();
   protected readonly t = t;
   protected readonly appName = APP_NAME;
-  protected readonly loot = ['coin', 'handheld', 'parachute', 'ticket'] as const;
+  protected readonly loot = ['points', 'handheld', 'parachute', 'ticket'] as const;
 }

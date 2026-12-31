@@ -42,7 +42,6 @@ import { PointsResults } from './components/points-results';
 import { PointsSettingsForm } from './components/points-settings';
 import { SteamGames } from './components/steam-games';
 import { SteamSettingsForm } from './components/steam-settings';
-import { usesBrowser } from '../../shared/stores';
 import { StoresSetting } from './components/stores-setting';
 
 @Component({
@@ -108,11 +107,8 @@ export class InstanceDetailComponent {
   protected readonly loot = injectFreeGames(
     computed(() => (this.info().hasStoreLogins || this.info().hasSteamCards ? [this.id()] : [])),
   );
-  /** The schedule is only for that. */
-  protected readonly usesBrowser = computed(() => {
-    const instance = this.instance();
-    return !!instance?.stores.some((store) => usesBrowser(instance, store));
-  });
+  /** For example "JustArchiNET/ArchiSteamFarm". */
+  protected readonly projectName = (homepage: string) => new URL(homepage).pathname.slice(1);
   protected readonly name = computed(() => {
     const instance = this.instance();
     return instance && instanceName(instance);

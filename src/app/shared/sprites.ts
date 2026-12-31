@@ -41,22 +41,58 @@ kGGBBBBBBBBBBGGk
 .kkkkkkkkkkkkkk.
 ................`,
   /** Channel points */
+  points: `
+................
+.....kkkkkk.....
+...kkvvvvvvkk...
+..kvvwwwwvvvVk..
+..kvwvvvvvvVVk..
+.kvwvvkkkkvvVVk.
+.kvwvvkwwkvvVVk.
+.kvwvvkwwkvvVVk.
+.kvvvvkkkkvvVVk.
+.kvvvvkkvvvVVVk.
+.kvvvvkkvvvVVVk.
+..kvvvvvvVVVVk..
+..kvvvVVVVVVVk..
+...kkVVVVVVkk...
+.....kkkkkk.....
+................`,
+  /** LootPanel's own coins, with an L */
   coin: `
 ................
 .....kkkkkk.....
 ...kkggggggkk...
 ..kggwwwwgggGk..
 ..kgwggggggGGk..
-.kgwggkkkkggGGk.
-.kgwggkwwkggGGk.
-.kgwggkwwkggGGk.
-.kggggkkkkggGGk.
-.kggggkkgggGGGk.
-.kggggkkgggGGGk.
-..kggggggGGGGk..
+.kgwggkkggggGGk.
+.kgwggkkggggGGk.
+.kgwggkkggggGGk.
+.kggggkkggggGGk.
+.kggggkkggggGGk.
+.kggggkkkkkGGGk.
+..kgggkkkkkGGk..
 ..kgggGGGGGGGk..
 ...kkGGGGGGkk...
 .....kkkkkk.....
+................`,
+  /** Gold only exists in the mine */
+  nugget: `
+................
+................
+......kkkk......
+....kkgwggkk....
+...kgwwggggGk...
+...kgwgggggGGk..
+..kggggggggGGk..
+.kkgggGgggggGGk.
+kgwgkGGGggGGGGGk
+kgggggkGGGGGGGGk
+kgggggGkkGGGGGGk
+.kggGGGGGkGGGGk.
+..kkkkkkkkkkkk..
+................
+................
 ................`,
   /** Drops */
   parachute: `
@@ -586,7 +622,7 @@ kLLLllLLLLLLLLLk
 .kLLLLLLLLLLLLk.
 ..kkkkkkkkkkkk..
 ................`,
-  /** Every tenth chest, and the lock of the day */
+  /** Every tenth chest */
   vault: `
 ................
 .kkkkkkkkkkkkkk.

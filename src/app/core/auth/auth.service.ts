@@ -1,9 +1,11 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { api, HTTP_UNAUTHORIZED } from '../../api/client';
+import { isOffline } from '../../api/connection';
 import { ApiError, request } from '../../api/request';
 import type { components } from '../../api/schema';
 import {
+  clearGame,
   clearSession,
   loadUser,
   saveToken,
@@ -15,6 +17,9 @@ import {
 import { PushService } from '../push.service';
 
 type TokenResponse = components['schemas']['TokenResponse'];
+
+/** The first request of a visit. After this time the app goes on as without a connection. */
+const START_TIMEOUT_MS = 5_000;
 
 @Service()
 export class AuthService {
@@ -78,8 +83,8 @@ export class AuthService {
     this.setUser(await request(api.POST('/auth/change-username', { body: { username } })));
   }
 
-  async fetchMe(): Promise<User> {
-    const user = await request(api.GET('/auth/me'));
+  async fetchMe(signal?: AbortSignal): Promise<User> {
+    const user = await request(api.GET('/auth/me', { signal }));
     this.setUser(user);
     this.tokenValidated = true;
     this.syncPush();
@@ -88,9 +93,9 @@ export class AuthService {
 
   /** Only the server can say that a token is invalid. While it restarts, everybody stays logged in. */
   async validateToken(): Promise<boolean> {
-    if (this.tokenValidated) return true;
+    if (this.tokenValidated || isOffline()) return true;
     try {
-      await this.fetchMe();
+      await this.fetchMe(AbortSignal.timeout(START_TIMEOUT_MS));
       return true;
     } catch (error) {
       return !(error instanceof ApiError && error.status === HTTP_UNAUTHORIZED);
@@ -102,7 +107,9 @@ export class AuthService {
     await this.push.turnOff().catch(() => {});
     this.endSession();
     this.wantedPage = '/';
-    this.router.navigate(['/login']);
+    await this.router.navigate(['/login']);
+    // The game saves its state once more when it closes.
+    clearGame();
   }
 
   /** The notifications stay on, for the next login. */

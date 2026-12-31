@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
-import type { RouletteTable } from './casino.service';
+import type { BlackjackTable, RouletteTable } from './casino.service';
 import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
 type SteamGame = components['schemas']['SteamGame'];
@@ -16,7 +16,7 @@ export type Giveaway = components['schemas']['Giveaway'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type Chest = components['schemas']['ChestResponse'];
-type Lock = components['schemas']['LockResponse'];
+export type SharedGame = components['schemas']['SharedGame'];
 export type InstanceStats = components['schemas']['InstanceStats'];
 
 export type SteamAction = 'login' | 'pause' | 'resume';
@@ -29,7 +29,8 @@ export type ServerUpdate =
   | { type: 'deleted'; id: string }
   | { type: 'chat'; message: ChatMessage }
   | { type: 'chat_deleted'; id: string }
-  | { type: 'roulette'; table: RouletteTable };
+  | { type: 'roulette'; table: RouletteTable }
+  | { type: 'blackjack'; table: BlackjackTable };
 
 const path = (id: string) => ({ params: { path: { id } } });
 
@@ -45,6 +46,8 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
       return [{ type: 'chat_deleted', id: (JSON.parse(data) as Pick<ChatMessage, 'id'>).id }];
     case 'roulette':
       return [{ type: 'roulette', table: JSON.parse(data) as RouletteTable }];
+    case 'blackjack':
+      return [{ type: 'blackjack', table: JSON.parse(data) as BlackjackTable }];
     default:
       return [];
   }
@@ -52,7 +55,7 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
 
 @Service()
 export class InstancesService {
-  /** Changes of all visible instances, the chat and the roulette table. Reconnects by itself and never ends. */
+  /** Changes of all visible instances, the chat and the tables of the casino. Reconnects by itself and never ends. */
   readonly events$: Observable<ServerUpdate> = eventStream$((signal) =>
     api.GET('/events', { parseAs: 'stream', signal }),
   ).pipe(
@@ -168,6 +171,11 @@ export class InstancesService {
     return request(api.GET('/leaderboard'));
   }
 
+  /** What several users own and can play together online. */
+  sharedGames(): Promise<SharedGame[]> {
+    return request(api.GET('/leaderboard/shared-games'));
+  }
+
   /** The page is open. Worth a little experience for a while. */
   visit(): Promise<unknown> {
     return request(api.POST('/leaderboard/visit'));
@@ -185,15 +193,6 @@ export class InstancesService {
   /** Whether the others see the user there. */
   setVisibility(visible: boolean): Promise<unknown> {
     return request(api.PUT('/leaderboard/visibility', { body: { visible } }));
-  }
-
-  /** The lock of the day. */
-  lock(): Promise<Lock> {
-    return request(api.GET('/games/lock'));
-  }
-
-  guessLock(day: string, guess: string): Promise<Lock> {
-    return request(api.POST('/games/lock', { body: { day, guess } }));
   }
 
   chatMessages(): Promise<ChatMessage[]> {

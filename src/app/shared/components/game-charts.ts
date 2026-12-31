@@ -5,22 +5,16 @@ import type { FreeGame } from '../miner-types';
 import { countBy, recentMonths } from '../periods';
 import { storeName } from '../stores';
 import { BarChart } from './bar-chart';
-import { GameFigures } from './game-figures';
 import { Ranking } from './ranking';
 
-/** Found games in numbers: how many, when and where. */
+/** When and where a bot has claimed games. */
 @Component({
   selector: 'app-game-charts',
-  imports: [BarChart, GameFigures, Ranking],
-  host: { class: 'report block' },
+  imports: [BarChart, Ranking],
+  host: { class: 'chart-row' },
   template: `
-    <app-game-figures [games]="games()" />
-    @if (claimed().length > 0) {
-      <div class="chart-row">
-        <app-bar-chart class="p-4" [title]="t().games.perMonth" [bars]="months()" />
-        <app-ranking class="p-4" [title]="t().games.perStore" [rows]="stores()" />
-      </div>
-    }
+    <app-bar-chart class="p-4" [title]="t().games.perMonth" [bars]="months()" />
+    <app-ranking class="p-4" [title]="t().games.perStore" [rows]="stores()" />
   `,
 })
 export class GameCharts {

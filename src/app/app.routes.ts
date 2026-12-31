@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guard';
+import { offlineGuard } from './core/auth/offline.guard';
 import type { PageName } from './core/page-title';
 import { t } from './shared/i18n/i18n';
 import { startPage } from './shared/start-page';
@@ -7,7 +8,11 @@ import { startPage } from './shared/start-page';
 const named = (pageName: PageName) => ({ pageName });
 
 export const routes: Routes = [
-  { path: '', redirectTo: () => startPage(), pathMatch: 'full' },
+  {
+    path: '',
+    redirectTo: async () => ((await offlineGuard()) ? 'community/mine' : startPage()),
+    pathMatch: 'full',
+  },
   {
     path: 'login',
     data: named(() => t().auth.login),
@@ -33,6 +38,19 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/layout.component').then((m) => m.LayoutComponent),
     canActivate: [authGuard],
     children: [
+      // The only page that works without a connection
+      {
+        path: 'community/mine',
+        data: named(() => t().mine.title),
+        loadComponent: () => import('./features/mine/mine.component').then((m) => m.MineComponent),
+      },
+      {
+        path: '**',
+        data: named(() => t().offline.name),
+        canMatch: [offlineGuard],
+        loadComponent: () =>
+          import('./features/offline/offline.component').then((m) => m.OfflineComponent),
+      },
       {
         path: 'bots',
         data: named(() => t().nav.bots),
@@ -59,16 +77,6 @@ export const routes: Routes = [
           import('./features/community/community.component').then((m) => m.CommunityComponent),
       },
       { path: 'community/games', redirectTo: 'community/casino' },
-      {
-        path: 'community/mine',
-        data: named(() => t().mine.title),
-        loadComponent: () => import('./features/mine/mine.component').then((m) => m.MineComponent),
-      },
-      {
-        path: 'community/lock',
-        data: named(() => t().play.lock),
-        loadComponent: () => import('./features/lock/lock.component').then((m) => m.LockComponent),
-      },
       {
         path: 'community/casino',
         data: named(() => t().casino.title),

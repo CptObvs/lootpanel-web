@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../../core/auth/auth.service';
 import { type Mine, MineService } from '../../shared/mine.service';
+import { connectionFound, connectionLost } from '../../api/connection';
 import { MineGame } from './mine-game';
 
 const mine = (values: Partial<Mine> = {}) =>
@@ -8,7 +10,13 @@ const mine = (values: Partial<Mine> = {}) =>
     per_second: 0,
     hit_power: 2,
     progress: 0,
-    hardness: 1000,
+    depth: 1,
+    chests: [
+      { hardness: 1000, gold: 500, vault: false },
+      { hardness: 2000, gold: 900, vault: true },
+    ],
+    perks: [],
+    shared: {},
     combo: 5,
     critical: 10,
     combo_hits: 3,
@@ -17,14 +25,11 @@ const mine = (values: Partial<Mine> = {}) =>
   }) as Mine;
 
 describe('MineGame', () => {
-  let answers: ((mine: Mine) => void)[];
+  let answers: ((mine: Mine | Promise<Mine>) => void)[];
   let sent: number[];
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    answers = [];
-    sent = [];
-    const answer = () => new Promise<Mine>((resolve) => answers.push(resolve));
+  const configure = () => {
+    const answer = () => new Promise<Mine>((resolve) => answers.push((answer) => resolve(answer)));
     const api = {
       dig: (hits: number) => {
         sent.push(hits);
@@ -33,11 +38,24 @@ describe('MineGame', () => {
       buyTool: answer,
     };
     TestBed.configureTestingModule({
-      providers: [MineGame, { provide: MineService, useValue: api }],
+      providers: [
+        MineGame,
+        { provide: MineService, useValue: api },
+        { provide: AuthService, useValue: { currentUser: () => ({ id: 'u1' }) } },
+      ],
     });
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    answers = [];
+    sent = [];
+    configure();
   });
   afterEach(() => {
     TestBed.resetTestingModule();
+    connectionFound();
     vi.useRealTimers();
   });
 
@@ -100,5 +118,57 @@ describe('MineGame', () => {
     expect(game.hasDrop()).toBe(true);
     await vi.advanceTimersByTimeAsync(12_000);
     expect(game.hasDrop()).toBe(false);
+  });
+
+  it('opens chests before the server knows', async () => {
+    const game = await start({ progress: 999, combo_hits: 0 });
+    game.hit();
+    expect(game.depth()).toBe(2);
+    expect(game.gold()).toBe(602);
+    expect(game.progress()).toBeCloseTo(1 / 2000);
+    // The last known chest stays shut until the server tells what comes next.
+    for (let hit = 0; hit < 2_000; hit++) game.hit();
+    expect(game.depth()).toBe(2);
+    expect(game.progress()).toBe(1);
+  });
+
+  it('goes on without a connection and reports the hits later', async () => {
+    await start({ per_second: 1 });
+    TestBed.inject(MineGame).hit();
+    dispatchEvent(new Event('pagehide'));
+    const saved = localStorage.getItem('mine')!;
+    TestBed.resetTestingModule();
+    // The closed game reports its hits.
+    await vi.advanceTimersByTimeAsync(0);
+    localStorage.setItem('mine', saved);
+    configure();
+    answers = [];
+    sent = [];
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    const game = TestBed.inject(MineGame);
+    expect(game.gold()).toBeCloseTo(107, 0);
+    await vi.advanceTimersByTimeAsync(0);
+    connectionLost();
+    answers.shift()!(Promise.reject(new Error('unreachable')));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(game.isOffline()).toBe(true);
+    expect(game.error()).toBe('');
+    game.hit();
+    connectionFound();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent).toEqual([1, 2]);
+    await reply({ gold: 111 });
+    expect(game.isOffline()).toBe(false);
+    expect(game.gold()).toBe(111);
+  });
+
+  it('shows errors of the server', async () => {
+    const game = TestBed.inject(MineGame);
+    await vi.advanceTimersByTimeAsync(0);
+    answers.shift()!(Promise.reject(new Error('Broken')));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(game.error()).toBe('Broken');
+    expect(game.isOffline()).toBe(false);
   });
 });

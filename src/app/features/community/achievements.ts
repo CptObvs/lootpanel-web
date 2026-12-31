@@ -14,7 +14,7 @@ const ACHIEVEMENTS = {
   games: { sprite: 'handheld', goals: [1, 10, 50, 200], value: ({ total }) => total.games },
   drops: { sprite: 'parachute', goals: [1, 10, 50, 200], value: ({ total }) => total.drops },
   points: {
-    sprite: 'coin',
+    sprite: 'points',
     goals: [10_000, 100_000, 500_000, 2_000_000],
     value: ({ total }) => total.points,
   },
@@ -26,7 +26,6 @@ const ACHIEVEMENTS = {
   },
   level: { sprite: 'star', goals: [5, 10, 20, 30], value: ({ level }) => level.number },
   visits: { sprite: 'heart', goals: [7, 30, 100, 365], value: ({ visits }) => visits },
-  locks: { sprite: 'vault', goals: [1, 10, 50, 200], value: ({ locks }) => locks },
   depth: { sprite: 'pickaxe', goals: [10, 25, 40, 55], value: ({ depth }) => depth },
 } satisfies Record<string, AchievementInfo>;
 

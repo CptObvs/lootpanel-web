@@ -18,7 +18,7 @@ describe('RouletteRound', () => {
       providers: [
         RouletteRound,
         { provide: InstancesService, useValue: { events$: events } },
-        { provide: CasinoService, useValue: { table: async () => table(1) } },
+        { provide: CasinoService, useValue: { roulette: async () => table(1) } },
       ],
     });
     const round = TestBed.inject(RouletteRound);

@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { type BlackjackRound, CasinoService } from '../../shared/casino.service';
+import { BlackjackRound } from '../../shared/blackjack-round';
+import { CasinoService } from '../../shared/casino.service';
 import { Button } from '../../shared/components/button';
 import { ChatPanel } from '../../shared/components/chat-panel';
 import { CommunityTabs } from '../../shared/components/community-tabs';
@@ -12,6 +13,7 @@ import { flyTo } from '../../shared/effects';
 import { t } from '../../shared/i18n/i18n';
 import { lastingResource } from '../../shared/lasting-resource';
 import { formatNumber } from '../../shared/numbers';
+import { RouletteRound } from '../../shared/roulette-round';
 import { storedChoice } from '../../shared/stored-choice';
 import { AcidMine } from './components/acid-mine';
 import { BlackjackTable } from './components/blackjack-table';
@@ -50,10 +52,19 @@ const GAMES = ['roulette', 'blackjack', 'acid'] as const;
                 @for (option of games; track option) {
                   <button
                     type="button"
+                    class="relative"
                     [attr.aria-pressed]="game.value() === option"
                     (click)="game.set(option)"
                   >
                     {{ t().casino.games[option] }}
+                    @if (playersAt(option); as players) {
+                      <span
+                        class="absolute -top-2 -right-1 z-1 min-w-4 rounded bg-raised px-1 leading-4 text-ink tabular-nums inset-ring inset-ring-line-strong"
+                        [title]="t().casino.playedBy(players)"
+                        ><span aria-hidden="true">{{ players.length }}</span
+                        ><span class="sr-only">{{ t().casino.playedBy(players) }}</span></span
+                      >
+                    }
                   </button>
                 }
               </div>
@@ -73,7 +84,7 @@ const GAMES = ['roulette', 'blackjack', 'acid'] as const;
                 /></app-button>
               </div>
             </div>
-            <!-- Hidden, not removed, because the wheel may still be turning. -->
+            <!-- Hidden, not removed, because a wheel or a card may still be moving. -->
             <app-roulette-table
               [hidden]="game.value() !== 'roulette'"
               [coins]="value.coins"
@@ -83,9 +94,7 @@ const GAMES = ['roulette', 'blackjack', 'acid'] as const;
             <app-blackjack-table
               [hidden]="game.value() !== 'blackjack'"
               [coins]="value.coins"
-              [round]="value.round"
-              (played)="setRound($event)"
-              (failed)="casino.reload()"
+              (changed)="casino.reload()"
               (won)="collect($event)"
             />
             @if (game.value() === 'acid') {
@@ -130,6 +139,7 @@ export class CasinoComponent {
   protected readonly t = t;
   protected readonly games = GAMES;
   private readonly api = inject(CasinoService);
+  private readonly tables = { roulette: inject(RouletteRound), blackjack: inject(BlackjackRound) };
   protected readonly casino = lastingResource({ loader: () => this.api.overview() });
   protected readonly game = storedChoice('casino-game', GAMES, 'roulette');
   protected readonly accepted = storedChoice('casino-accepted', ['no', 'yes'], 'no');
@@ -144,8 +154,10 @@ export class CasinoComponent {
     if (balance) flyTo('coin', table, balance);
   }
 
-  protected setRound(round: BlackjackRound): void {
-    this.casino.set({ ...this.casino.value()!, coins: round.coins, round });
-    if (round.result) this.casino.reload();
+  /** The names of those at a table, null if there is nobody. */
+  protected playersAt(game: (typeof GAMES)[number]): string[] | null {
+    if (game === 'acid') return null;
+    const names = this.tables[game].table()?.players.map(({ username }) => username) ?? [];
+    return names.length > 0 ? names : null;
   }
 }

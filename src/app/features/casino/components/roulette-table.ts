@@ -1,11 +1,11 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
-  afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   output,
   signal,
@@ -24,23 +24,21 @@ import { Button } from '../../../shared/components/button';
 import { Icon } from '../../../shared/components/icon';
 import { Sprite } from '../../../shared/components/sprite';
 import { UserName } from '../../../shared/components/user-name';
-import { canAnimate } from '../../../shared/effects';
 import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
 import { formatChange, formatNumber, sum } from '../../../shared/numbers';
 import { RouletteRound } from '../../../shared/roulette-round';
 import { ToastService } from '../../../shared/toast.service';
-import { amountOn, colorOf, place, WHEEL } from '../roulette';
-import { playSound, playWheel } from '../sounds';
+import { injectFocusKeeper } from '../focus-keeper';
+import { amountOn, colorOf, place, wins } from '../roulette';
+import { playSound } from '../sounds';
 import { celebrate } from '../wins';
 import { affordableChip, ChipChoice } from './chip-choice';
+import { RouletteWheel } from './roulette-wheel';
 import { WinBanner } from './win-banner';
 
-/** The wheel rolls by as a band: some turns before the result, and one more to look at. */
-const TURNS = 4;
-const STOPS_IN = 2;
-const SPIN_MS = 3_200;
-const TILE_REM = 3;
+/** How long the table shows what has won. */
+const LANDED_MS = 4_000;
 
 const NUMBERS = Array.from({ length: 36 }, (_, index) => index + 1);
 const DOZENS = [1, 2, 3];
@@ -49,31 +47,11 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
 /** One table for all users. The wheel turns after a minute, or as soon as nobody wants to wait. */
 @Component({
   selector: 'app-roulette-table',
-  imports: [Button, ChipChoice, Icon, Sprite, UserName, WinBanner],
+  imports: [Button, ChipChoice, Icon, NgTemplateOutlet, RouletteWheel, Sprite, UserName, WinBanner],
   host: { class: 'block' },
   template: `
-    <div class="relative overflow-hidden border-b border-line bg-canvas py-4 shadow-groove">
-      <div
-        #band
-        class="flex w-max will-change-transform"
-        [style.margin-left]="'50%'"
-        [style.transform]="position(number())"
-        aria-hidden="true"
-      >
-        @for (tile of tiles; track $index) {
-          <span
-            class="roulette grid h-12 w-12 shrink-0 place-items-center text-lg font-bold"
-            [class]="'roulette-' + colorOf(tile)"
-            >{{ tile }}</span
-          >
-        }
-      </div>
-      <i
-        class="absolute inset-y-2 left-1/2 w-13 -translate-x-1/2 rounded-md border-3 border-accent"
-        aria-hidden="true"
-      ></i>
-    </div>
-    <div class="flex h-10 items-center gap-3 border-b border-line px-4 text-sm">
+    <app-roulette-wheel class="bg-canvas shadow-groove" [number]="number()" />
+    <div class="flex h-10 items-center gap-3 border-y border-line px-4 text-sm">
       <ol
         class="flex min-w-0 flex-1 gap-1 overflow-hidden"
         [attr.aria-label]="t().casino.lastNumbers"
@@ -118,6 +96,16 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
       }
     </div>
 
+    <ng-template #chips let-field="field" let-pick="pick">
+      @if (on(field, pick); as amount) {
+        <span class="roulette-chip" [class]="fateOf(field, pick)">{{ amount }}</span>
+      }
+      @if (othersOn(field, pick); as amount) {
+        <span class="roulette-chip roulette-chip-others" [class]="fateOf(field, pick)">{{
+          amount
+        }}</span>
+      }
+    </ng-template>
     <div
       class="@container mx-auto max-w-3xl space-y-1.5 px-4 pb-4"
       role="group"
@@ -127,17 +115,16 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
         <button
           type="button"
           class="roulette roulette-green roulette-field @min-[33rem]:w-12"
+          [class.roulette-hit]="hits('number', 0)"
           [disabled]="!canAdd()"
           [attr.aria-label]="label('0', 'number', 0)"
           (click)="bet('number', 0)"
         >
           0
-          @if (on('number', 0); as amount) {
-            <span class="roulette-chip">{{ amount }}</span>
-          }
-          @if (othersOn('number', 0); as amount) {
-            <span class="roulette-chip roulette-chip-others">{{ amount }}</span>
-          }
+          <ng-container
+            [ngTemplateOutlet]="chips"
+            [ngTemplateOutletContext]="{ field: 'number', pick: 0 }"
+          />
         </button>
         <div
           class="grid flex-1 grid-cols-6 gap-1.5 @min-[33rem]:grid-flow-col @min-[33rem]:grid-cols-none @min-[33rem]:grid-rows-3"
@@ -147,17 +134,16 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
               type="button"
               class="roulette roulette-field"
               [class]="'roulette-' + colorOf(field)"
+              [class.roulette-hit]="hits('number', field)"
               [disabled]="!canAdd()"
               [attr.aria-label]="label('' + field, 'number', field)"
               (click)="bet('number', field)"
             >
               {{ field }}
-              @if (on('number', field); as amount) {
-                <span class="roulette-chip">{{ amount }}</span>
-              }
-              @if (othersOn('number', field); as amount) {
-                <span class="roulette-chip roulette-chip-others">{{ amount }}</span>
-              }
+              <ng-container
+                [ngTemplateOutlet]="chips"
+                [ngTemplateOutletContext]="{ field: 'number', pick: field }"
+              />
             </button>
           }
         </div>
@@ -167,17 +153,16 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
           <button
             type="button"
             class="dig-closed roulette-field"
+            [class.roulette-hit]="hits('dozen', dozen)"
             [disabled]="!canAdd()"
             [attr.aria-label]="label(t().casino.dozen(dozen), 'dozen', dozen)"
             (click)="bet('dozen', dozen)"
           >
             {{ t().casino.dozen(dozen) }}
-            @if (on('dozen', dozen); as amount) {
-              <span class="roulette-chip">{{ amount }}</span>
-            }
-            @if (othersOn('dozen', dozen); as amount) {
-              <span class="roulette-chip roulette-chip-others">{{ amount }}</span>
-            }
+            <ng-container
+              [ngTemplateOutlet]="chips"
+              [ngTemplateOutletContext]="{ field: 'dozen', pick: dozen }"
+            />
           </button>
         }
       </div>
@@ -189,17 +174,16 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
             [class]="
               field === 'red' || field === 'black' ? 'roulette roulette-' + field : 'dig-closed'
             "
+            [class.roulette-hit]="hits(field, null)"
             [disabled]="!canAdd()"
             [attr.aria-label]="label(t().casino.fields[field], field, null)"
             (click)="bet(field, null)"
           >
             {{ t().casino.fields[field] }}
-            @if (on(field, null); as amount) {
-              <span class="roulette-chip">{{ amount }}</span>
-            }
-            @if (othersOn(field, null); as amount) {
-              <span class="roulette-chip roulette-chip-others">{{ amount }}</span>
-            }
+            <ng-container
+              [ngTemplateOutlet]="chips"
+              [ngTemplateOutletContext]="{ field: field, pick: null }"
+            />
           </button>
         }
       </div>
@@ -293,7 +277,6 @@ export class RouletteTable {
   protected readonly numbers = NUMBERS;
   protected readonly dozens = DOZENS;
   protected readonly halves = HALVES;
-  protected readonly tiles = Array.from({ length: TURNS }, () => WHEEL).flat();
   private readonly casino = inject(CasinoService);
   private readonly toast = inject(ToastService);
   private readonly currentUser = inject(AuthService).currentUser;
@@ -316,6 +299,8 @@ export class RouletteTable {
   protected readonly rolling = signal(false);
   protected readonly number = signal(0);
   protected readonly result = signal<{ number: number; gain: number } | null>(null);
+  /** What the ball has just hit, with those who had bet before. */
+  private readonly landed = signal<{ number: number; players: Table['players'] } | null>(null);
   /** The table before the spin, while the wheel is turning. */
   protected readonly shown = signal<Table | null>(null);
   protected readonly mine = computed(() =>
@@ -342,11 +327,11 @@ export class RouletteTable {
     if (!mine.ready) return t().casino.youAreIn;
     return t().casino.waitsFor(this.others().filter(({ ready }) => !ready).length);
   });
-  private readonly band = viewChild.required<ElementRef<HTMLElement>>('band');
+  private readonly wheel = viewChild.required(RouletteWheel);
   private readonly outcome = viewChild.required<ElementRef<HTMLElement>>('outcome');
   private readonly controls = viewChild.required<ElementRef<HTMLElement>>('controls');
-  private readonly injector = inject(Injector);
-  private keepsFocus = false;
+  private readonly focus = injectFocusKeeper(() => this.controls().nativeElement);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     effect(() => {
@@ -360,7 +345,19 @@ export class RouletteTable {
   }
 
   protected othersOn(field: RouletteField, pick: number | null): number {
-    return sum(this.others().map(({ bets }) => amountOn(bets, field, pick)));
+    const others = this.landed()?.players ?? this.others();
+    return sum(others.map(({ bets }) => amountOn(bets, field, pick)));
+  }
+
+  protected hits(field: RouletteField, pick: number | null): boolean {
+    const landed = this.landed();
+    return landed !== null && wins(field, pick, landed.number);
+  }
+
+  /** Whether the chips of a field have won or lost. */
+  protected fateOf(field: RouletteField, pick: number | null): string {
+    if (!this.landed()) return '';
+    return this.hits(field, pick) ? 'roulette-chip-won' : 'roulette-chip-lost';
   }
 
   protected label(name: string, field: RouletteField, pick: number | null): string {
@@ -390,6 +387,7 @@ export class RouletteTable {
 
   protected bet(field: RouletteField, pick: number | null): void {
     this.result.set(null);
+    this.landed.set(null);
     playSound('chip');
     this.bets.update((bets) => place(bets, field, pick, this.chip()));
   }
@@ -400,6 +398,7 @@ export class RouletteTable {
 
   protected join(): void {
     this.result.set(null);
+    this.landed.set(null);
     playSound('chip');
     this.send(this.bets(), false);
   }
@@ -409,7 +408,7 @@ export class RouletteTable {
   }
 
   protected send(bets: RouletteBet[], ready: boolean): void {
-    this.keepsFocus = this.controls().nativeElement.contains(document.activeElement);
+    this.focus.remember();
     trackLoading(this.busy, this.casino.bet(bets, ready))
       .then(
         (table) => {
@@ -423,27 +422,7 @@ export class RouletteTable {
           this.changed.emit();
         },
       )
-      .finally(() => this.restoreFocus());
-  }
-
-  /** The buttons change with the round, so the keyboard would lose its place. */
-  private restoreFocus(): void {
-    if (!this.keepsFocus) return;
-    afterNextRender(
-      () => {
-        if (document.activeElement !== document.body) return;
-        const buttons = this.controls().nativeElement.querySelectorAll<HTMLElement>(
-          'app-button button:not([disabled])',
-        );
-        buttons.item(buttons.length - 1)?.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
-  }
-
-  protected position(number: number, turn = STOPS_IN): string {
-    const tile = turn * WHEEL.length + WHEEL.indexOf(number);
-    return `translateX(${-(tile + 0.5) * TILE_REM}rem)`;
+      .finally(() => this.focus.restore());
   }
 
   /** Shows the table, after the wheel if it has turned since the last time. */
@@ -455,9 +434,13 @@ export class RouletteTable {
     if (before && spin && spin.id !== before.last_spin?.id) {
       this.rolling.set(true);
       this.result.set(null);
-      await this.roll(this.number(), spin.number);
+      this.landed.set(null);
+      const others = this.others();
+      await this.wheel().spin(spin.number, !this.host.hidden);
+      if (this.destroyRef.destroyed) return;
       this.number.set(spin.number);
       this.rolling.set(false);
+      this.showLanded(spin.number, others);
       const own = spin.results.find(({ user_id }) => user_id === this.currentUser()?.id);
       if (own) {
         this.finish(spin.number, own.won - own.stake);
@@ -471,7 +454,7 @@ export class RouletteTable {
     if (mine) this.bets.set(mine.bets);
     // The round may have ended unseen, for example while the phone was locked.
     else if (isUnsettled) this.changed.emit();
-    this.restoreFocus();
+    this.focus.restore();
     const latest = this.round.table();
     if (latest && latest !== table) this.follow(latest);
   }
@@ -485,14 +468,9 @@ export class RouletteTable {
     if (gain > 0) this.won.emit(outcome);
   }
 
-  private async roll(from: number, to: number): Promise<void> {
-    const band = this.band().nativeElement;
-    if (!canAnimate(band)) return;
-    if (!this.host.hidden) playWheel(SPIN_MS / 1_000);
-    const keyframes = [{ transform: this.position(from, 0) }, { transform: this.position(to) }];
-    // Rejects when the user leaves the page meanwhile.
-    await band
-      .animate(keyframes, { duration: SPIN_MS, easing: 'cubic-bezier(0.1, 0.7, 0.1, 1)' })
-      .finished.catch(() => undefined);
+  private showLanded(number: number, players: Table['players']): void {
+    const landed = { number, players };
+    this.landed.set(landed);
+    setTimeout(() => this.landed.update((now) => (now === landed ? null : now)), LANDED_MS);
   }
 }

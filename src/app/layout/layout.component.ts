@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { isOffline } from '../api/connection';
 import { AuthService } from '../core/auth/auth.service';
 import { PushService } from '../core/push.service';
 import { AccountRequestsService } from '../shared/account-requests.service';
 import { APP_NAME, APP_VERSION, RELEASE_URL } from '../shared/app-name';
 import { needsAttention } from '../shared/attention';
+import { BlackjackRound } from '../shared/blackjack-round';
 import { Chat } from '../shared/chat';
 import { CodesService } from '../shared/codes.service';
 import { Announcement } from '../shared/components/announcement';
@@ -40,7 +42,7 @@ const VISIT_MS = 300_000;
     RouterOutlet,
     Sprite,
   ],
-  providers: [Chat, InstanceList, RouletteRound],
+  providers: [BlackjackRound, Chat, InstanceList, RouletteRound],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
@@ -58,6 +60,7 @@ export class LayoutComponent {
   private readonly visits = lastingResource({ loader: () => this.instances.visit() });
 
   protected readonly t = t;
+  protected readonly isOffline = isOffline;
   protected readonly appName = APP_NAME;
   protected readonly version = APP_VERSION;
   protected readonly releaseUrl = RELEASE_URL;

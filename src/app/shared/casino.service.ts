@@ -4,7 +4,8 @@ import { request } from '../api/request';
 import type { components } from '../api/schema';
 
 export type Casino = components['schemas']['CasinoResponse'];
-export type BlackjackRound = components['schemas']['BlackjackResponse'];
+export type BlackjackPlayer = components['schemas']['BlackjackPlayer'];
+export type BlackjackTable = components['schemas']['BlackjackTable'];
 export type AcidMine = components['schemas']['AcidMineResponse'];
 export type RouletteBet = components['schemas']['RouletteBet'];
 export type RouletteField = components['schemas']['RouletteField'];
@@ -17,7 +18,7 @@ export class CasinoService {
     return request(api.GET('/casino'));
   }
 
-  table() {
+  roulette() {
     return request(api.GET('/casino/roulette'));
   }
 
@@ -26,7 +27,12 @@ export class CasinoService {
     return request(api.PUT('/casino/roulette/bets', { body: { bets, ready } }));
   }
 
-  deal(bet: number) {
+  blackjack() {
+    return request(api.GET('/casino/blackjack'));
+  }
+
+  /** Takes a seat for the next round, which may start at once. */
+  sitDown(bet: number) {
     return request(api.POST('/casino/blackjack', { body: { bet } }));
   }
 

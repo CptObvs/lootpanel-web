@@ -24,6 +24,18 @@ const INITIAL_COUNT = 10;
     @if (drops.error()) {
       <p class="text-sm text-bad" role="alert">{{ drops.error() }}</p>
     }
+    @if (instance().unlinked_games.length > 0) {
+      <p class="text-sm">
+        {{ t().drops.unlinked(instance().unlinked_games.join(', ')) }}
+        <a
+          href="https://www.twitch.tv/drops/campaigns"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link"
+          >{{ t().drops.link }}</a
+        >
+      </p>
+    }
     @if (all().length > 0) {
       @if (!alongside()) {
         <div class="report">

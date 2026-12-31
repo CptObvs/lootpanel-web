@@ -1,10 +1,24 @@
 <!-- A list, so that nothing of one bot stays when a notification opens the page of another one. -->
 @for (instance of shown(); track instance.id) {
   @let type = info();
-  <a [routerLink]="overview(instance)" class="button button-ghost mb-2 -ml-3">
-    <app-icon name="chevron-left" />
-    {{ t().bot.back }}
-  </a>
+  <div class="mb-2 flex items-center justify-between gap-4">
+    <a [routerLink]="overview(instance)" class="button button-ghost -ml-3">
+      <app-icon name="chevron-left" />
+      {{ t().bot.back }}
+    </a>
+    @if (type.homepage; as homepage) {
+      <a
+        [href]="homepage"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex min-w-0 items-center gap-1 text-xs text-muted underline-offset-2 hover:text-ink hover:underline pointer-coarse:min-h-11"
+        [title]="t().bot.project"
+      >
+        <span class="truncate">{{ projectName(homepage) }}</span>
+        <app-icon name="external" class="size-3" />
+      </a>
+    }
+  </div>
 
   <header class="panel overflow-hidden">
     <div class="screen">
@@ -165,19 +179,10 @@
           />
         }
         @if (instance.claim_settings; as settings) {
-          <app-stores-setting
-            class="panel p-4 sm:p-5"
-            [instance]="instance"
-            [settings]="settings"
-            [accounts]="loot.accounts()"
-          />
-          @if (usesBrowser()) {
-            <app-claim-settings
-              class="panel p-4 sm:p-5"
-              [instance]="instance"
-              [settings]="settings"
-            />
-          }
+          <div class="panel space-y-4 p-4 sm:p-5">
+            <app-stores-setting [instance]="instance" [accounts]="loot.accounts()" />
+            <app-claim-settings [instance]="instance" [settings]="settings" />
+          </div>
         }
       </div>
     }

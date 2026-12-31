@@ -15,7 +15,6 @@ describe('achievementsOf', () => {
       last_thirty_days: loot,
       stores: 2,
       longest_streak: 3,
-      locks: 0,
       visits: 400,
       depth: 25,
       coins: 0,
@@ -28,7 +27,6 @@ describe('achievementsOf', () => {
       ['streak', 1, 7],
       ['level', 2, 20],
       ['visits', 4, null],
-      ['locks', 0, 1],
       ['depth', 2, 40],
     ]);
   });

@@ -78,7 +78,6 @@ export class InstanceList {
       .subscribe((event) => this.apply(event));
 
     this.reloads.next();
-    if (this.knowsUsers()) this.loadUsers();
   }
 
   isBusy(id: string): boolean {
@@ -236,6 +235,7 @@ export class InstanceList {
   private apply(event: ServerUpdate): void {
     switch (event.type) {
       case 'connected':
+        if (this.knowsUsers()) this.loadUsers();
         return this.reloads.next();
       case 'changed':
         // Somebody registered after the names were loaded.

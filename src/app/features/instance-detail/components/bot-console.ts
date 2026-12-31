@@ -20,7 +20,7 @@ import { InstanceUsage } from '../../../shared/components/instance-usage';
 import { Console } from '../../../shared/console/console';
 import { formatDateTime } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
-import { botTypeInfo, type Instance } from '../../../shared/miner-types';
+import type { Instance } from '../../../shared/miner-types';
 
 const CONSOLE_TAIL = 2_000;
 
@@ -75,18 +75,6 @@ const CONSOLE_TAIL = 2_000;
           @if (isRunning()) {
             <app-instance-usage class="sm:ml-auto" [instanceId]="instance().id" />
           }
-          @if (info().homepage; as homepage) {
-            <a
-              [href]="homepage"
-              target="_blank"
-              rel="noopener"
-              class="inline-flex min-w-0 items-center gap-1 text-xs text-muted underline-offset-2 hover:text-ink hover:underline pointer-coarse:min-h-9"
-              [title]="t().bot.project"
-            >
-              <span class="truncate">{{ projectName(homepage) }}</span>
-              <app-icon name="external" class="size-3 shrink-0" />
-            </a>
-          }
         </div>
         <app-console
           class="mb-2"
@@ -107,10 +95,7 @@ export class BotConsole {
   readonly instance = input.required<Instance>();
 
   protected readonly seesAllBots = computed(() => this.auth.can('access_all_bots'));
-  protected readonly info = computed(() => botTypeInfo(this.instance().miner_type));
   protected readonly isRunning = computed(() => this.instance().status === 'running');
-  /** For example "JustArchiNET/ArchiSteamFarm". */
-  protected readonly projectName = (homepage: string) => new URL(homepage).pathname.slice(1);
   protected readonly facts = computed(() => {
     const { created_at, last_started_at, last_stopped_at } = this.instance();
     return [
@@ -122,10 +107,7 @@ export class BotConsole {
 
   private readonly route = inject(ActivatedRoute);
   private readonly fragment = toSignal(this.route.fragment);
-  /** A games claimer mostly finds nothing new, so only its output shows that it works. */
-  private readonly opensConsole = computed(
-    () => isBroken(this.instance()) || (!!this.info().hasStoreLogins && this.isRunning()),
-  );
+  private readonly opensConsole = computed(() => isBroken(this.instance()));
   /** Opens when there is a reason, but only the user closes it. */
   protected readonly showsConsole = linkedSignal<boolean, boolean>({
     source: this.opensConsole,

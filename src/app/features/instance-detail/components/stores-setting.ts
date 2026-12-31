@@ -3,23 +3,15 @@ import { RouterLink } from '@angular/router';
 import { StorePicker } from '../../../shared/components/store-picker';
 import { t } from '../../../shared/i18n/i18n';
 import { InstanceList } from '../../../shared/instance-list';
-import type { ClaimSettings, FreeGames, GameStore, Instance } from '../../../shared/miner-types';
-import { SavedValue } from '../../../shared/components/saved-value';
+import type { FreeGames, GameStore, Instance } from '../../../shared/miner-types';
 
-const SWITCHES = {
-  epic: ['epic_android', 'epic_ios', 'epic_discounts'],
-  steam: ['steam_dlcs', 'steam_search'],
-  microsoft: ['microsoft_dlcs'],
-} as const satisfies Partial<Record<GameStore, (keyof ClaimSettings)[]>>;
-type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
-
-/** The stores of a bot and what to claim there, with the accounts that are logged in there. */
+/** The stores of a bot, with the accounts that are logged in there. */
 @Component({
   selector: 'app-stores-setting',
-  imports: [RouterLink, SavedValue, StorePicker],
+  imports: [RouterLink, StorePicker],
   host: { class: 'block' },
   template: `
-    <div class="mb-3 flex items-baseline justify-between gap-3">
+    <div class="mb-1 flex items-baseline justify-between gap-3">
       <h2 class="panel-title">{{ t().games.stores }}</h2>
       @if (isOwner()) {
         <a [routerLink]="['/instances', instance().id, 'login']" class="link text-sm">{{
@@ -30,35 +22,9 @@ type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
     <app-store-picker
       [(selected)]="selected"
       (selectedChange)="save($event)"
-      [details]="accountNames()"
+      [states]="states()"
       [disabled]="saving()"
-      [options]="options"
     />
-    <ng-template #options let-store>
-      @if (switchesOf(store); as names) {
-        <div class="px-2.5 pb-2.5 text-xs">
-          @for (name of names; track name) {
-            <label
-              class="flex cursor-pointer items-center justify-between gap-3 py-1 pointer-coarse:py-2"
-            >
-              {{ t().storeOptions[name] }}
-              <input
-                #box
-                type="checkbox"
-                class="switch"
-                role="switch"
-                [savedValue]="settings()[name]"
-                [disabled]="saving()"
-                (change)="saveOption(name, box.checked)"
-              />
-            </label>
-          }
-          @if (hintFor(store); as hint) {
-            <p class="mt-1 text-muted">{{ hint }}</p>
-          }
-        </div>
-      }
-    </ng-template>
     @if (selected().length === 0) {
       <p class="mt-2 text-xs text-bad" role="alert">{{ t().games.chooseStore }}</p>
     }
@@ -67,7 +33,6 @@ type StoreSwitch = (typeof SWITCHES)[keyof typeof SWITCHES][number];
 export class StoresSetting {
   private readonly list = inject(InstanceList);
   readonly instance = input.required<Instance>();
-  readonly settings = input.required<ClaimSettings>();
   readonly accounts = input.required<FreeGames['accounts']>();
   protected readonly t = t;
   protected readonly isOwner = computed(() => this.list.isOwn(this.instance()));
@@ -78,38 +43,25 @@ export class StoresSetting {
     return this.instance().stores;
   });
   protected readonly saving = computed(() => this.list.isBusy(this.instance().id));
-  protected readonly accountNames = computed(() =>
+  protected readonly states = computed(() =>
     Object.fromEntries(
       this.instance().stores.map((store) => {
         const accounts = this.accounts().filter((account) => account.store === store);
         const names = accounts.map(({ name }) => name).join(', ');
         const state = this.instance().store_logins.find((login) => login.store === store)?.state;
-        if (names && (!state || state === 'signed_in')) return [store, names];
-        return [store, state ? t().storeLogin.states[state] : t().games.noLogin];
+        const isSignedIn = state === 'signed_in' || (!state && !!names);
+        const text = state ? t().storeLogin.states[state] : t().games.noLogin;
+        return [
+          store,
+          {
+            text: (isSignedIn && names) || text,
+            // Before the first start nothing is wrong yet.
+            isMissing: !isSignedIn && state !== 'not_needed' && !!this.instance().last_started_at,
+          },
+        ];
       }),
     ),
   );
-
-  /** The context of the template has no type. */
-  protected switchesOf(store: GameStore): readonly StoreSwitch[] | undefined {
-    const switches: Partial<Record<GameStore, readonly StoreSwitch[]>> = SWITCHES;
-    return switches[store];
-  }
-
-  /** Which DLCs a store hands out, once they are wanted. */
-  protected hintFor(store: GameStore): string | undefined {
-    const { steam_dlcs, microsoft_dlcs } = this.settings();
-    const texts = t().storeOptions.dlcHints;
-    if (store === 'steam' && steam_dlcs) return texts.steam;
-    if (store === 'microsoft' && microsoft_dlcs) return texts.microsoft;
-    return undefined;
-  }
-
-  protected saveOption(name: StoreSwitch, isOn: boolean): void {
-    this.list.update(this.instance().id, {
-      claim_settings: { ...this.settings(), [name]: isOn },
-    });
-  }
 
   protected save(stores: GameStore[]): void {
     if (stores.length > 0) this.list.update(this.instance().id, { stores });

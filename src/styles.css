@@ -132,7 +132,7 @@
   }
 
   /* A part of another panel. */
-  .panel > app-folded-panel {
+  .panel app-folded-panel {
     @apply rounded-none border-0 bg-transparent shadow-none;
   }
 

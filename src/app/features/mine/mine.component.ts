@@ -16,7 +16,7 @@ import { MineGame } from './mine-game';
 
 const VIEWS = ['skills', 'together', 'rewards', 'numbers'] as const;
 
-/** A game to click and wait. Its gold only counts here, the chests also pay a few coins a day. */
+/** A game to click and wait. Its gold only counts here, but it also brings a few coins every hour. */
 @Component({
   selector: 'app-mine',
   imports: [
@@ -45,6 +45,10 @@ const VIEWS = ['skills', 'together', 'rewards', 'numbers'] as const;
             <app-mine-scene [mine]="mine" />
             @if (game.error()) {
               <p class="bg-surface p-4 text-sm text-bad" role="alert">{{ game.error() }}</p>
+            } @else if (game.isOffline()) {
+              <p class="border-t border-line bg-surface px-4 py-3 text-sm text-muted" role="status">
+                {{ t().mine.offline }}
+              </p>
             }
           </section>
           <section class="panel max-lg:order-3" [attr.aria-label]="t().mine.views[view()]">
@@ -100,7 +104,15 @@ export class MineComponent {
         const text = t().mine.shared.finished(shared.finished, shared.finished * shared.coins);
         untracked(() => this.toast.show(text, 'success'));
       }
-      if (away) untracked(() => this.toast.show(t().mine.away(formatShort(away.gold)), 'success'));
+      if (away)
+        untracked(() =>
+          this.toast.show(
+            away.gold > 0
+              ? t().mine.away(formatShort(away.gold), away.coins)
+              : t().mine.awayCoins(away.coins),
+            'success',
+          ),
+        );
     });
   }
 }

@@ -49,11 +49,11 @@ const BOT_TYPES: Record<BotType, BotTypeStyle> = {
   TwitchPointsMiner: {
     homepage: 'https://github.com/mpforce1/Twitch-Channel-Points-Miner',
     platform: 'twitch',
-    sprite: 'coin',
+    sprite: 'points',
     tint: 'twitch',
     hasStreamers: true,
     hasDrops: true,
-    collects: ['coin', 'parachute'],
+    collects: ['points', 'parachute'],
   },
   TwitchDropsMiner: {
     homepage: 'https://github.com/rangermix/TwitchDropsMiner',

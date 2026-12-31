@@ -98,3 +98,25 @@ export function flyTo(sprite: SpriteName, from: Element, to: Element): void {
     });
   };
 }
+
+/** Some pixels fly from one element to another one. */
+export function shoot(from: Element, to: Element, color: string, delay: number): void {
+  if (!canAnimate(from)) return;
+  const start = from.getBoundingClientRect();
+  const end = to.getBoundingClientRect();
+  const [x, y] = [start.left + start.width / 2, start.top + start.height / 2];
+  for (let piece = 0; piece < 4; piece++) {
+    const pixel = document.createElement('i');
+    Object.assign(pixel.style, { width: '6px', height: '6px', background: color, opacity: '0' });
+    const dx = end.left + end.width * (0.3 + 0.13 * piece) - x;
+    const dy = end.top + end.height * 0.55 - y;
+    show(pixel, x, y).animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 18 * (piece % 3)}px)`, opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px)`, opacity: 1 },
+      ],
+      { duration: 280, delay: delay + piece * 45, easing: 'steps(8)' },
+    ).onfinish = () => pixel.remove();
+  }
+}

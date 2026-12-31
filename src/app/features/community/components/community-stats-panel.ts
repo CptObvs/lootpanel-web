@@ -44,7 +44,7 @@ export class CommunityStatsPanel {
   protected readonly sprites = {
     games: 'handheld',
     drops: 'parachute',
-    points: 'coin',
+    points: 'points',
   } satisfies Record<string, SpriteName>;
   readonly entries = input.required<LeaderboardEntry[]>();
   readonly me = input.required<LeaderboardEntry>();

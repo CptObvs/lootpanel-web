@@ -1,4 +1,5 @@
-import { type MonoTypeOperatorFunction, Observable, retry, timer } from 'rxjs';
+import { type MonoTypeOperatorFunction, Observable, race, retry, timer } from 'rxjs';
+import { reconnected } from './connection';
 import { errorMessage } from './request';
 
 export interface ServerEvent {
@@ -82,7 +83,10 @@ export function eventStream$(
 export function retryWithBackoff<T>(): MonoTypeOperatorFunction<T> {
   return retry({
     delay: (_error, attempt) =>
-      timer(Math.min(FIRST_RETRY_DELAY_MS * 2 ** (attempt - 1), MAX_RETRY_DELAY_MS)),
+      race(
+        timer(Math.min(FIRST_RETRY_DELAY_MS * 2 ** (attempt - 1), MAX_RETRY_DELAY_MS)),
+        reconnected,
+      ),
     resetOnSuccess: true,
   });
 }

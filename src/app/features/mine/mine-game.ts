@@ -1,11 +1,23 @@
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
+import { isOffline, reconnected } from '../../api/connection';
+import { GAME_KEY } from '../../api/session';
+import { AuthService } from '../../core/auth/auth.service';
 import { type Mine, MineService } from '../../shared/mine.service';
+import { PERK_AMOUNTS } from './mine-look';
 
 const TICK_MS = 100;
 const REPORT_MS = 3_000;
 const LOOK_MS = 30_000;
-const MAX_HITS = 1_000;
+const MAX_HITS = 10_000;
 const DROP_SHOWN_S = 12;
+
+/** The game as it was the last time, to go on without a connection. */
+interface Saved {
+  user: string;
+  mine: Mine;
+  answeredAt: number;
+  hits: number;
+}
 
 export interface Hit {
   gold: number;
@@ -14,16 +26,20 @@ export interface Hit {
 
 /**
  * The mine between two answers of the server: hits count at once and are reported together, and the
- * helpers go on working. The server has the last word.
+ * helpers go on working, also without a connection. The server has the last word.
  */
 @Service({ autoProvided: false })
 export class MineGame {
   private readonly api = inject(MineService);
+  private readonly user = inject(AuthService).currentUser()?.id ?? '';
   readonly state = signal<Mine | undefined>(undefined);
   readonly error = signal('');
+  /** The game goes on, but nothing can be bought. */
+  readonly isOffline = isOffline;
   private readonly running = signal(0);
   readonly isBusy = computed(() => this.running() > 0);
-  private readonly now = signal(performance.now());
+  private readonly now = signal(Date.now());
+  /** Of the wall clock, because it also counts while the app is closed. */
   private answeredAt = 0;
   private triedAt = 0;
   private readonly hits = signal(0);
@@ -33,32 +49,55 @@ export class MineGame {
 
   /** Seconds since the latest answer. */
   private readonly age = computed(() => Math.max(0, this.now() - this.answeredAt) / 1000);
-  private readonly work = computed(() => {
+  /** What helpers and hits have done since then, chest by chest. */
+  private readonly dug = computed(() => {
     const mine = this.state();
-    if (!mine) return 0;
-    let work = mine.per_second * this.age();
-    for (let hit = 1; hit <= this.hits(); hit++) work += this.goldOf(mine, hit);
-    return work;
+    if (!mine) return { gold: 0, damage: 0, opened: 0 };
+    const night = mine.perks.find(({ perk }) => perk === 'night')?.level ?? 0;
+    const worked = Math.min(this.age(), PERK_AMOUNTS.night(night) * 3600);
+    const hits = this.hits();
+    const criticals = Math.floor((mine.combo_hits + hits) / mine.combo);
+    const work =
+      mine.per_second * worked + (hits + criticals * (mine.critical - 1)) * mine.hit_power;
+    let gold = mine.gold + work;
+    let damage = mine.progress + work;
+    let opened = 0;
+    while (opened < mine.chests.length - 1 && damage >= mine.chests[opened].hardness) {
+      damage -= mine.chests[opened].hardness;
+      gold += mine.chests[opened].gold;
+      opened++;
+    }
+    return { gold, damage, opened };
   });
-  readonly gold = computed(() => (this.state()?.gold ?? 0) + this.work());
-  /** From 0 to 1. The server opens the chest. */
-  readonly progress = computed(() => {
-    const mine = this.state();
-    return mine ? Math.min(1, (mine.progress + this.work()) / mine.hardness) : 0;
-  });
+  readonly gold = computed(() => this.dug().gold);
+  readonly depth = computed(() => (this.state()?.depth ?? 1) + this.dug().opened);
+  readonly chest = computed(() => this.state()?.chests[this.dug().opened]);
+  /** Of the current chest, from 0 to 1. */
+  readonly progress = computed(() =>
+    Math.min(1, this.dug().damage / (this.chest()?.hardness ?? Infinity)),
+  );
   readonly combo = computed(() => {
     const mine = this.state();
     return mine ? (mine.combo_hits + this.hits()) % mine.combo : 0;
   });
   readonly hasDrop = computed(() => {
+    if (isOffline()) return false;
     const wait = (this.state()?.drop_in_seconds ?? Infinity) - this.age();
     return wait <= 0 && wait > -DROP_SHOWN_S;
   });
 
   constructor() {
+    this.restore();
     const timer = setInterval(() => this.tick(), TICK_MS);
+    // Phones close apps without a warning.
+    const save = () => this.save();
+    const reconnect = reconnected.subscribe(() => this.report());
+    addEventListener('pagehide', save);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
+      removeEventListener('pagehide', save);
+      reconnect.unsubscribe();
+      this.save();
       if (this.hits() > 0) this.report();
     });
     this.report();
@@ -86,23 +125,24 @@ export class MineGame {
   report(): void {
     if (this.isReporting) return;
     this.isReporting = true;
-    this.triedAt = performance.now();
+    this.triedAt = Date.now();
     this.send()
       .then(
         () => this.error.set(''),
-        (error: Error) => this.error.set(error.message),
+        (error: Error) => {
+          this.error.set(isOffline() && this.state() ? '' : error.message);
+        },
       )
       .finally(() => (this.isReporting = false));
   }
 
   private tick(): void {
     if (document.visibilityState !== 'visible') return;
-    this.now.set(performance.now());
+    this.now.set(Date.now());
+    if (isOffline()) return;
     const waited = this.now() - this.triedAt;
-    const isFull = this.progress() >= 1 && !this.error();
-    if (waited > LOOK_MS || (waited > REPORT_MS && (this.hits() > 0 || this.error())) || isFull) {
-      this.report();
-    }
+    const hasNews = this.hits() > 0 || this.dug().opened > 0 || !!this.error();
+    if (waited > LOOK_MS || (waited > REPORT_MS && hasNews)) this.report();
   }
 
   private goldOf(mine: Mine, hit: number): number {
@@ -124,11 +164,31 @@ export class MineGame {
   private enqueue(call: () => Promise<Mine>, done = () => {}): Promise<void> {
     const result = this.queue.then(call).then((mine) => {
       done();
-      this.answeredAt = performance.now();
+      this.answeredAt = Date.now();
       this.now.set(this.answeredAt);
       this.state.set(mine);
+      this.save();
     });
     this.queue = result.catch(() => undefined);
     return result;
+  }
+
+  private save(): void {
+    const mine = this.state();
+    if (!mine) return;
+    // Messages must not come twice.
+    const quiet = { ...mine, away: null, shared: { ...mine.shared, finished: 0 } };
+    const { user, answeredAt } = this;
+    const saved: Saved = { user, mine: quiet, answeredAt, hits: this.hits() };
+    localStorage.setItem(GAME_KEY, JSON.stringify(saved));
+  }
+
+  private restore(): void {
+    const saved = JSON.parse(localStorage.getItem(GAME_KEY) ?? 'null') as Saved | null;
+    // Another version may have saved something else.
+    if (saved?.user !== this.user || !saved.mine.chests) return;
+    this.answeredAt = saved.answeredAt;
+    this.hits.set(saved.hits);
+    this.state.set(saved.mine);
   }
 }

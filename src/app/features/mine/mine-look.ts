@@ -26,6 +26,54 @@ export const PLACES: Record<MineHelperName, { left: number; bottom: number }> = 
   ufo: { left: 58, bottom: 62 },
 };
 
+interface Move {
+  /** From its place to the chest, which is x and y pixels away. */
+  steps: (x: number, y: number) => Keyframe[];
+  /** Colour of what flies over to the chest. */
+  shoots?: string;
+}
+
+/** Runs up to the chest, hits it and goes back. */
+const lunge = (part: number, turn: number) => (x: number) => [
+  { transform: `translateX(${-Math.sign(x) * 6}px)`, offset: 0.2 },
+  { transform: `translateX(${x * part}px) rotate(${Math.sign(x) * turn}deg)`, offset: 0.45 },
+  {},
+];
+
+/** How each helper works, so that everybody sees that it does. */
+export const MOVES: Record<MineHelperName, Move> = {
+  mole: {
+    steps: () => [
+      { transform: 'translateY(45%) scale(1.1, 0.6)', offset: 0.3 },
+      { transform: 'translateY(-35%) scale(0.9, 1.1)', offset: 0.5 },
+      {},
+    ],
+    shoots: '#b8693b',
+  },
+  robot: { steps: lunge(0.3, 14) },
+  bat: {
+    steps: (x, y) => [
+      { transform: `translate(${x * 0.2}px, -14px)`, offset: 0.2 },
+      { transform: `translate(${x * 0.6}px, ${y * 0.6}px)`, offset: 0.5 },
+      {},
+    ],
+  },
+  cart: { steps: lunge(0.45, 0) },
+  golem: {
+    steps: () => [
+      { transform: 'translateY(-55%)', offset: 0.3 },
+      { transform: 'scale(1.25, 0.7)', offset: 0.45 },
+      {},
+    ],
+    shoots: '#a39bc0',
+  },
+  dragon: { steps: lunge(0.12, -12), shoots: '#ff7a7a' },
+  ufo: {
+    steps: (x) => [{ transform: `translateX(${x * 0.6}px)`, offset: 0.35 }, {}],
+    shoots: '#5fd6a0',
+  },
+};
+
 /** More of them stand there from these numbers on, when they also get twice as fast. */
 const MILESTONES = [1, 10, 25, 50, 100];
 export const figures = (count: number): number[] =>
@@ -48,7 +96,7 @@ export const PERK_SPRITES: Record<MinePerk['perk'], SpriteName> = {
   heirloom: 'shovel',
   training: 'mole',
   night: 'ghost',
-  bargain: 'coin',
+  bargain: 'nugget',
   magnet: 'parachute',
   lookout: 'bat',
   treasure: 'chest',

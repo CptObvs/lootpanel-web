@@ -17,9 +17,9 @@ import { PointsGoalDialog } from './points-goal-dialog';
     <div class="flex items-center justify-between gap-4 p-4">
       <div class="min-w-0">
         <h2 class="panel-title">{{ t().goals.title }}</h2>
-        @if (saving().length === 0) {
-          <p class="text-xs text-muted">{{ t().goals.hint }}</p>
-        }
+        <p class="text-xs text-muted">
+          {{ saving().length === 0 ? t().goals.hint : t().goals.movesOn }}
+        </p>
       </div>
       <app-button variant="secondary" (click)="isOpen.set(true)">{{ t().goals.new }}</app-button>
     </div>

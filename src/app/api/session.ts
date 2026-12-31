@@ -8,6 +8,8 @@ export type SessionUser = SavedUser & Partial<User>;
 
 const TOKEN_KEY = 'token';
 const USER_KEY = 'user';
+/** The last state of the mine, see mine-game.ts. */
+export const GAME_KEY = 'mine';
 
 export const loadToken = (): string | null => localStorage.getItem(TOKEN_KEY);
 export const saveToken = (token: string): void => localStorage.setItem(TOKEN_KEY, token);
@@ -29,6 +31,8 @@ export function onLogoutElsewhere(action: () => void): void {
     if (key === TOKEN_KEY && newValue === null) action();
   });
 }
+
+export const clearGame = (): void => localStorage.removeItem(GAME_KEY);
 
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_KEY);
