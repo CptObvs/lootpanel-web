@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CasinoService, type RouletteTable as Table } from '../../../shared/casino.service';
+import { InstancesService } from '../../../shared/instances.service';
 import { RouletteRound } from '../../../shared/roulette-round';
 import { RouletteTable } from './roulette-table';
 
@@ -18,6 +20,7 @@ const EMPTY: Table = { version: 1, closes_in_ms: null, players: [], last_spin: n
 describe('RouletteTable', () => {
   it('bets in the shared round and shows what it brought', async () => {
     const table = signal<Table>(EMPTY);
+    const events$ = new Subject<unknown>();
     const bet = vi.fn(async (bets: unknown[], ready: boolean) => ({
       ...EMPTY,
       closes_in_ms: 60_000,
@@ -25,6 +28,7 @@ describe('RouletteTable', () => {
     }));
     TestBed.configureTestingModule({
       providers: [
+        { provide: InstancesService, useValue: { events$ } },
         { provide: CasinoService, useValue: { bet } },
         { provide: AuthService, useValue: { currentUser: () => ({ id: 'me' }) } },
         {
@@ -57,6 +61,10 @@ describe('RouletteTable', () => {
     expect(bet).toHaveBeenLastCalledWith([{ field: 'red', pick: null, amount: 5 }], false);
     expect(page.textContent).toContain('lena');
     expect(balanceLoads).toBe(1);
+
+    events$.next({ type: 'reaction', reaction: { username: 'mira', reaction: 'heart' } });
+    await fixture.whenStable();
+    expect(page.querySelector('.reaction')!.textContent).toContain('mira');
 
     await click('Ready');
     expect(bet).toHaveBeenLastCalledWith([{ field: 'red', pick: null, amount: 5 }], true);

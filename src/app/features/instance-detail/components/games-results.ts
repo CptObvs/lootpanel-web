@@ -23,7 +23,7 @@ import type { FoundGame } from '../../../shared/miner-types';
       />
     }
     <div class="panel divide-y divide-line not-has-[details]:hidden">
-      <app-giveaway-list />
+      <app-giveaway-list [games]="games()" />
       @if (hasClaimed()) {
         <app-folded-panel [title]="t().games.statistics">
           <app-game-charts class="border-t border-line" [games]="games()" />

@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { Ranking } from '../../../shared/components/ranking';
 import { t } from '../../../shared/i18n/i18n';
 import type { Mine } from '../../../shared/mine.service';
-import { formatNumber, formatShort } from '../../../shared/numbers';
+import { formatChange, formatNumber, formatShort } from '../../../shared/numbers';
 
 const formatFactor = (value: number) => `×${formatNumber(Math.round(value * 100) / 100)}`;
 
@@ -51,7 +51,18 @@ export class MineNumbers {
   protected readonly groups = computed(() => {
     const texts = t().mine.numbers;
     const { stats, factors, record, helpers, hit_power, critical, combo } = this.mine();
+    const { coin_parts, coins_wait_hours, finds } = this.mine();
     return [
+      {
+        title: texts.coins,
+        rows: [
+          [texts.always, formatChange(coin_parts.base)],
+          [texts.byStars, formatChange(coin_parts.stars)],
+          [texts.byRaise, formatChange(coin_parts.raise)],
+          [texts.waits, texts.hours(coins_wait_hours)],
+          [texts.found, texts.of(finds.limit - finds.left, finds.limit)],
+        ],
+      },
       {
         title: texts.now,
         rows: [
@@ -67,7 +78,8 @@ export class MineNumbers {
         title: texts.ever,
         rows: [
           [texts.gold, formatShort(stats.gold)],
-          [texts.chests, formatNumber(stats.chests)],
+          [texts.opened, formatNumber(stats.opened)],
+          [texts.bosses, formatNumber(stats.bosses)],
           [texts.record, formatNumber(record)],
           [texts.hits, formatNumber(stats.hits)],
           [texts.drops, formatNumber(stats.drops)],

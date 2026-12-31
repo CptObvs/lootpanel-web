@@ -1,9 +1,10 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { Button } from '../../../shared/components/button';
+import { GameField } from '../../../shared/components/game-field';
 import { Modal } from '../../../shared/components/modal';
 import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
-import { type Reward, ShopService } from '../../../shared/shop.service';
+import { type Reward, ShopService, type StoreGame } from '../../../shared/shop.service';
 
 /** As in the API. */
 const MAX_KEYS = 200;
@@ -12,7 +13,7 @@ const MAX_KEY_LENGTH = 500;
 /** A new reward for the shop, or more keys for one. */
 @Component({
   selector: 'app-reward-dialog',
-  imports: [Button, Modal],
+  imports: [Button, GameField, Modal],
   template: `
     <dialog #dialog appModal aria-labelledby="reward-title" (close)="close.emit()">
       <form #form class="space-y-4" (submit)="$event.preventDefault(); save(form, dialog)">
@@ -20,18 +21,7 @@ const MAX_KEY_LENGTH = 500;
           {{ reward()?.title ?? t().shop.newReward }}
         </h2>
         @if (!reward()) {
-          <div>
-            <label for="reward-name" class="field-label">{{ t().shop.name }}</label>
-            <input
-              name="title"
-              pattern=".*\\S.*"
-              id="reward-name"
-              class="field"
-              required
-              maxlength="100"
-              autocomplete="off"
-            />
-          </div>
+          <app-game-field fieldId="reward-name" [(title)]="title" [(game)]="game" />
           <div>
             <label for="reward-note" class="field-label">{{ t().shop.note }}</label>
             <input
@@ -91,6 +81,8 @@ export class RewardDialog {
   readonly reward = input.required<Reward | null>();
   readonly saved = output();
   readonly close = output();
+  protected readonly title = signal('');
+  protected readonly game = signal<StoreGame | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -114,7 +106,13 @@ export class RewardDialog {
     }
     const action = reward
       ? this.shop.restock(reward.id, items)
-      : this.shop.add({ title: text('title'), note: text('note'), price: +text('price'), items });
+      : this.shop.add({
+          title: this.title(),
+          note: text('note'),
+          price: +text('price'),
+          items,
+          url: this.game()?.url,
+        });
     trackLoading(this.busy, action).then(
       () => {
         this.saved.emit();

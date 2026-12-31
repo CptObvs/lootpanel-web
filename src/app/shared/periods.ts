@@ -46,6 +46,16 @@ export const recentMonths = (times: string[]): Bar[] =>
 export const formatDay = (day: string): string =>
   new Date(day).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+/** In the time zone of the user, e.g. 2026-01-31. */
+const dayOf = (date: Date): string =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+
+/** Calendar days from today until a day such as 2026-01-31. Below zero if it is over. */
+export const daysUntil = (day: string, now = new Date()): number =>
+  Math.round((Date.parse(day) - Date.parse(dayOf(now))) / DAY_MS);
+
 /** The bar with the highest value, or nothing if none is above zero. */
 export const bestOf = (bars: Bar[]): Bar | undefined =>
   bars.reduce<Bar | undefined>(
@@ -71,10 +81,6 @@ export const dailyOfYear = (times: string[]): Bar[] =>
 
 /** Every day of the last weeks until today, from a Monday on, with how many of the times it has. */
 export function calendarOf(times: string[], weeks: number, now = new Date()): CalendarDay[] {
-  const dayOf = (date: Date) =>
-    [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-      .map((part) => String(part).padStart(2, '0'))
-      .join('-');
   const counts = new Map(countBy(times.map((time) => dayOf(new Date(time)))));
   const sinceMonday = (now.getDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
   const length = (weeks - 1) * DAYS_PER_WEEK + sinceMonday + 1;

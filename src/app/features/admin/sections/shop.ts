@@ -1,24 +1,27 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Button } from '../../../shared/components/button';
 import { ErrorView } from '../../../shared/components/error-view';
+import { Icon } from '../../../shared/components/icon';
 import { LoadingView } from '../../../shared/components/loading-view';
 import { formatDateTime } from '../../../shared/dates';
 import { t } from '../../../shared/i18n/i18n';
 import { lastingResource } from '../../../shared/lasting-resource';
 import { formatNumber } from '../../../shared/numbers';
 import { type AdminPurchase, type Reward, ShopService } from '../../../shared/shop.service';
+import { storeName } from '../../../shared/stores';
 import { RewardDialog } from '../components/reward-dialog';
 import { Confirmation } from '../confirmation';
 
 /** What users can buy with their coins, and what they have bought. */
 @Component({
   selector: 'app-shop-section',
-  imports: [Button, ErrorView, LoadingView, RewardDialog],
+  imports: [Button, ErrorView, Icon, LoadingView, RewardDialog],
   host: { class: 'block space-y-5' },
   templateUrl: './shop.html',
 })
 export class ShopSection {
   protected readonly t = t;
+  protected readonly storeName = storeName;
   protected readonly formatNumber = formatNumber;
   private readonly api = inject(ShopService);
   private readonly confirmation = inject(Confirmation);

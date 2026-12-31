@@ -1,12 +1,12 @@
 import {
   amountOn,
-  angleOf,
   colorOf,
-  LANDS_AT,
+  distance,
+  edgeTimes,
   MAX_BET,
   MAX_FIELDS,
   place,
-  spinAt,
+  rolled,
   WHEEL,
   wins,
 } from './roulette';
@@ -45,20 +45,19 @@ describe('roulette', () => {
     expect(wins('number', 1, 0)).toBe(false);
   });
 
-  it('turns the wheel from one number to the next, with the ball in its pocket at the end', () => {
-    const turned = (degrees: number) => Math.abs(Math.sin((degrees * Math.PI) / 360));
+  it('rolls forwards to every number and ticks at each edge', () => {
     for (const [from, to] of [
       [0, 26],
       [26, 0],
       [7, 7],
     ]) {
-      const [start, landed, end] = [0, LANDS_AT, 1].map((time) => spinAt(time, from, to));
-      expect(turned(start.wheel - angleOf(from))).toBeCloseTo(0);
-      expect(turned(start.ball)).toBeCloseTo(0);
-      expect(end.wheel).toBeCloseTo(angleOf(to));
-      expect(end.ball).toBeCloseTo(0);
-      // From then on, it moves with the wheel.
-      expect(landed.ball).toBeCloseTo(landed.wheel - angleOf(to));
+      const way = distance(from, to);
+      expect(way).toBeGreaterThanOrEqual(WHEEL.length);
+      expect(WHEEL[(WHEEL.indexOf(from) + way) % WHEEL.length]).toBe(to);
+      const times = edgeTimes(way);
+      expect(times.length).toBe(way);
+      times.forEach((time, edge) => expect(rolled(time) * way).toBeCloseTo(edge + 0.5));
     }
+    expect([rolled(0), rolled(1)]).toEqual([0, 1]);
   });
 });

@@ -40,9 +40,32 @@
         <ul class="divide-y divide-line border-t border-line">
           @for (reward of value.rewards; track reward.id) {
             <li class="flex flex-wrap items-center gap-3 p-4">
-              <app-sprite class="size-10 shrink-0" name="ticket" />
+              @if (reward.store; as store) {
+                <app-game-cover
+                  class="w-20 shrink-0"
+                  [game]="{ store, cover_url: reward.cover_url }"
+                />
+              } @else {
+                <span class="grid w-20 shrink-0 place-items-center">
+                  <app-sprite class="size-10" name="ticket" />
+                </span>
+              }
               <div class="min-w-40 flex-1">
-                <p class="font-semibold break-words">{{ reward.title }}</p>
+                <p class="font-semibold break-words">
+                  @if (reward.url && reward.store) {
+                    <a
+                      class="hover:text-brand hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [href]="reward.url"
+                      [attr.aria-label]="t().shop.openGame(reward.title, storeName(reward.store))"
+                      >{{ reward.title }}
+                      <app-icon class="inline-block align-[-0.15em]" name="external"
+                    /></a>
+                  } @else {
+                    {{ reward.title }}
+                  }
+                </p>
                 <p class="text-xs break-words text-muted">{{ summary(reward) }}</p>
               </div>
               @if (reward.mine) {

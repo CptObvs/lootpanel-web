@@ -324,6 +324,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/mine/steam': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['startSteam'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/mine/shared': {
     parameters: {
       query?: never;
@@ -692,6 +708,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/casino/roulette/reactions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['reactToRoulette'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/casino/blackjack': {
     parameters: {
       query?: never;
@@ -750,54 +782,6 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['doubleBlackjack'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/casino/acid-mine': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['getAcidMine'];
-    put?: never;
-    post: operations['enterAcidMine'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/casino/acid-mine/turn': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['turnStone'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/casino/acid-mine/leave': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['leaveAcidMine'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1316,6 +1300,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/leaderboard/finds': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getLatestFinds'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/streamers/{streamer}/rewards': {
     parameters: {
       query?: never;
@@ -1468,6 +1468,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['getGiveaways'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/games/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['searchGames'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1955,6 +1971,10 @@ export interface components {
     };
     /** @enum {string} */
     DropsOrder: 'ending_soonest' | 'lowest_availability';
+    DropsOutlook: {
+      chosen: string[];
+      suggestions: string[];
+    };
     /** @enum {string} */
     FarmingOrder: 'most_cards' | 'fewest_cards' | 'most_played' | 'least_played';
     /** @enum {string} */
@@ -1985,6 +2005,7 @@ export interface components {
       kick_login: components['schemas']['KickLogin'] | null;
       needs_login: boolean;
       unlinked_games: string[];
+      drops_outlook: components['schemas']['DropsOutlook'] | null;
       streamers: string[];
       steam_state: components['schemas']['SteamState'] | null;
       steam_login: string | null;
@@ -2171,6 +2192,7 @@ export interface components {
       /** Format: int64 */
       price: number;
       content: string;
+      url?: string;
     };
     RewardResponse: {
       id: string;
@@ -2183,6 +2205,9 @@ export interface components {
       approved: boolean;
       /** Format: int32 */
       stock: number;
+      url: string | null;
+      store: components['schemas']['GameStore'] | null;
+      cover_url: string | null;
     };
     BuyNameColorRequest: {
       color: components['schemas']['NameColor'];
@@ -2208,8 +2233,6 @@ export interface components {
     AwayResponse: {
       /** Format: double */
       gold: number;
-      /** Format: int32 */
-      chests: number;
       /** Format: int64 */
       coins: number;
     };
@@ -2226,13 +2249,14 @@ export interface components {
       next_milestone: number | null;
     };
     /** @enum {string} */
-    MineBranch: 'hand' | 'helpers' | 'luck' | 'bots';
-    MineChestResponse: {
-      /** Format: double */
-      hardness: number;
-      /** Format: double */
-      gold: number;
-      vault: boolean;
+    MineBranch: 'hand' | 'helpers' | 'luck' | 'moving' | 'coins';
+    MineCoinParts: {
+      /** Format: int32 */
+      base: number;
+      /** Format: int32 */
+      stars: number;
+      /** Format: int32 */
+      raise: number;
     };
     MineFactors: {
       /** Format: double */
@@ -2242,22 +2266,35 @@ export interface components {
       /** Format: double */
       training: number;
     };
+    MineFinds: {
+      /** Format: int64 */
+      coins: number;
+      /** Format: int64 */
+      left: number;
+      /** Format: int64 */
+      limit: number;
+    };
     /** @enum {string} */
     MineHelper: 'mole' | 'robot' | 'bat' | 'cart' | 'golem' | 'dragon' | 'ufo';
     /** @enum {string} */
     MinePerk:
       | 'strength'
+      | 'steady'
       | 'combo'
       | 'fury'
-      | 'heirloom'
       | 'training'
+      | 'boiler'
       | 'night'
-      | 'bargain'
-      | 'magnet'
-      | 'lookout'
-      | 'treasure'
-      | 'stargazer'
       | 'team'
+      | 'lookout'
+      | 'magnet'
+      | 'catcher'
+      | 'crew'
+      | 'heirloom'
+      | 'stargazer'
+      | 'raise'
+      | 'piggy'
+      | 'bounty'
       | 'partner';
     MineResponse: {
       /** Format: double */
@@ -2270,7 +2307,7 @@ export interface components {
       depth: number;
       /** Format: double */
       progress: number;
-      chests: components['schemas']['MineChestResponse'][];
+      targets: components['schemas']['MineTargetResponse'][];
       /** Format: int32 */
       critical: number;
       /** Format: int32 */
@@ -2290,6 +2327,11 @@ export interface components {
       stars_now: number;
       /** Format: int32 */
       exit_depth: number;
+      /** Format: int32 */
+      stars_to_next_coin: number;
+      /** Format: int32 */
+      coins_after_move: number;
+      steam: components['schemas']['MineSteam'];
       perks: components['schemas']['PerkResponse'][];
       /** Format: int32 */
       record: number;
@@ -2302,16 +2344,32 @@ export interface components {
       coins: number;
       /** Format: int32 */
       coins_per_hour: number;
+      coin_parts: components['schemas']['MineCoinParts'];
+      /** Format: int32 */
+      coins_wait_hours: number;
+      finds: components['schemas']['MineFinds'];
       away: components['schemas']['AwayResponse'] | null;
       best: components['schemas']['MineScore'][];
       shared: components['schemas']['SharedShaftResponse'];
     };
     /** @enum {string} */
-    MineReward: 'purse' | 'pickaxe' | 'shield' | 'ember' | 'sack' | 'laser' | 'aurora' | 'ufo';
+    MineReward:
+      | 'purse'
+      | 'pickaxe'
+      | 'shield'
+      | 'ember'
+      | 'sack'
+      | 'laser'
+      | 'crate'
+      | 'aurora'
+      | 'ufo'
+      | 'safe'
+      | 'hoard'
+      | 'mint';
     MineRewardResponse: {
       reward: components['schemas']['MineReward'];
       /** Format: int32 */
-      chest: number;
+      depth: number;
       /** Format: int64 */
       coins: number;
     };
@@ -2332,9 +2390,28 @@ export interface components {
       /** Format: int32 */
       drops: number;
       /** Format: int32 */
-      chests: number;
+      opened: number;
+      /** Format: int32 */
+      bosses: number;
       /** Format: int32 */
       mines: number;
+    };
+    MineSteam: {
+      /** Format: int32 */
+      hits: number;
+      /** Format: int32 */
+      most: number;
+      /** Format: double */
+      gold: number;
+      /** Format: double */
+      in_seconds: number;
+    };
+    MineTargetResponse: {
+      /** Format: double */
+      hardness: number;
+      /** Format: double */
+      gold: number;
+      boss: boolean;
     };
     /** @enum {string} */
     MineTool: 'fist' | 'shovel' | 'pickaxe' | 'hammer' | 'drill' | 'dynamite' | 'laser';
@@ -2450,6 +2527,11 @@ export interface components {
       /** Format: date-time */
       sent_at: string;
     };
+    /** @enum {string} */
+    Reaction: 'heart' | 'crown' | 'ghost';
+    ReactionRequest: {
+      reaction: components['schemas']['Reaction'];
+    };
     BlackjackRequest: {
       /** Format: int64 */
       bet: number;
@@ -2488,20 +2570,6 @@ export interface components {
       dealer_total: number;
       players: components['schemas']['BlackjackPlayer'][];
       last_round: components['schemas']['BlackjackRound'] | null;
-    };
-    AcidMineResponse: {
-      stones: number[];
-      /** Format: int64 */
-      loot: number;
-      over: boolean;
-      burned: boolean;
-      /** Format: int64 */
-      limit: number;
-      opens_at: string | null;
-    };
-    AcidStoneRequest: {
-      /** Format: int32 */
-      stone: number;
     };
     TokenResponse: {
       access_token: string;
@@ -2568,6 +2636,7 @@ export interface components {
       /** Format: int64 */
       price: number;
       items: string[];
+      url?: string;
     };
     RestockRequest: {
       items: string[];
@@ -2691,6 +2760,14 @@ export interface components {
       title: string;
       owners: string[];
     };
+    LatestFind: {
+      title: string;
+      store: components['schemas']['GameStore'];
+      cover_url: string;
+      /** Format: date-time */
+      time: string;
+      owners: string[];
+    };
     ChannelReward: {
       title: string;
       /** Format: int64 */
@@ -2760,6 +2837,7 @@ export interface components {
       redeem_on: string | null;
       redeem_url: string | null;
       redeemed: boolean;
+      owned_at: components['schemas']['GameStore'] | null;
     };
     FreeGamesResponse: {
       accounts: components['schemas']['StoreAccount'][];
@@ -2788,6 +2866,11 @@ export interface components {
     };
     /** @enum {string} */
     GiveawayKind: 'game' | 'extra';
+    StoreGame: {
+      store: components['schemas']['GameStore'];
+      title: string;
+      url: string;
+    };
     BigWin: {
       username: string;
       flair: components['schemas']['Flair'] | null;
@@ -2820,6 +2903,7 @@ export interface components {
       | 'acid_mine'
       | 'playing'
       | 'mine'
+      | 'mine_find'
       | 'mine_reward'
       | 'shared'
       | 'shared_help'
@@ -3568,6 +3652,26 @@ export interface operations {
       };
     };
   };
+  startSteam: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
   digShared: {
     parameters: {
       query?: never;
@@ -4143,6 +4247,28 @@ export interface operations {
       };
     };
   };
+  reactToRoulette: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReactionRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getBlackjack: {
     parameters: {
       query?: never;
@@ -4243,90 +4369,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['BlackjackTable'];
-        };
-      };
-    };
-  };
-  getAcidMine: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AcidMineResponse'];
-        };
-      };
-    };
-  };
-  enterAcidMine: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AcidMineResponse'];
-        };
-      };
-    };
-  };
-  turnStone: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AcidStoneRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AcidMineResponse'];
-        };
-      };
-    };
-  };
-  leaveAcidMine: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AcidMineResponse'];
         };
       };
     };
@@ -5132,6 +5174,26 @@ export interface operations {
       };
     };
   };
+  getLatestFinds: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LatestFind'][];
+        };
+      };
+    };
+  };
   getRewards: {
     parameters: {
       query?: never;
@@ -5347,6 +5409,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Giveaway'][];
+        };
+      };
+    };
+  };
+  searchGames: {
+    parameters: {
+      query: {
+        text: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StoreGame'][];
         };
       };
     };

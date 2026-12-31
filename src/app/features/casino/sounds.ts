@@ -26,12 +26,8 @@ const MELODIES = {
     [1_319, 0.6, 0.12],
     [1_568, 0.72, 0.45],
   ],
-  lose: [
-    [262, 0, 0.12],
-    [196, 0.12, 0.22],
-  ],
+  lose: [[196, 0, 0.14]],
 } satisfies Record<string, Note[]>;
-const TICKS = 42;
 
 export const sounds = storedChoice('casino-sounds', ['on', 'off'], 'on');
 
@@ -55,12 +51,12 @@ function play(notes: Note[]): void {
 
 export const playSound = (name: keyof typeof MELODIES): void => play(MELODIES[name]);
 
-/** Ticks that get slower, as long as the wheel turns. */
-export const playWheel = (seconds: number): void =>
+/** One tick for each time. The last ones get deeper, as the strip slows down. */
+export function playWheel(seconds: number[]): void {
   play(
-    Array.from({ length: TICKS }, (_, tick) => [
-      900,
-      seconds * (1 - (1 - tick / TICKS) ** 0.25),
-      0.02,
-    ]),
+    seconds.map((second, index) => {
+      const left = seconds.length - 1 - index;
+      return [Math.min(900, 700 + 40 * left), second, 0.02];
+    }),
   );
+}

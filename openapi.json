@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.7.0" },
+  "info": { "title": "LootPanel", "version": "1.8.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -397,6 +397,20 @@
       "post": {
         "tags": ["Mine"],
         "operationId": "buyTool",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/steam": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "startSteam",
         "responses": {
           "200": {
             "description": "OK",
@@ -857,6 +871,19 @@
         }
       }
     },
+    "/casino/roulette/reactions": {
+      "post": {
+        "tags": ["Casino"],
+        "operationId": "reactToRoulette",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReactionRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/casino/blackjack": {
       "get": {
         "tags": ["Casino"],
@@ -926,66 +953,6 @@
             "description": "OK",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
-            }
-          }
-        }
-      }
-    },
-    "/casino/acid-mine": {
-      "get": {
-        "tags": ["Casino"],
-        "operationId": "getAcidMine",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AcidMineResponse" } }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": ["Casino"],
-        "operationId": "enterAcidMine",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AcidMineResponse" } }
-            }
-          }
-        }
-      }
-    },
-    "/casino/acid-mine/turn": {
-      "post": {
-        "tags": ["Casino"],
-        "operationId": "turnStone",
-        "requestBody": {
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/AcidStoneRequest" } }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AcidMineResponse" } }
-            }
-          }
-        }
-      }
-    },
-    "/casino/acid-mine/leave": {
-      "post": {
-        "tags": ["Casino"],
-        "operationId": "leaveAcidMine",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AcidMineResponse" } }
             }
           }
         }
@@ -1579,6 +1546,25 @@
         }
       }
     },
+    "/leaderboard/finds": {
+      "get": {
+        "tags": ["Community"],
+        "operationId": "getLatestFinds",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/LatestFind" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/instances/{id}/streamers/{streamer}/rewards": {
       "get": {
         "tags": ["Results"],
@@ -1758,6 +1744,30 @@
             "content": {
               "application/json": {
                 "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Giveaway" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/search": {
+      "get": {
+        "tags": ["Shop"],
+        "operationId": "searchGames",
+        "parameters": [
+          {
+            "name": "text",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "maxLength": 100, "minLength": 2 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/StoreGame" } }
               }
             }
           }
@@ -2208,6 +2218,13 @@
         ]
       },
       "DropsOrder": { "type": "string", "enum": ["ending_soonest", "lowest_availability"] },
+      "DropsOutlook": {
+        "properties": {
+          "chosen": { "type": "array", "items": { "type": "string" } },
+          "suggestions": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["chosen", "suggestions"]
+      },
       "FarmingOrder": {
         "type": "string",
         "enum": ["most_cards", "fewest_cards", "most_played", "least_played"]
@@ -2248,6 +2265,9 @@
           },
           "needs_login": { "type": "boolean" },
           "unlinked_games": { "type": "array", "items": { "type": "string" } },
+          "drops_outlook": {
+            "anyOf": [{ "$ref": "#/components/schemas/DropsOutlook" }, { "type": "null" }]
+          },
           "streamers": { "type": "array", "items": { "type": "string" } },
           "steam_state": {
             "anyOf": [{ "$ref": "#/components/schemas/SteamState" }, { "type": "null" }]
@@ -2308,6 +2328,7 @@
           "created_at",
           "drops_only",
           "drops_order",
+          "drops_outlook",
           "expires_at",
           "games",
           "has_web_ui",
@@ -2667,7 +2688,8 @@
           "title": { "type": "string", "maxLength": 100, "minLength": 0 },
           "note": { "type": "string", "maxLength": 300, "minLength": 0 },
           "price": { "type": "integer", "format": "int64", "maximum": 1000000, "minimum": 0 },
-          "content": { "type": "string", "maxLength": 500, "minLength": 0 }
+          "content": { "type": "string", "maxLength": 500, "minLength": 0 },
+          "url": { "type": "string", "maxLength": 300, "minLength": 0 }
         },
         "required": ["content", "note", "price", "title"]
       },
@@ -2680,9 +2702,29 @@
           "seller": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "mine": { "type": "boolean" },
           "approved": { "type": "boolean" },
-          "stock": { "type": "integer", "format": "int32" }
+          "stock": { "type": "integer", "format": "int32" },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "store": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/GameStore" }] },
+              { "type": "null" }
+            ]
+          },
+          "cover_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
         },
-        "required": ["approved", "id", "mine", "note", "price", "seller", "stock", "title"]
+        "required": [
+          "approved",
+          "cover_url",
+          "id",
+          "mine",
+          "note",
+          "price",
+          "seller",
+          "stock",
+          "store",
+          "title",
+          "url"
+        ]
       },
       "BuyNameColorRequest": {
         "properties": { "color": { "$ref": "#/components/schemas/NameColor" } },
@@ -2719,10 +2761,9 @@
       "AwayResponse": {
         "properties": {
           "gold": { "type": "number", "format": "double" },
-          "chests": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" }
         },
-        "required": ["chests", "coins", "gold"]
+        "required": ["coins", "gold"]
       },
       "HelperResponse": {
         "properties": {
@@ -2737,14 +2778,14 @@
         },
         "required": ["count", "helper", "next_milestone", "per_second", "price", "price_of_ten"]
       },
-      "MineBranch": { "type": "string", "enum": ["hand", "helpers", "luck", "bots"] },
-      "MineChestResponse": {
+      "MineBranch": { "type": "string", "enum": ["hand", "helpers", "luck", "moving", "coins"] },
+      "MineCoinParts": {
         "properties": {
-          "hardness": { "type": "number", "format": "double" },
-          "gold": { "type": "number", "format": "double" },
-          "vault": { "type": "boolean" }
+          "base": { "type": "integer", "format": "int32" },
+          "stars": { "type": "integer", "format": "int32" },
+          "raise": { "type": "integer", "format": "int32" }
         },
-        "required": ["gold", "hardness", "vault"]
+        "required": ["base", "raise", "stars"]
       },
       "MineFactors": {
         "properties": {
@@ -2754,6 +2795,14 @@
         },
         "required": ["bots", "stars", "training"]
       },
+      "MineFinds": {
+        "properties": {
+          "coins": { "type": "integer", "format": "int64" },
+          "left": { "type": "integer", "format": "int64" },
+          "limit": { "type": "integer", "format": "int64" }
+        },
+        "required": ["coins", "left", "limit"]
+      },
       "MineHelper": {
         "type": "string",
         "enum": ["mole", "robot", "bat", "cart", "golem", "dragon", "ufo"]
@@ -2762,17 +2811,22 @@
         "type": "string",
         "enum": [
           "strength",
+          "steady",
           "combo",
           "fury",
-          "heirloom",
           "training",
+          "boiler",
           "night",
-          "bargain",
-          "magnet",
-          "lookout",
-          "treasure",
-          "stargazer",
           "team",
+          "lookout",
+          "magnet",
+          "catcher",
+          "crew",
+          "heirloom",
+          "stargazer",
+          "raise",
+          "piggy",
+          "bounty",
           "partner"
         ]
       },
@@ -2783,9 +2837,9 @@
           "hit_power": { "type": "number", "format": "double" },
           "depth": { "type": "integer", "format": "int32" },
           "progress": { "type": "number", "format": "double" },
-          "chests": {
+          "targets": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/MineChestResponse" }
+            "items": { "$ref": "#/components/schemas/MineTargetResponse" }
           },
           "critical": { "type": "integer", "format": "int32" },
           "combo": { "type": "integer", "format": "int32" },
@@ -2803,6 +2857,9 @@
           "stars_earned": { "type": "integer", "format": "int32" },
           "stars_now": { "type": "integer", "format": "int32" },
           "exit_depth": { "type": "integer", "format": "int32" },
+          "stars_to_next_coin": { "type": "integer", "format": "int32" },
+          "coins_after_move": { "type": "integer", "format": "int32" },
+          "steam": { "$ref": "#/components/schemas/MineSteam" },
           "perks": { "type": "array", "items": { "$ref": "#/components/schemas/PerkResponse" } },
           "record": { "type": "integer", "format": "int32" },
           "rewards": {
@@ -2814,6 +2871,9 @@
           "bots": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" },
           "coins_per_hour": { "type": "integer", "format": "int32" },
+          "coin_parts": { "$ref": "#/components/schemas/MineCoinParts" },
+          "coins_wait_hours": { "type": "integer", "format": "int32" },
+          "finds": { "$ref": "#/components/schemas/MineFinds" },
           "away": {
             "anyOf": [
               { "allOf": [{ "$ref": "#/components/schemas/AwayResponse" }] },
@@ -2827,9 +2887,11 @@
           "away",
           "best",
           "bots",
-          "chests",
+          "coin_parts",
           "coins",
+          "coins_after_move",
           "coins_per_hour",
+          "coins_wait_hours",
           "combo",
           "combo_hits",
           "critical",
@@ -2837,6 +2899,7 @@
           "drop_in_seconds",
           "exit_depth",
           "factors",
+          "finds",
           "gold",
           "helpers",
           "hit_power",
@@ -2850,21 +2913,37 @@
           "stars",
           "stars_earned",
           "stars_now",
+          "stars_to_next_coin",
           "stats",
+          "steam",
+          "targets",
           "tool"
         ]
       },
       "MineReward": {
         "type": "string",
-        "enum": ["purse", "pickaxe", "shield", "ember", "sack", "laser", "aurora", "ufo"]
+        "enum": [
+          "purse",
+          "pickaxe",
+          "shield",
+          "ember",
+          "sack",
+          "laser",
+          "crate",
+          "aurora",
+          "ufo",
+          "safe",
+          "hoard",
+          "mint"
+        ]
       },
       "MineRewardResponse": {
         "properties": {
           "reward": { "$ref": "#/components/schemas/MineReward" },
-          "chest": { "type": "integer", "format": "int32" },
+          "depth": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" }
         },
-        "required": ["chest", "coins", "reward"]
+        "required": ["coins", "depth", "reward"]
       },
       "MineScore": {
         "properties": {
@@ -2885,10 +2964,28 @@
           "hits": { "type": "integer", "format": "int64" },
           "criticals": { "type": "integer", "format": "int64" },
           "drops": { "type": "integer", "format": "int32" },
-          "chests": { "type": "integer", "format": "int32" },
+          "opened": { "type": "integer", "format": "int32" },
+          "bosses": { "type": "integer", "format": "int32" },
           "mines": { "type": "integer", "format": "int32" }
         },
-        "required": ["chests", "criticals", "drops", "gold", "hits", "mines"]
+        "required": ["bosses", "criticals", "drops", "gold", "hits", "mines", "opened"]
+      },
+      "MineSteam": {
+        "properties": {
+          "hits": { "type": "integer", "format": "int32" },
+          "most": { "type": "integer", "format": "int32" },
+          "gold": { "type": "number", "format": "double" },
+          "in_seconds": { "type": "number", "format": "double" }
+        },
+        "required": ["gold", "hits", "in_seconds", "most"]
+      },
+      "MineTargetResponse": {
+        "properties": {
+          "hardness": { "type": "number", "format": "double" },
+          "gold": { "type": "number", "format": "double" },
+          "boss": { "type": "boolean" }
+        },
+        "required": ["boss", "gold", "hardness"]
       },
       "MineTool": {
         "type": "string",
@@ -3073,6 +3170,11 @@
           "username"
         ]
       },
+      "Reaction": { "type": "string", "enum": ["heart", "crown", "ghost"] },
+      "ReactionRequest": {
+        "properties": { "reaction": { "$ref": "#/components/schemas/Reaction" } },
+        "required": ["reaction"]
+      },
       "BlackjackRequest": {
         "properties": {
           "bet": { "type": "integer", "format": "int64", "maximum": 500, "minimum": 1 }
@@ -3153,23 +3255,6 @@
           "starts_in_ms",
           "version"
         ]
-      },
-      "AcidMineResponse": {
-        "properties": {
-          "stones": { "type": "array", "items": { "type": "integer", "format": "int32" } },
-          "loot": { "type": "integer", "format": "int64" },
-          "over": { "type": "boolean" },
-          "burned": { "type": "boolean" },
-          "limit": { "type": "integer", "format": "int64" },
-          "opens_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] }
-        },
-        "required": ["burned", "limit", "loot", "opens_at", "over", "stones"]
-      },
-      "AcidStoneRequest": {
-        "properties": {
-          "stone": { "type": "integer", "format": "int32", "maximum": 11, "minimum": 0 }
-        },
-        "required": ["stone"]
       },
       "TokenResponse": {
         "properties": {
@@ -3284,7 +3369,8 @@
             "items": { "type": "string", "maxLength": 500, "minLength": 0 },
             "maxItems": 200,
             "minItems": 1
-          }
+          },
+          "url": { "type": "string", "maxLength": 300, "minLength": 0 }
         },
         "required": ["items", "note", "price", "title"]
       },
@@ -3499,6 +3585,16 @@
         },
         "required": ["owners", "title"]
       },
+      "LatestFind": {
+        "properties": {
+          "title": { "type": "string" },
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "cover_url": { "type": "string" },
+          "time": { "type": "string", "format": "date-time" },
+          "owners": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["cover_url", "owners", "store", "time", "title"]
+      },
       "ChannelReward": {
         "properties": {
           "title": { "type": "string" },
@@ -3590,12 +3686,16 @@
           "code": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "redeem_on": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "redeem_url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "redeemed": { "type": "boolean" }
+          "redeemed": { "type": "boolean" },
+          "owned_at": {
+            "anyOf": [{ "$ref": "#/components/schemas/GameStore" }, { "type": "null" }]
+          }
         },
         "required": [
           "code",
           "cover_url",
           "detail",
+          "owned_at",
           "redeem_on",
           "redeem_url",
           "redeemed",
@@ -3642,6 +3742,14 @@
         "required": ["ends_on", "kind", "platforms", "title", "url", "worth"]
       },
       "GiveawayKind": { "type": "string", "enum": ["game", "extra"] },
+      "StoreGame": {
+        "properties": {
+          "store": { "$ref": "#/components/schemas/GameStore" },
+          "title": { "type": "string" },
+          "url": { "type": "string" }
+        },
+        "required": ["store", "title", "url"]
+      },
       "BigWin": {
         "properties": {
           "username": { "type": "string" },
@@ -3683,6 +3791,7 @@
           "acid_mine",
           "playing",
           "mine",
+          "mine_find",
           "mine_reward",
           "shared",
           "shared_help",

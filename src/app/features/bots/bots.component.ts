@@ -20,6 +20,7 @@ import { InstanceCard } from '../../shared/components/instance-card';
 import { InstanceRow } from '../../shared/components/instance-row';
 import { BOT_VIEWS, botView, setBotView } from '../../shared/bot-view';
 import { LootOverview } from './components/loot-overview';
+import { NewLoot } from './components/new-loot';
 import { CreateInstanceDialog } from './dialogs/create-instance.dialog';
 import { BOT_STATES, matchesMiner, type MinerFilter } from './miner-filter';
 
@@ -39,6 +40,7 @@ const MAX_WITHOUT_FILTER = 6;
     InstanceRow,
     LoadingView,
     LootOverview,
+    NewLoot,
     PageHeader,
     PushOffer,
   ],

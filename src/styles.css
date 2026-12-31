@@ -264,6 +264,12 @@
     }
   }
 
+  @keyframes unpack {
+    from {
+      transform: rotateY(90deg) scale(0.8);
+    }
+  }
+
   /* Landscape picture of a game. What is inside shows while there is no picture. */
   .cover {
     @apply relative grid aspect-460/215 place-items-center overflow-hidden rounded-lg;
@@ -273,6 +279,11 @@
       content: '';
       @apply absolute inset-0 rounded-lg inset-ring inset-ring-ink/10;
     }
+  }
+
+  /* A game that comes out of the chest, one after the other. */
+  .unpacked {
+    animation: unpack 0.35s steps(6) both;
   }
 
   .tint-gold {

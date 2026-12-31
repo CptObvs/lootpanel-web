@@ -15,15 +15,37 @@
   mask-image: repeating-linear-gradient(black 0 64px);
 }
 
-.mine-chest {
+.mine-target {
   @apply absolute bottom-2 left-1/2 -ml-16 size-32 touch-manipulation rounded-lg sm:-ml-20 sm:size-40;
   transform-origin: bottom;
   filter: drop-shadow(0 6px 0 oklch(0 0 0 / 0.35));
   -webkit-tap-highlight-color: transparent;
 
+  -webkit-touch-callout: none;
+
   > :first-child {
     @apply size-full;
   }
+}
+
+/* It is bigger than the others, and it breathes. */
+.mine-boss > :first-child {
+  transform-origin: bottom;
+  animation: boss 1.6s steps(8) infinite;
+}
+
+@keyframes boss {
+  0%,
+  100% {
+    transform: scale(1.18);
+  }
+  50% {
+    transform: scale(1.24, 1.13);
+  }
+}
+
+.mine-broken {
+  opacity: 0;
 }
 
 .mine-tool {

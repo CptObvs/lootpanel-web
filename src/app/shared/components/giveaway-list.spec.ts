@@ -37,6 +37,30 @@ describe('GiveawayList', () => {
     expect(element.querySelector('li')!.textContent).toContain('Hat');
   });
 
+  it('puts what ends soon first and what the user has last', async () => {
+    const day = (days: number) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('sv');
+    const games = [
+      ['Sometime', null],
+      ['Owned: One!', day(0)],
+      ['Later', day(9)],
+      ['Tomorrow', day(1)],
+      ['Today', day(0)],
+    ].map(([title, ends_on]) => ({ title, ends_on, kind: 'game', platforms: [], url: title }));
+    const { fixture, element } = render(async () => games);
+    fixture.componentRef.setInput('games', [
+      { title: 'owned one', store: 'gog', state: 'claimed' },
+      { title: 'Later', store: 'epic', state: 'open' },
+    ]);
+    await fixture.whenStable();
+    const rows = [...element.querySelectorAll('li')].map((row) => row.textContent);
+    ['Today', 'Tomorrow', 'Later', 'Sometime', 'Owned: One!'].forEach((title, index) =>
+      expect(rows[index]).toContain(title),
+    );
+    expect(rows[0]).toContain(t().giveaways.lastDay);
+    expect(rows[1]).toContain(t().giveaways.untilTomorrow);
+    expect(rows[4]).toContain(t().giveaways.ownedAt('GOG'));
+  });
+
   it('is hidden without an answer', async () => {
     const { fixture, element } = render(() => Promise.reject(new Error('offline')));
     await fixture.whenStable();

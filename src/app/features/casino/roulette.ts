@@ -56,18 +56,20 @@ export function wins(field: RouletteField, pick: number | null, number: number):
   }
 }
 
-const TURN = 360;
-/** How far to turn the wheel for a number to be at the top. */
-export const angleOf = (number: number): number => (-WHEEL.indexOf(number) * TURN) / WHEEL.length;
+/** Full turns of the wheel that roll by before the result. */
+export const TURNS = 1;
 
-/** When the ball lies in its pocket, as a part of the time. From then on, it moves with the wheel. */
-export const LANDS_AT = 0.82;
-const BALL_TURNS = 5;
+/** How many numbers roll by from one result to the next. */
+export const distance = (from: number, to: number): number =>
+  TURNS * WHEEL.length + ((WHEEL.indexOf(to) - WHEEL.indexOf(from) + WHEEL.length) % WHEEL.length);
 
-/** Where the wheel and the ball are, in degrees. Both start and end at the top, in opposite directions. */
-export function spinAt(time: number, from: number, to: number): { wheel: number; ball: number } {
-  const travel = TURN + ((((angleOf(to) - angleOf(from)) % TURN) + TURN) % TURN);
-  const left = travel * (1 - time) ** 2;
-  const lead = (BALL_TURNS * TURN + travel) * Math.max(0, 1 - time / LANDS_AT) ** 2;
-  return { wheel: angleOf(to) - left, ball: lead - left };
+/** How much of the way is done at a time, both from 0 to 1. The last numbers creep by. */
+export const rolled = (time: number): number => 1 - (1 - time) ** 3;
+
+/** When the edges between two numbers pass the pointer, from 0 to 1. */
+export function edgeTimes(way: number): number[] {
+  return Array.from(
+    { length: Math.floor(way + 0.5) },
+    (_, edge) => 1 - (1 - (edge + 0.5) / way) ** (1 / 3),
+  );
 }

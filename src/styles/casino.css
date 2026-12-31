@@ -26,6 +26,14 @@
 
 .roulette-chip {
   @apply pointer-events-none absolute -top-2 -right-1.5 z-1 grid h-7 min-w-7 place-items-center rounded-full border-2 border-accent-edge bg-accent px-1 text-sm leading-none font-extrabold text-on-accent tabular-nums;
+  animation: chip-falls 0.2s steps(5);
+}
+
+@keyframes chip-falls {
+  from {
+    transform: translateY(-1.25rem) scale(1.4);
+    opacity: 0;
+  }
 }
 
 /* What the others have bet. */
@@ -47,7 +55,7 @@
   }
 }
 
-/* Where the ball has landed. */
+/* What has won. */
 .roulette-hit {
   @apply outline-3 outline-accent;
   animation: hit 0.45s steps(2) 3;
@@ -59,54 +67,111 @@
   }
 }
 
-.wheel {
-  --size: clamp(34rem, 130cqw, 56rem);
-  @apply relative overflow-hidden;
-  height: clamp(10.5rem, 33cqw, 13rem);
+/* What must stay in sight while the user scrolls. On low screens there is no space for that. */
+@media (height >= 36rem) {
+  .casino-top {
+    @apply sticky top-0 z-5 border-b border-line bg-surface;
+  }
+
+  /* Next to the thumb, above the navigation. */
+  @media (width < 48rem) {
+    .casino-controls {
+      @apply sticky z-5 bg-surface;
+      bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    }
+  }
 }
 
-.wheel-layer,
-.wheel-arm {
-  @apply absolute top-2 left-1/2;
-  width: var(--size);
-  height: var(--size);
-  margin-left: calc(var(--size) / -2);
+.casino-hurry {
+  @apply text-warn;
+  animation: hurry 1s steps(4) infinite;
 }
 
-.wheel text {
-  @apply font-extrabold;
-  fill: #fff8e7;
-  font-size: 7px;
-  text-anchor: middle;
+@keyframes hurry {
+  30% {
+    transform: scale(1.12);
+  }
 }
 
-.wheel-red {
-  fill: #bd3449;
+.strip {
+  --tile: 3.5rem;
+  @apply relative block bg-canvas py-3 shadow-groove;
 }
 
-.wheel-black {
-  fill: #2b2140;
+.strip-window {
+  @apply overflow-hidden;
+  mask-image: linear-gradient(to right, transparent, #000 18% 82%, transparent);
 }
 
-.wheel-green {
-  fill: #1f7a58;
+.strip-band {
+  @apply ml-[50%] flex w-max will-change-transform;
 }
 
-/* As narrow as the ball, so that it takes hardly any memory to turn. */
-.wheel-arm {
-  --ball: calc(var(--size) * 0.036);
-  width: var(--ball);
-  margin-left: calc(var(--ball) / -2);
-  will-change: transform;
+.strip-tile {
+  @apply grid h-14 shrink-0 place-items-center border-y-4 border-black/25 text-2xl font-extrabold text-[#fff8e7] tabular-nums transition-opacity duration-300;
+  width: var(--tile);
+  box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.12);
 }
 
-.wheel-ball {
-  @apply absolute inset-x-0 block aspect-square rounded-full bg-[#fff8e7];
-  top: 2.6%;
-  transform: translateY(420%);
-  box-shadow:
-    inset -2px -2px 0 rgb(0 0 0 / 0.25),
-    0 2px 0 rgb(0 0 0 / 0.35);
+.strip-landed .strip-tile:not(.strip-hit) {
+  @apply opacity-35;
+}
+
+.strip-hit {
+  @apply relative z-1 rounded outline-4 outline-accent;
+  animation: strip-hit 0.5s steps(8);
+}
+
+@keyframes strip-hit {
+  30% {
+    transform: scale(1.35);
+  }
+  60% {
+    transform: scale(0.95);
+  }
+}
+
+.strip-pointer {
+  @apply absolute top-0 left-1/2 z-2 -ml-2.5 h-5 w-5 bg-accent;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+}
+
+@media (width < 48rem) {
+  .strip {
+    --tile: 3rem;
+    @apply py-2;
+  }
+
+  .strip-tile {
+    @apply h-12 text-xl;
+  }
+}
+
+.reaction-button {
+  @apply grid size-11 cursor-pointer place-items-center rounded transition-transform hover:bg-raised active:scale-90;
+}
+
+/* Rises over the table with the name of who has sent it. */
+.reaction {
+  @apply pointer-events-none absolute top-full z-6 mt-1 flex -translate-x-1/2 flex-col items-center rounded bg-canvas/80 px-2 py-1 text-xs font-semibold;
+  animation: reaction 1.5s ease-out forwards;
+}
+
+@keyframes reaction {
+  from {
+    transform: translateY(6rem) scale(0.6);
+  }
+  15% {
+    transform: translateY(4rem) scale(1.15);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 0;
+  }
 }
 
 /* A chip to bet with. Its edge has the notches of a real one. */

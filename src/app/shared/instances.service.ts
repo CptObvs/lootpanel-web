@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
-import type { BlackjackTable, RouletteTable } from './casino.service';
+import type { BlackjackTable, RouletteReaction, RouletteTable } from './casino.service';
 import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
 type SteamGame = components['schemas']['SteamGame'];
@@ -16,6 +16,7 @@ export type Giveaway = components['schemas']['Giveaway'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type Chest = components['schemas']['ChestResponse'];
+export type LatestFind = components['schemas']['LatestFind'];
 export type SharedGame = components['schemas']['SharedGame'];
 export type InstanceStats = components['schemas']['InstanceStats'];
 
@@ -30,6 +31,7 @@ export type ServerUpdate =
   | { type: 'chat'; message: ChatMessage }
   | { type: 'chat_deleted'; id: string }
   | { type: 'roulette'; table: RouletteTable }
+  | { type: 'reaction'; reaction: RouletteReaction }
   | { type: 'blackjack'; table: BlackjackTable };
 
 const path = (id: string) => ({ params: { path: { id } } });
@@ -46,6 +48,8 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
       return [{ type: 'chat_deleted', id: (JSON.parse(data) as Pick<ChatMessage, 'id'>).id }];
     case 'roulette':
       return [{ type: 'roulette', table: JSON.parse(data) as RouletteTable }];
+    case 'roulette_reaction':
+      return [{ type: 'reaction', reaction: JSON.parse(data) as RouletteReaction }];
     case 'blackjack':
       return [{ type: 'blackjack', table: JSON.parse(data) as BlackjackTable }];
     default:
@@ -169,6 +173,11 @@ export class InstancesService {
   /** What the bots of all users have collected. */
   leaderboard(): Promise<LeaderboardEntry[]> {
     return request(api.GET('/leaderboard'));
+  }
+
+  /** What the bots of all users have claimed in the last days. */
+  latestFinds(): Promise<LatestFind[]> {
+    return request(api.GET('/leaderboard/finds'));
   }
 
   /** What several users own and can play together online. */

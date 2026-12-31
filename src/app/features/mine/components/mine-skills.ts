@@ -9,9 +9,9 @@ import { ToastService } from '../../../shared/toast.service';
 import { MineGame } from '../mine-game';
 import { PERK_AMOUNTS, PERK_SPRITES } from '../mine-look';
 
-const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'bots'];
+const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'moving', 'coins'];
 
-/** The skill tree. Stars from vaults and from moving on buy what stays in every mine. */
+/** The skill tree. Stars from bosses and from moving on buy what stays in every mine. */
 @Component({
   selector: 'app-mine-skills',
   imports: [Button, ConfirmDialog, Sprite],
@@ -27,7 +27,14 @@ const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'bots'];
           } @else if (mine().stars_earned === 0) {
             {{ t().mine.firstStar }}
           } @else {
-            {{ t().mine.tooEarly(mine().exit_depth) }}
+            {{ t().mine.tooEarly }}
+          }
+        </p>
+        <p class="text-xs text-muted">
+          @if (gain() > 0) {
+            <span class="font-semibold text-good">{{ t().mine.moreCoins(gain()) }}</span>
+          } @else {
+            {{ t().mine.nextCoin(mine().stars_to_next_coin) }}
           }
         </p>
       </div>
@@ -37,7 +44,7 @@ const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'bots'];
         }}</app-button>
       }
     </div>
-    <div class="grid grid-cols-4 gap-2 border-t border-line px-2 py-4 sm:px-4">
+    <div class="grid grid-cols-5 gap-1 border-t border-line px-1 py-4 sm:gap-2 sm:px-4">
       @for (branch of branches(); track branch.name) {
         <section [attr.aria-label]="t().mine.branches[branch.name]">
           <h3 class="mb-2 text-center text-xs font-semibold text-muted">
@@ -119,7 +126,7 @@ const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'bots'];
     @if (isAsking()) {
       <app-confirm-dialog
         [title]="t().mine.moveOnTitle"
-        [message]="t().mine.moveOnText(mine().stars_now)"
+        [message]="t().mine.moveOnText(mine().stars_now, gain())"
         [action]="t().mine.moveOn"
         variant="primary"
         (confirmed)="moveOn()"
@@ -154,6 +161,11 @@ export class MineSkills {
     const above = perks[perks.indexOf(this.chosen()) - 1];
     return above ? t().mine.perks[above.perk].name : '';
   });
+
+  /** How many more coins an hour moving on brings right now. */
+  protected readonly gain = computed(
+    () => this.mine().coins_after_move - this.mine().coins_per_hour,
+  );
 
   protected steps({ level, levels }: MinePerk): boolean[] {
     return Array.from({ length: levels }, (_, step) => step < level);

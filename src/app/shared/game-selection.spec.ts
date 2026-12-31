@@ -13,6 +13,7 @@ const game = (title: string, values: Partial<FreeGame> = {}): FreeGame => ({
   redeem_on: null,
   redeem_url: null,
   redeemed: false,
+  owned_at: null,
   ...values,
 });
 const titles = (games: FreeGame[]) => games.map(({ title }) => title);

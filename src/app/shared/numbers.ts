@@ -9,11 +9,12 @@ export const formatShort = (value: number): string => {
     // Rounded down, otherwise a price looks affordable too early.
     return (Math.floor(value * 10 ** digits + 1e-6) / 10 ** digits).toLocaleString(locale());
   }
-  return value.toLocaleString(locale(), {
+  const step = 10 ** (Math.floor(Math.log10(value)) - 2);
+  return (Math.floor(value / step + 1e-6) * step).toLocaleString(locale(), {
     // Beyond that, no language has a short word.
     notation: value < 1e15 ? 'compact' : 'scientific',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumSignificantDigits: 3,
+    maximumSignificantDigits: 3,
   });
 };
 

@@ -6,9 +6,15 @@ import type { components } from '../api/schema';
 export type Casino = components['schemas']['CasinoResponse'];
 export type BlackjackPlayer = components['schemas']['BlackjackPlayer'];
 export type BlackjackTable = components['schemas']['BlackjackTable'];
-export type AcidMine = components['schemas']['AcidMineResponse'];
 export type RouletteBet = components['schemas']['RouletteBet'];
 export type RouletteField = components['schemas']['RouletteField'];
+export type Reaction = components['schemas']['Reaction'];
+/** Only comes as an event, which is not part of the API description. */
+export interface RouletteReaction {
+  user_id: string;
+  username: string;
+  reaction: Reaction;
+}
 export type RouletteTable = components['schemas']['RouletteTable'];
 
 /** Games against the house, for coins that nobody can buy. */
@@ -27,6 +33,11 @@ export class CasinoService {
     return request(api.PUT('/casino/roulette/bets', { body: { bets, ready } }));
   }
 
+  /** Shows everybody at the table a picture for a moment. */
+  react(reaction: Reaction) {
+    return request(api.POST('/casino/roulette/reactions', { body: { reaction } }));
+  }
+
   blackjack() {
     return request(api.GET('/casino/blackjack'));
   }
@@ -38,21 +49,5 @@ export class CasinoService {
 
   move(move: 'hit' | 'stand' | 'double') {
     return request(api.POST(`/casino/blackjack/${move}`));
-  }
-
-  acidMine() {
-    return request(api.GET('/casino/acid-mine'));
-  }
-
-  enterAcidMine() {
-    return request(api.POST('/casino/acid-mine'));
-  }
-
-  turnStone(stone: number) {
-    return request(api.POST('/casino/acid-mine/turn', { body: { stone } }));
-  }
-
-  leaveAcidMine() {
-    return request(api.POST('/casino/acid-mine/leave'));
   }
 }

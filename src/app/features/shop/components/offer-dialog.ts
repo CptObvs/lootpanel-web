@@ -1,39 +1,29 @@
 import { Component, inject, output, signal } from '@angular/core';
+import { GameField } from '../../../shared/components/game-field';
 import { Button } from '../../../shared/components/button';
 import { Modal } from '../../../shared/components/modal';
 import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
-import { ShopService } from '../../../shared/shop.service';
+import { ShopService, type StoreGame } from '../../../shared/shop.service';
 
 /** Offers a key that the user does not need. */
 @Component({
   selector: 'app-offer-dialog',
-  imports: [Button, Modal],
+  imports: [Button, GameField, Modal],
   template: `
     <dialog #dialog appModal aria-labelledby="offer-title" (close)="close.emit()">
       <form
         class="space-y-4"
         (submit)="
           $event.preventDefault();
-          offer(title.value, note.value, price.valueAsNumber, content.value, dialog)
+          offer(title(), note.value, price.valueAsNumber, content.value, dialog)
         "
       >
         <div>
           <h2 id="offer-title" class="panel-title">{{ t().shop.offer }}</h2>
           <p class="text-muted">{{ t().shop.offerHint }}</p>
         </div>
-        <div>
-          <label for="offer-name" class="field-label">{{ t().shop.name }}</label>
-          <input
-            #title
-            id="offer-name"
-            class="field"
-            pattern=".*\\S.*"
-            required
-            maxlength="100"
-            autocomplete="off"
-          />
-        </div>
+        <app-game-field fieldId="offer-name" [(title)]="title" [(game)]="game" />
         <div>
           <label for="offer-content" class="field-label">{{ t().shop.key }}</label>
           <input
@@ -92,6 +82,8 @@ export class OfferDialog {
   private readonly shop = inject(ShopService);
   readonly offered = output();
   readonly close = output();
+  protected readonly title = signal('');
+  protected readonly game = signal<StoreGame | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -104,7 +96,10 @@ export class OfferDialog {
   ): void {
     if (this.busy()) return;
     this.error.set('');
-    trackLoading(this.busy, this.shop.offer({ title, note, price, content })).then(
+    trackLoading(
+      this.busy,
+      this.shop.offer({ title, note, price, content, url: this.game()?.url }),
+    ).then(
       () => {
         this.offered.emit();
         dialog.close();

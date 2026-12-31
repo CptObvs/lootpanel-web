@@ -74,7 +74,7 @@ const AMOUNTS = [10, 50, 100];
               <li class="flex items-center gap-2">
                 <app-user-name [user]="score" />
                 <span class="ml-auto shrink-0 text-muted tabular-nums">{{
-                  t().mine.chest(score.depth)
+                  t().mine.depth(score.depth)
                 }}</span>
               </li>
             }

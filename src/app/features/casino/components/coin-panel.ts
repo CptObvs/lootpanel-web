@@ -16,9 +16,10 @@ const GROUPS = {
   loot: 'loot',
   chest: 'daily',
   playing: 'daily',
-  acid_mine: 'acid',
+  acid_mine: 'mine',
   mine: 'mine',
   mine_reward: 'mine',
+  mine_find: 'mine',
   shared: 'mine',
   sales: 'others',
   gift: 'others',
@@ -29,7 +30,7 @@ const GROUPS = {
 } as const satisfies Record<Change['source'], string>;
 type Group = (typeof GROUPS)[Change['source']];
 
-const EARNED: Group[] = ['bots', 'loot', 'daily', 'mine', 'acid', 'others'];
+const EARNED: Group[] = ['bots', 'loot', 'daily', 'mine', 'others'];
 const SPENT: Group[] = ['casino', 'shop', 'shaft'];
 const DAYS = 30;
 /** At least as long as the days. */

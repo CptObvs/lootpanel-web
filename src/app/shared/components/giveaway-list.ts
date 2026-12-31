@@ -1,9 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { t } from '../i18n/i18n';
 import { type Giveaway, InstancesService } from '../instances.service';
 import { lastingResource } from '../lasting-resource';
-import { formatDay } from '../periods';
+import type { FoundGame, GameStore } from '../miner-types';
+import { daysUntil, formatDay } from '../periods';
 import { pollWhileVisible } from '../polling';
+import { storeName } from '../stores';
 import { Button } from './button';
 import { FoldedPanel } from './folded-panel';
 import { Icon } from './icon';
@@ -11,6 +13,12 @@ import { Icon } from './icon';
 const REFRESH_MS = 30 * 60_000;
 const INITIAL_COUNT = 10;
 const KINDS: Giveaway['kind'][] = ['game', 'extra'];
+
+/** After all days. */
+const UNKNOWN_END = '9999';
+
+/** Stores write the same title in different ways. */
+const simplified = (title: string): string => title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /** What all stores give away now, also where no bot goes. Hidden while nobody knows. */
 @Component({
@@ -47,14 +55,22 @@ const KINDS: Giveaway['kind'][] = ['game', 'extra'];
               >
                 <span class="min-w-0 flex-1">
                   <span class="block font-medium break-words">{{ game.title }}</span>
-                  <span class="block text-xs text-muted">{{ game.platforms.join(', ') }}</span>
+                  @if (ownedAt(game); as store) {
+                    <span class="flex items-center gap-1 text-xs text-good">
+                      <app-icon name="check" />{{ t().giveaways.ownedAt(storeName(store)) }}
+                    </span>
+                  } @else {
+                    <span class="block text-xs text-muted">{{ game.platforms.join(', ') }}</span>
+                  }
                 </span>
                 <span class="shrink-0 text-right text-xs text-muted tabular-nums">
                   @if (game.worth) {
                     <s class="block">{{ game.worth }}</s>
                   }
                   @if (game.ends_on) {
-                    <span class="block">{{ t().giveaways.until(formatDay(game.ends_on)) }}</span>
+                    <span class="block" [class.text-warn]="isLate(game.ends_on)">{{
+                      formatEnd(game.ends_on)
+                    }}</span>
                   }
                 </span>
                 <app-icon name="external" class="shrink-0 text-muted" />
@@ -82,28 +98,59 @@ const KINDS: Giveaway['kind'][] = ['game', 'extra'];
 })
 export class GiveawayList {
   protected readonly t = t;
-  protected readonly formatDay = formatDay;
+  protected readonly storeName = storeName;
   private readonly service = inject(InstancesService);
-  private readonly games = lastingResource({ loader: () => this.service.giveaways() });
-  protected readonly all = computed(() => this.games.value() ?? []);
+  /** What the bot knows, to tell what the user already has. */
+  readonly games = input<FoundGame[]>([]);
+  private readonly giveaways = lastingResource({ loader: () => this.service.giveaways() });
+  protected readonly all = computed(() => this.giveaways.value() ?? []);
   protected readonly kinds = KINDS;
   private readonly choice = signal<Giveaway['kind'] | undefined>(undefined);
   /** The first kind that has something, until the user chooses. */
   protected readonly kind = computed(
     () => this.choice() ?? KINDS.find((kind) => this.count(kind) > 0) ?? 'game',
   );
-  protected readonly chosen = computed(() => this.all().filter(({ kind }) => kind === this.kind()));
+  private readonly owned = computed(
+    () =>
+      new Map(
+        this.games()
+          .filter(({ state }) => state !== 'open')
+          .map(({ title, store }) => [simplified(title), store]),
+      ),
+  );
+  /** What the user can still get comes first, and what ends soon. */
+  protected readonly chosen = computed(() =>
+    this.all()
+      .filter(({ kind }) => kind === this.kind())
+      .sort(
+        (a, b) =>
+          Number(!!this.ownedAt(a)) - Number(!!this.ownedAt(b)) ||
+          (a.ends_on ?? UNKNOWN_END).localeCompare(b.ends_on ?? UNKNOWN_END),
+      ),
+  );
   protected readonly showsAll = signal(false);
   protected readonly visible = computed(() =>
     this.showsAll() ? this.chosen() : this.chosen().slice(0, INITIAL_COUNT),
   );
 
   constructor() {
-    pollWhileVisible(this.games, REFRESH_MS);
+    pollWhileVisible(this.giveaways, REFRESH_MS);
   }
 
   protected readonly count = (kind: Giveaway['kind']) =>
     this.all().filter((giveaway) => giveaway.kind === kind).length;
+
+  protected ownedAt({ title }: Giveaway): GameStore | undefined {
+    const name = simplified(title);
+    return name ? this.owned().get(name) : undefined;
+  }
+
+  protected readonly isLate = (day: string): boolean => [0, 1].includes(daysUntil(day));
+
+  protected formatEnd(day: string): string {
+    const texts = t().giveaways;
+    return [texts.lastDay, texts.untilTomorrow][daysUntil(day)] ?? texts.until(formatDay(day));
+  }
 
   protected choose(kind: Giveaway['kind']): void {
     this.choice.set(kind);

@@ -7,14 +7,14 @@ import { t } from '../../shared/i18n/i18n';
 import { formatShort } from '../../shared/numbers';
 import { ToastService } from '../../shared/toast.service';
 import { MineNumbers } from './components/mine-numbers';
-import { MineRewards } from './components/mine-rewards';
+import { MineJourney } from './components/mine-journey';
 import { MineScene } from './components/mine-scene';
 import { MineShared } from './components/mine-shared';
 import { MineShop } from './components/mine-shop';
 import { MineSkills } from './components/mine-skills';
 import { MineGame } from './mine-game';
 
-const VIEWS = ['skills', 'together', 'rewards', 'numbers'] as const;
+const VIEWS = ['skills', 'journey', 'together', 'numbers'] as const;
 
 /** A game to click and wait. Its gold only counts here, but it also brings a few coins every hour. */
 @Component({
@@ -24,7 +24,7 @@ const VIEWS = ['skills', 'together', 'rewards', 'numbers'] as const;
     ErrorView,
     LoadingView,
     MineNumbers,
-    MineRewards,
+    MineJourney,
     MineScene,
     MineShared,
     MineShop,
@@ -72,8 +72,8 @@ const VIEWS = ['skills', 'together', 'rewards', 'numbers'] as const;
               @case ('together') {
                 <app-mine-shared [mine]="mine" />
               }
-              @case ('rewards') {
-                <app-mine-rewards [mine]="mine" />
+              @case ('journey') {
+                <app-mine-journey [mine]="mine" />
               }
               @case ('numbers') {
                 <app-mine-numbers [mine]="mine" />

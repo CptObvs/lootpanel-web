@@ -34,6 +34,11 @@ export class MineService {
     return request(api.POST('/mine/drop'));
   }
 
+  /** All helpers join in for the next hits. */
+  startSteam(): Promise<Mine> {
+    return request(api.POST('/mine/steam'));
+  }
+
   /** Pays coins to dig in the shaft of all users. */
   digShared(coins: number): Promise<Mine> {
     return request(api.POST('/mine/shared', { body: { coins } }));

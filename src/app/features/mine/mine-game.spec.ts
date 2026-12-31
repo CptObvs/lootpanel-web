@@ -11,10 +11,11 @@ const mine = (values: Partial<Mine> = {}) =>
     hit_power: 2,
     progress: 0,
     depth: 1,
-    chests: [
-      { hardness: 1000, gold: 500, vault: false },
-      { hardness: 2000, gold: 900, vault: true },
+    targets: [
+      { hardness: 1000, gold: 500, boss: false },
+      { hardness: 2000, gold: 900, boss: true },
     ],
+    steam: { hits: 0, most: 50, gold: 0, in_seconds: 0 },
     perks: [],
     shared: {},
     combo: 5,
@@ -120,16 +121,27 @@ describe('MineGame', () => {
     expect(game.hasDrop()).toBe(false);
   });
 
-  it('opens chests before the server knows', async () => {
+  it('breaks things before the server knows', async () => {
     const game = await start({ progress: 999, combo_hits: 0 });
     game.hit();
     expect(game.depth()).toBe(2);
     expect(game.gold()).toBe(602);
     expect(game.progress()).toBeCloseTo(1 / 2000);
-    // The last known chest stays shut until the server tells what comes next.
+    // The last known one resists until the server tells what comes next.
     for (let hit = 0; hit < 2_000; hit++) game.hit();
     expect(game.depth()).toBe(2);
     expect(game.progress()).toBe(1);
+  });
+
+  it('lets the helpers join in while there is steam', async () => {
+    const game = await start({ steam: { hits: 2, most: 50, gold: 30, in_seconds: 90 } });
+    expect(game.hit()).toEqual({ gold: 32, isCritical: false });
+    expect(game.hit()).toEqual({ gold: 50, isCritical: true });
+    expect(game.steam()).toBe(0);
+    expect(game.hit()).toEqual({ gold: 2, isCritical: false });
+    expect(game.gold()).toBe(184);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(game.steamIn()).toBe(87);
   });
 
   it('goes on without a connection and reports the hits later', async () => {

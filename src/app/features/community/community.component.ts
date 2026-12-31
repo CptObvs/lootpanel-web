@@ -20,6 +20,7 @@ import { AchievementList } from './components/achievement-list';
 import { CommunityStatsPanel } from './components/community-stats-panel';
 import { CommunityHelp } from './components/community-help';
 import { DailyChest } from './components/daily-chest';
+import { LatestFinds } from './components/latest-finds';
 import { SharedGames } from './components/shared-games';
 
 const VALUES = ['games', 'drops', 'points', 'coins'] as const;
@@ -50,6 +51,7 @@ interface Row {
     Icon,
     LoadingView,
     PageHeader,
+    LatestFinds,
     SharedGames,
     SortHeader,
     Sprite,

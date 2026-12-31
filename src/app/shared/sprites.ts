@@ -586,7 +586,6 @@ kLLLLLLLLLLLLLLk
 ....kmmwwmmk....
 ....kkkkkkkk....
 ................`,
-  /** For those who have lost everything */
   acid: `
 ................
 .....kk.........
@@ -604,7 +603,6 @@ kmwmmmmmmmmmmmMk
 kmmmmmmwmmmMMMMk
 .kMMMMMMMMMMMMk.
 ..kkkkkkkkkkkk..`,
-  /** Hides coins or acid */
   stone: `
 ................
 ................
@@ -622,7 +620,6 @@ kLLLllLLLLLLLLLk
 .kLLLLLLLLLLLLk.
 ..kkkkkkkkkkkk..
 ................`,
-  /** Every tenth chest */
   vault: `
 ................
 .kkkkkkkkkkkkkk.
@@ -640,6 +637,195 @@ kLkkkkkkkkkkkkLk
 kLLLLLLLLLLLLLLk
 .kkkkkkkkkkkkkk.
 ..kkk......kkk..`,
+  /** Things to break in the worlds of the mine */
+  mushroom: `
+................
+.....kkkkkk.....
+...kkrrrrrrkk...
+..krrrwwwwrrrk..
+.krrrrwwwwrrrrk.
+.krwwrrrrrrwwrk.
+krrwwrrrrrrwwrrk
+krrrrrrrrrrrrrrk
+kRRRRRRRRRRRRRRk
+.kkkkkkkkkkkkkk.
+...kwwwwwwwwk...
+...kwwwwwwwwk...
+...klwwwwwwlk...
+...klwwwwwwlk...
+...kllllllllk...
+....kkkkkkkk....`,
+  barrel: `
+................
+...kkkkkkkkkk...
+..kbbbbbbbbbbk..
+.kkkkkkkkkkkkkk.
+.kllllllllllllk.
+.kkkkkkkkkkkkkk.
+kbbBbbbBBbbbBbbk
+kbbBbbbBBbbbBbbk
+kbbBbbbBBbbbBbbk
+kbbBbbbBBbbbBbbk
+.kkkkkkkkkkkkkk.
+.kLLLLLLLLLLLLk.
+.kkkkkkkkkkkkkk.
+.kBbbbbbbbbbbBk.
+..kBBBBBBBBBBk..
+...kkkkkkkkkk...`,
+  crystal: `
+................
+.......kk.......
+......kwsk......
+......kwssk.....
+.....kwwssk.....
+.....kwsssSk.kk.
+..kk.kwsssSkkwsk
+.kwskkwsssSkwssk
+.kwsskwsssSkwsSk
+.kwsskwsssSkwsSk
+.kwsSkwsssSkwsSk
+.kwsSkwsssSksSSk
+..ksSkwssSSkSSk.
+..kkkkkkkkkkkkk.
+.kLLLLLLLLLLLLk.
+..kkkkkkkkkkkk..`,
+  ember: `
+................
+.....kkkkkk.....
+...kkBBrBBBkk...
+..kBBBrgrBBBBk..
+..kBBrgrBBBBBk..
+.kBBBBrgrBBBBBk.
+.kBrBBBrgrBBrBk.
+kBrgrBBBrBBrgrBk
+kBBrgrBBrgrgrBBk
+kBBBrgrrgggrBBBk
+kBBBBrgggrBBBBBk
+kBBBrgrBrgrBBBBk
+.kBrgrBBBrgrBBk.
+..kkrBBBBBrrkk..
+....kkkkkkkk....
+................`,
+  sack: `
+................
+......kkkk......
+.....kbggbk.....
+......kBBk......
+.....kbbbbk.....
+....kbbbbbbk....
+...kbbbbbbbBk...
+..kbbbkkkkbbBk..
+..kbbkggggkbBk..
+.kbbbkgwggkbbBk.
+.kbbbkggGGkbbBk.
+.kbbbbkkkkbbbBk.
+.kbbbbbbbbbbBBk.
+.kBbbbbbbbbBBBk.
+..kBBBBBBBBBBk..
+...kkkkkkkkkk...`,
+  /** Bosses of the mine */
+  rat: `
+.....kgkkgk.....
+.....kggggk.....
+.kkk.kGGGGk.kkk.
+kLrrkkkkkkkkrrLk
+kLrrLLLLLLLLrrLk
+.kkLLLLLLLLLLkk.
+..kLwkLLLLkwLk..
+..kLwkLLLLkwLk..
+..kLLLLLLLLLLk..
+...kLLLrrLLLk...
+...kLLkkkkLLk...
+....kLwwwwLk....
+...kLLkwwkLLk...
+..kLLLLLLLLLLk..
+..kLLllllllLLk..
+..kkkkkkkkkkkk..`,
+  slime: `
+.....kgkkgk.....
+.....kggggk.....
+.....kkkkkk.....
+....kmmmmmmk....
+...kmwmmmmwmk...
+..kmwmmmmmmwmk..
+..kmmmmmmmmmmk..
+.kmmwkmmmmkwmmk.
+.kmmkkmmmmkkmmk.
+.kmmmmmmmmmmmmk.
+kmmmmkkkkkkmmmmk
+kmmmmmkwwkmmmmmk
+kmMmmmkkkkmmmMmk
+kMmMmmmmmmmmMmMk
+kMMMMMMMMMMMMMMk
+.kkkkkkkkkkkkkk.`,
+  spider: `
+..kk........kk..
+.k..k......k..k.
+.k...kkkkkk...k.
+k...kvvvvvvk...k
+k.kkvvvvvvvvkk.k
+.k.kvwwvvwwvk.k.
+.kkkvwkvvkwvkkk.
+k..kvvvvvvvvk..k
+k.kkvrvvvvrvkk.k
+..k.kVVVVVVk.k..
+.k.kkkkkkkkkk.k.
+.k.k.kw..wk.k.k.
+k..k........k..k
+k..k........k..k
+..k..........k..
+..k..........k..`,
+  toad: `
+................
+...kkkk..kkkk...
+..kmwwmkkmwwmk..
+..kmkkmkkmkkmk..
+.kkmmmmkkmmmmkk.
+kmmmmmmmmmmmmmmk
+kmMmmmmmmmmmmMmk
+kmmmmmMmmMmmmmmk
+kmkkkkkkkkkkkkmk
+.kmmmmmmmmmmmmk.
+.kkggggggggggkk.
+kmmkggggggggkmmk
+kmmmkggggggkmmmk
+kMmmkkggggkkmmMk
+kkMmmkkkkkkmmMkk
+.kkkkk....kkkkk.`,
+  worm: `
+................
+...k........k...
+..krk.kkkk.krk..
+..krrkrrrrkrrk..
+...krrrrrrrrk...
+..krrrrrrrrrrk..
+.krgkrrrrrrkgrk.
+.krkkrrrrrrkkrk.
+.krrrrrrrrrrrrk.
+.kRrrkrrrrkrrRk.
+..kRrrrrrrrrRk..
+..kwkwkwwkwkwk..
+..kggggggggggk..
+.kRkwkwkkwkwkRk.
+kRRrrrrrrrrrrRRk
+kkkkkkkkkkkkkkkk`,
+  bandit: `
+...kkkkkkkk.....
+..kggrggrggk....
+.kkkkkkkkkkkk...
+.krrrrrrrrrRk.kk
+.krkkkkkkkkRkkrk
+.krkwwkkwwkRkkRk
+.krkwRkkRwkRk.kk
+.krkwwkkwwkRk.k.
+.krkkkkkkkkRkkk.
+.krrrrrrrrrRkk..
+.krkwkwkwkkRk...
+.krkkwkwkwkRk...
+.kRRRRRRRRRRk...
+kkkkkkkkkkkkkk..
+kGgggGggggGGGk..
+kkkkkkkkkkkkkk..`,
 } as const;
 
 /** Symbols in the colour of the text, "#" is a pixel. */

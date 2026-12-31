@@ -15,19 +15,17 @@ import { lastingResource } from '../../shared/lasting-resource';
 import { formatNumber } from '../../shared/numbers';
 import { RouletteRound } from '../../shared/roulette-round';
 import { storedChoice } from '../../shared/stored-choice';
-import { AcidMine } from './components/acid-mine';
 import { BlackjackTable } from './components/blackjack-table';
 import { CoinPanel } from './components/coin-panel';
 import { RouletteTable } from './components/roulette-table';
 import { sounds } from './sounds';
 
-const GAMES = ['roulette', 'blackjack', 'acid'] as const;
+const GAMES = ['roulette', 'blackjack'] as const;
 
 /** Games of chance for coins. Nobody can buy coins, and the first visit says so. */
 @Component({
   selector: 'app-casino',
   imports: [
-    AcidMine,
     BlackjackTable,
     Button,
     ChatPanel,
@@ -45,7 +43,7 @@ const GAMES = ['roulette', 'blackjack', 'acid'] as const;
     <app-community-tabs />
     @if (casino.value(); as value) {
       <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <section class="panel min-w-0 overflow-hidden" [attr.aria-label]="t().casino.title">
+        <section class="panel min-w-0 overflow-clip" [attr.aria-label]="t().casino.title">
           @if (accepted.value() === 'yes') {
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4">
               <div class="segments" role="group" [attr.aria-label]="t().play.game">
@@ -97,13 +95,6 @@ const GAMES = ['roulette', 'blackjack', 'acid'] as const;
               (changed)="casino.reload()"
               (won)="collect($event)"
             />
-            @if (game.value() === 'acid') {
-              <app-acid-mine
-                [coins]="value.coins"
-                (changed)="casino.reload()"
-                (won)="collect($event)"
-              />
-            }
           } @else {
             <div class="max-w-xl p-6">
               <h2 class="panel-title">{{ t().casino.noticeTitle }}</h2>
@@ -156,7 +147,6 @@ export class CasinoComponent {
 
   /** The names of those at a table, null if there is nobody. */
   protected playersAt(game: (typeof GAMES)[number]): string[] | null {
-    if (game === 'acid') return null;
     const names = this.tables[game].table()?.players.map(({ username }) => username) ?? [];
     return names.length > 0 ? names : null;
   }

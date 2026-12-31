@@ -5,6 +5,7 @@ import type { components } from '../api/schema';
 
 type Schemas = components['schemas'];
 export type Shop = Schemas['ShopResponse'];
+export type StoreGame = Schemas['StoreGame'];
 export type Reward = Schemas['RewardResponse'];
 export type Flair = Schemas['Flair'];
 export type NameColor = Schemas['NameColor'];
@@ -26,6 +27,11 @@ export class ShopService {
 
   buy({ id, price }: Reward) {
     return request(api.POST('/shop/rewards/{id}/buy', { ...path(id), body: { price } }));
+  }
+
+  /** Games at the stores whose title contains the text. */
+  searchGames(text: string) {
+    return request(api.GET('/games/search', { params: { query: { text } } }));
   }
 
   offer(body: NewOffer) {

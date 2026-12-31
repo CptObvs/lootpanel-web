@@ -12,15 +12,29 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { Button } from '../../../shared/components/button';
 import { Sprite } from '../../../shared/components/sprite';
 import { burst, canAnimate, floatText, flyTo, shoot } from '../../../shared/effects';
 import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
 import type { Mine, MineHelperName } from '../../../shared/mine.service';
 import { formatNumber, formatShort } from '../../../shared/numbers';
+import type { SpriteName } from '../../../shared/sprites';
 import { ToastService } from '../../../shared/toast.service';
 import { MineGame } from '../mine-game';
-import { figures, layerOf, MOVES, PLACES } from '../mine-look';
+import {
+  figures,
+  MOVES,
+  nameAt,
+  nameOfWorld,
+  PERK_AMOUNTS,
+  placeInWorld,
+  PLACES,
+  rewardName,
+  targetAt,
+  WORLD_SIZE,
+  worldAt,
+} from '../mine-look';
 
 const OPEN_MS = 450;
 /** How often each kind of helper shows what it has found. */
@@ -29,21 +43,29 @@ const HELPERS_MS = 2_100;
 const KINDS = Object.keys(PLACES) as MineHelperName[];
 const BEAT_MS = HELPERS_MS / KINDS.length;
 
-/** The mine with the chest to open. What it shows only happens when the game says so. */
+const formatClock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** The mine with something to break. What it shows only happens when the game says so. */
 @Component({
   selector: 'app-mine-scene',
-  imports: [Sprite],
-  host: { class: 'block', '[style.--tint]': 'layer().tint' },
+  imports: [Button, Sprite],
+  host: { class: 'block', '[style.--tint]': 'world().tint' },
   template: `
     <div class="screen">
       <div class="stage" aria-hidden="true">
         <div #wall class="mine-wall"></div>
       </div>
-      <!-- The chest is the button for the keyboard, a pointer may hit anywhere. -->
+      <!-- The thing to break is the button for the keyboard, a pointer may hit anywhere. -->
       <div
         #scene
         class="relative h-80 cursor-pointer touch-manipulation overflow-hidden select-none sm:h-96"
-        (pointerdown)="hit($event)"
+        (pointerdown)="press($event)"
+        (pointermove)="follow($event)"
+        (pointerup)="release()"
+        (pointercancel)="release()"
+        (pointerleave)="release()"
+        (contextmenu)="release(); $event.preventDefault()"
       >
         <div class="absolute inset-x-4 top-3 flex items-start justify-between gap-3">
           <div>
@@ -58,7 +80,10 @@ const BEAT_MS = HELPERS_MS / KINDS.length;
               {{ t().mine.perSecond(formatShort(mine().per_second)) }}
             </p>
           </div>
-          <div class="text-right" [title]="t().mine.coinsHint(mine().coins_per_hour)">
+          <div
+            class="text-right"
+            [title]="t().mine.coinsHint(mine().coins_per_hour, mine().coins_wait_hours)"
+          >
             <p
               #purse
               class="flex items-center justify-end gap-1.5 text-xl leading-none font-extrabold tabular-nums"
@@ -91,16 +116,18 @@ const BEAT_MS = HELPERS_MS / KINDS.length;
         <button
           #box
           type="button"
-          class="mine-chest"
+          class="mine-target"
+          [class.mine-boss]="target()?.boss"
           [attr.aria-label]="t().mine.hit"
           (click)="$event.detail === 0 && hit()"
           (keydown.enter)="ignoreRepeat($event)"
         >
-          <span class="block" [style.filter]="'hue-rotate(' + layer().chest + 'deg)'">
-            <app-sprite
-              class="size-full"
-              [name]="isOpen() ? 'openChest' : chest()?.vault ? 'vault' : 'chest'"
-            />
+          <span
+            class="block"
+            [class.mine-broken]="isOpen() && picture().sprite !== 'openChest'"
+            [style.filter]="'hue-rotate(' + (picture().hue ?? 0) + 'deg)'"
+          >
+            <app-sprite class="size-full" [name]="picture().sprite" />
           </span>
           <span #tool class="mine-tool"><app-sprite class="size-full" [name]="mine().tool" /></span>
         </button>
@@ -117,16 +144,22 @@ const BEAT_MS = HELPERS_MS / KINDS.length;
             (click)="grab()"
           >
             <app-sprite class="size-full" name="parachute" />
+            @if (mine().finds.left > 0) {
+              <app-sprite class="absolute -right-1 -bottom-2 size-6" name="coin" />
+            }
           </button>
         }
       </div>
     </div>
     <div class="bg-surface p-4">
-      <div class="flex items-baseline justify-between gap-3 text-xs">
-        <span class="font-semibold">{{ name() }}</span>
-        <span class="ml-auto text-muted tabular-nums"
-          >{{ formatShort(game.progress() * (chest()?.hardness ?? 0)) }} /
-          {{ formatShort(chest()?.hardness ?? 0) }}</span
+      <div class="flex items-baseline justify-between gap-x-3 gap-y-1 text-xs max-sm:flex-wrap">
+        <p class="flex min-w-0 flex-wrap gap-x-3 max-sm:w-full">
+          <span class="font-semibold">{{ name() }}</span>
+          <span class="text-muted">{{ t().mine.place(worldName(), game.depth()) }}</span>
+        </p>
+        <span class="whitespace-nowrap text-muted tabular-nums sm:ml-auto"
+          >{{ formatShort(game.progress() * (target()?.hardness ?? 0)) }} /
+          {{ formatShort(target()?.hardness ?? 0) }}</span
         >
         <span
           class="flex gap-0.5"
@@ -148,12 +181,42 @@ const BEAT_MS = HELPERS_MS / KINDS.length;
       >
         <div class="rounded-sm bg-accent" [style.width.%]="game.progress() * 100"></div>
       </div>
+      <div class="mt-3 flex items-center gap-4">
+        <!-- The way to the boss. -->
+        <div class="flex min-w-0 flex-1 items-center gap-1" aria-hidden="true">
+          @for (step of steps; track step) {
+            <i
+              class="h-2 max-w-6 flex-1"
+              [class]="step < place() ? 'bg-accent' : step === place() ? 'bg-ink' : 'bg-line'"
+            ></i>
+          }
+          <app-sprite class="ml-1 size-8 shrink-0" [name]="world().boss" />
+        </div>
+        @if (hasHelpers()) {
+          <app-button
+            [variant]="canSteam() ? 'primary' : 'secondary'"
+            [disabled]="!canSteam()"
+            [title]="t().mine.steamHint(mine().steam.most)"
+            (click)="startSteam($event)"
+          >
+            <app-sprite class="size-5" name="ember" />
+            @if (game.steam() > 0) {
+              <span class="tabular-nums">{{ t().mine.steamLeft(game.steam()) }}</span>
+            } @else if (game.steamIn() > 0) {
+              <span class="tabular-nums">{{ formatClock(game.steamIn()) }}</span>
+            } @else {
+              {{ t().mine.steam }}
+            }
+          </app-button>
+        }
+      </div>
     </div>
     <p class="sr-only" role="status">{{ news() }}</p>
   `,
 })
 export class MineScene {
   protected readonly t = t;
+  protected readonly formatClock = formatClock;
   protected readonly formatNumber = formatNumber;
   protected readonly formatShort = formatShort;
   protected readonly figures = figures;
@@ -169,10 +232,27 @@ export class MineScene {
   private readonly tool = viewChild.required<ElementRef<HTMLElement>>('tool');
   private readonly purse = viewChild.required<ElementRef<HTMLElement>>('purse');
 
-  protected readonly chest = this.game.chest;
-  protected readonly layer = computed(() => layerOf(this.game.depth()));
-  protected readonly name = computed(() =>
-    this.chest()?.vault ? t().mine.vault(this.game.depth()) : t().mine.chest(this.game.depth()),
+  protected readonly target = this.game.target;
+  protected readonly world = computed(() => worldAt(this.game.depth()));
+  protected readonly worldName = computed(() => nameOfWorld(this.game.depth()));
+  protected readonly name = computed(() => nameAt(this.game.depth()));
+  /** While it breaks, still the old one. */
+  protected readonly picture = computed<{ sprite: SpriteName; hue?: number }>(() => {
+    const depth = this.game.depth() - (this.isOpen() ? 1 : 0);
+    const target = targetAt(depth) ?? { sprite: worldAt(depth).boss };
+    return this.isOpen() && target.sprite === 'chest' ? { ...target, sprite: 'openChest' } : target;
+  });
+  protected readonly steps = Array.from({ length: WORLD_SIZE - 1 }, (_, step) => step);
+  protected readonly place = computed(() => placeInWorld(this.game.depth()));
+  protected readonly hasHelpers = computed(() =>
+    this.mine().helpers.some(({ count }) => count > 0),
+  );
+  protected readonly canSteam = computed(
+    () =>
+      this.game.steam() === 0 &&
+      this.game.steamIn() === 0 &&
+      !this.game.isOffline() &&
+      !this.game.isBusy(),
   );
   protected readonly percent = computed(() => Math.floor(this.game.progress() * 100));
   protected readonly pips = computed(() =>
@@ -188,9 +268,15 @@ export class MineScene {
   private lastDepth: number | undefined;
   private closing = 0;
   private beat = 0;
+  /** The finger that stays down, and where. */
+  private pressed: PointerEvent | null = null;
+  private pressing = 0;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.closing));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.closing);
+      this.release();
+    });
     effect(() => {
       const mine = this.mine();
       untracked(() => this.compare(mine));
@@ -209,18 +295,49 @@ export class MineScene {
     });
   }
 
+  /** With a skill, the hand goes on while the finger stays down. */
+  protected press(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    this.hit(event);
+    this.release();
+    const level = this.mine().perks.find(({ perk }) => perk === 'steady')?.level ?? 0;
+    if (level === 0) return;
+    this.pressed = event;
+    this.pressing = window.setInterval(
+      () => {
+        if (document.visibilityState === 'visible' && document.hasFocus()) this.hit(this.pressed!);
+        else this.release();
+      },
+      1_000 / PERK_AMOUNTS.steady(level),
+    );
+  }
+
+  protected follow(event: PointerEvent): void {
+    if (this.pressed) this.pressed = event;
+  }
+
+  protected release(): void {
+    clearInterval(this.pressing);
+    this.pressed = null;
+  }
+
+  protected startSteam({ currentTarget }: Event): void {
+    this.game
+      .act((api) => api.startSteam())
+      .then(() => burst(currentTarget as Element), this.toast.showError);
+  }
+
   protected hit(event?: PointerEvent): void {
-    if (event && event.button !== 0) return;
     const hit = this.game.hit();
     if (!hit) return;
-    const chest = this.box().nativeElement;
-    const { left, top, width, height } = chest.getBoundingClientRect();
+    const box = this.box().nativeElement;
+    const { left, top, width, height } = box.getBoundingClientRect();
     const x = event?.clientX ?? left + width / 2;
     const y = event?.clientY ?? top + height / 3;
     floatText(`+${formatShort(hit.gold)}`, x, y, hit.isCritical);
-    if (!canAnimate(chest)) return;
+    if (!canAnimate(box)) return;
     const squash = hit.isCritical ? 'scale(1.18, 0.8)' : 'scale(1.06, 0.94)';
-    chest.animate([{ transform: squash }, { transform: 'none' }], {
+    box.animate([{ transform: squash }, { transform: 'none' }], {
       duration: 140,
       easing: 'steps(4)',
     });
@@ -228,7 +345,7 @@ export class MineScene {
       [{ transform: 'rotate(-55deg)' }, { transform: 'rotate(18deg)', offset: 0.4 }, {}],
       { duration: 180, easing: 'steps(5)' },
     );
-    if (hit.isCritical) burst(chest);
+    if (hit.isCritical) burst(box);
   }
 
   /** Holding the key down would hit on its own. */
@@ -237,6 +354,7 @@ export class MineScene {
   }
 
   protected grab(): void {
+    this.release();
     let before = 0;
     const action = this.game.act((api) => {
       before = this.game.state()!.gold;
@@ -256,17 +374,22 @@ export class MineScene {
     this.last = mine;
     // Whatever has happened while the user was away has its own message.
     if (!last || mine.away) return;
-    for (const { reward, chest } of mine.rewards) {
-      if (chest > last.record && chest <= mine.record) {
-        this.toast.show(t().mine.found(t().mine.rewardNames[reward]), 'success');
+    for (const reward of mine.rewards) {
+      if (reward.depth > last.record && reward.depth <= mine.record) {
+        this.toast.show(t().mine.found(rewardName(reward)), 'success');
       }
+    }
+    const found = last.finds.left - mine.finds.left;
+    if (found > 0) {
+      const { left, top, width } = this.box().nativeElement.getBoundingClientRect();
+      floatText(t().mine.coins(`+${found}`), left + width / 2, top, true);
     }
     if (mine.coins > last.coins)
       flyTo('coin', this.box().nativeElement, this.purse().nativeElement);
   }
 
-  private open(chest: number): void {
-    this.news.set(t().mine.opened(chest));
+  private open(depth: number): void {
+    this.news.set(t().mine.opened(nameAt(depth)));
     const element = this.box().nativeElement;
     if (!canAnimate(element)) return;
     this.isOpen.set(true);
@@ -274,12 +397,12 @@ export class MineScene {
     clearTimeout(this.closing);
     this.closing = window.setTimeout(() => {
       this.isOpen.set(false);
-      afterNextRender(() => this.dropChest(), { injector: this.injector });
+      afterNextRender(() => this.dropNext(), { injector: this.injector });
     }, OPEN_MS);
   }
 
-  /** The mine goes down, and the next chest lands. */
-  private dropChest(): void {
+  /** The mine goes down, and the next thing lands. */
+  private dropNext(): void {
     this.wall().nativeElement.animate(
       [{ transform: 'translateY(0)' }, { transform: 'translateY(-64px)' }],
       { duration: 400, easing: 'steps(8)' },
@@ -295,14 +418,14 @@ export class MineScene {
     );
   }
 
-  /** The next kind of helper works on the chest. */
+  /** The next kind of helper joins in. */
   private showWork(): void {
     if (document.visibilityState !== 'visible') return;
     const kind = KINDS[this.beat++ % KINDS.length];
     const gold = this.mine().helpers.find(({ helper }) => helper === kind)?.per_second ?? 0;
-    const chest = this.box().nativeElement;
-    if (gold === 0 || !canAnimate(chest)) return;
-    const target = chest.getBoundingClientRect();
+    const box = this.box().nativeElement;
+    if (gold === 0 || !canAnimate(box)) return;
+    const target = box.getBoundingClientRect();
     const helpers = this.scene().nativeElement.querySelectorAll<HTMLElement>(
       `[data-helper="${kind}"]`,
     );
@@ -317,7 +440,7 @@ export class MineScene {
         delay,
         easing: 'steps(12)',
       });
-      if (move.shoots) shoot(helper, chest, move.shoots, delay + 180);
+      if (move.shoots) shoot(helper, box, move.shoots, delay + 180);
       if (index > 0) return;
       floatText(
         `+${formatShort((gold * HELPERS_MS) / 1000)}`,
@@ -326,8 +449,8 @@ export class MineScene {
         false,
       );
     });
-    // The tool of the user must not stop, so only the picture of the chest shakes.
-    chest.firstElementChild!.animate(
+    // The tool of the user must not stop, so only the picture shakes.
+    box.firstElementChild!.animate(
       [
         { transform: 'none' },
         { transform: `translateX(${PLACES[kind].left < 50 ? 4 : -4}px)` },

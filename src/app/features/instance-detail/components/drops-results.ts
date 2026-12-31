@@ -36,6 +36,14 @@ const INITIAL_COUNT = 10;
         >
       </p>
     }
+    @if (instance().drops_outlook; as outlook) {
+      <p class="text-sm">
+        {{ t().drops.nothing(outlook.chosen.join(', ')) }}
+        @if (outlook.suggestions.length > 0) {
+          <span class="text-muted">{{ t().drops.elsewhere(outlook.suggestions.join(', ')) }}</span>
+        }
+      </p>
+    }
     @if (all().length > 0) {
       @if (!alongside()) {
         <div class="report">

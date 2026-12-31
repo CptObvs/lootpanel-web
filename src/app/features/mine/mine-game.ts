@@ -49,32 +49,35 @@ export class MineGame {
 
   /** Seconds since the latest answer. */
   private readonly age = computed(() => Math.max(0, this.now() - this.answeredAt) / 1000);
-  /** What helpers and hits have done since then, chest by chest. */
+  /** What helpers and hits have done since then, one thing after the other. */
   private readonly dug = computed(() => {
     const mine = this.state();
     if (!mine) return { gold: 0, damage: 0, opened: 0 };
     const night = mine.perks.find(({ perk }) => perk === 'night')?.level ?? 0;
+    const steamed = Math.min(this.hits(), mine.steam.hits);
     const worked = Math.min(this.age(), PERK_AMOUNTS.night(night) * 3600);
     const hits = this.hits();
     const criticals = Math.floor((mine.combo_hits + hits) / mine.combo);
     const work =
-      mine.per_second * worked + (hits + criticals * (mine.critical - 1)) * mine.hit_power;
+      mine.per_second * worked +
+      (hits + criticals * (mine.critical - 1)) * mine.hit_power +
+      steamed * mine.steam.gold;
     let gold = mine.gold + work;
     let damage = mine.progress + work;
     let opened = 0;
-    while (opened < mine.chests.length - 1 && damage >= mine.chests[opened].hardness) {
-      damage -= mine.chests[opened].hardness;
-      gold += mine.chests[opened].gold;
+    while (opened < mine.targets.length - 1 && damage >= mine.targets[opened].hardness) {
+      damage -= mine.targets[opened].hardness;
+      gold += mine.targets[opened].gold;
       opened++;
     }
     return { gold, damage, opened };
   });
   readonly gold = computed(() => this.dug().gold);
   readonly depth = computed(() => (this.state()?.depth ?? 1) + this.dug().opened);
-  readonly chest = computed(() => this.state()?.chests[this.dug().opened]);
-  /** Of the current chest, from 0 to 1. */
+  readonly target = computed(() => this.state()?.targets[this.dug().opened]);
+  /** Of the current thing, from 0 to 1. */
   readonly progress = computed(() =>
-    Math.min(1, this.dug().damage / (this.chest()?.hardness ?? Infinity)),
+    Math.min(1, this.dug().damage / (this.target()?.hardness ?? Infinity)),
   );
   readonly combo = computed(() => {
     const mine = this.state();
@@ -85,6 +88,13 @@ export class MineGame {
     const wait = (this.state()?.drop_in_seconds ?? Infinity) - this.age();
     return wait <= 0 && wait > -DROP_SHOWN_S;
   });
+
+  /** How many more hits the helpers join in. */
+  readonly steam = computed(() => Math.max(0, (this.state()?.steam.hits ?? 0) - this.hits()));
+  /** Seconds until there is full steam again. */
+  readonly steamIn = computed(() =>
+    Math.max(0, Math.ceil((this.state()?.steam.in_seconds ?? 0) - this.age())),
+  );
 
   constructor() {
     this.restore();
@@ -106,9 +116,10 @@ export class MineGame {
   hit(): Hit | null {
     const mine = this.state();
     if (!mine || this.hits() >= MAX_HITS) return null;
+    const steam = this.steam() > 0 ? mine.steam.gold : 0;
     this.hits.update((hits) => hits + 1);
-    const gold = this.goldOf(mine, this.hits());
-    return { gold, isCritical: gold > mine.hit_power };
+    const isCritical = (mine.combo_hits + this.hits()) % mine.combo === 0;
+    return { gold: mine.hit_power * (isCritical ? mine.critical : 1) + steam, isCritical };
   }
 
   /** Hits first, because they may have paid for it. */
@@ -143,11 +154,6 @@ export class MineGame {
     const waited = this.now() - this.triedAt;
     const hasNews = this.hits() > 0 || this.dug().opened > 0 || !!this.error();
     if (waited > LOOK_MS || (waited > REPORT_MS && hasNews)) this.report();
-  }
-
-  private goldOf(mine: Mine, hit: number): number {
-    const isCritical = (mine.combo_hits + hit) % mine.combo === 0;
-    return mine.hit_power * (isCritical ? mine.critical : 1);
   }
 
   private send(): Promise<void> {
@@ -186,7 +192,7 @@ export class MineGame {
   private restore(): void {
     const saved = JSON.parse(localStorage.getItem(GAME_KEY) ?? 'null') as Saved | null;
     // Another version may have saved something else.
-    if (saved?.user !== this.user || !saved.mine.chests) return;
+    if (saved?.user !== this.user || !saved.mine.targets) return;
     this.answeredAt = saved.answeredAt;
     this.hits.set(saved.hits);
     this.state.set(saved.mine);

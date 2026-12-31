@@ -196,6 +196,11 @@ const PAGE_SIZE = 24;
                 }
               </div>
               @if (game.code) {
+                @if (game.owned_at && !game.redeemed) {
+                  <p class="mt-0.5 font-semibold text-ink">
+                    {{ t().games.ownedAt(storeName(game.owned_at)) }}
+                  </p>
+                }
                 @if (filter() === 'code') {
                   <ng-container [ngTemplateOutlet]="code" />
                 } @else {

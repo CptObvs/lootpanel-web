@@ -5,6 +5,7 @@ import { CommunityTabs } from '../../shared/components/community-tabs';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog';
 import { CopyableCode } from '../../shared/components/copyable-code';
 import { ErrorView } from '../../shared/components/error-view';
+import { GameCover } from '../../shared/components/game-cover';
 import { Icon } from '../../shared/components/icon';
 import { LoadingView } from '../../shared/components/loading-view';
 import { PageHeader } from '../../shared/components/page-header';
@@ -22,6 +23,7 @@ import {
   type ShopExtra,
   ShopService,
 } from '../../shared/shop.service';
+import { storeName } from '../../shared/stores';
 import type { SpriteName } from '../../shared/sprites';
 import { ToastService } from '../../shared/toast.service';
 import { BadgeDialog } from './components/badge-dialog';
@@ -46,6 +48,7 @@ const EXTRA_SPRITES: Record<ShopExtra, SpriteName> = {
     ConfirmDialog,
     CopyableCode,
     ErrorView,
+    GameCover,
     Icon,
     LoadingView,
     MegaphoneDialog,
@@ -58,6 +61,7 @@ const EXTRA_SPRITES: Record<ShopExtra, SpriteName> = {
 export class ShopComponent {
   protected readonly t = t;
   protected readonly formatNumber = formatNumber;
+  protected readonly storeName = storeName;
   protected readonly formatDateTime = formatDateTime;
   private readonly api = inject(ShopService);
   private readonly toast = inject(ToastService);
@@ -122,8 +126,14 @@ export class ShopComponent {
     this.shop.reload();
   }
 
-  protected summary({ note, seller, mine, stock }: Reward): string {
-    const parts = [note, seller && !mine ? t().shop.from(seller) : ''];
+  protected summary({ note, seller, mine, stock, store }: Reward): string {
+    const place = store ? storeName(store) : '';
+    const parts = [
+      place,
+      // Many also write the store into the note.
+      note.toLowerCase() === place.toLowerCase() ? '' : note,
+      seller && !mine ? t().shop.from(seller) : '',
+    ];
     if (stock > 1) parts.push(t().shop.left(stock));
     return parts.filter(Boolean).join(', ');
   }
