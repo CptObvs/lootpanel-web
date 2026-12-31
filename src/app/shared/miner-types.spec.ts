@@ -7,7 +7,7 @@ describe('botTypeInfo', () => {
   it('describes a type in the chosen language', () => {
     expect(botTypeInfo('TwitchPointsMiner').label).toBe('Twitch Points + Drops');
     setLanguage('de');
-    expect(botTypeInfo('TwitchPointsMiner').label).toBe('Twitch Punkte + Drops');
+    expect(botTypeInfo('TwitchPointsMiner').label).toBe('Twitch-Punkte + Drops');
   });
 
   it('marks unknown types as removed', () => {

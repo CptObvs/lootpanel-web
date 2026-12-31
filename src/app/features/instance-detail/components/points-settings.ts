@@ -18,7 +18,7 @@ const STRATEGIES: PointsSettings['bet_strategy'][] = [
 ];
 /** What most look for, with its picture. */
 const SWITCHES = {
-  live_only: 'coin',
+  live_only: 'robot',
   claim_drops: 'parachute',
   predictions: 'dice',
 } as const satisfies Partial<Record<keyof PointsSettings, SpriteName>>;
