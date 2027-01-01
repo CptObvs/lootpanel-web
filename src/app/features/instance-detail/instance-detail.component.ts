@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { formatDateTime } from '../../shared/dates';
 import { isActive, needsAttention } from '../../shared/attention';
 import { DropsSummary } from '../../shared/components/drops-summary';
 import { GameList } from '../../shared/components/game-list';
@@ -94,6 +95,7 @@ export class InstanceDetailComponent {
   });
   protected readonly isRunning = computed(() => this.instance()?.status === 'running');
   protected readonly t = t;
+  protected readonly formatDateTime = formatDateTime;
   protected readonly info = computed(() => botTypeInfo(this.instance()?.miner_type ?? ''));
   protected readonly hasSettings = computed(() => {
     const instance = this.instance();

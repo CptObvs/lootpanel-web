@@ -113,6 +113,7 @@ export const en = {
     blocked: 'Waiting for you',
     retrying: 'Restarting soon',
     waiting: 'Waiting for drops',
+    sleeping: 'Waiting for new games',
     offline: 'Waiting for a stream',
   },
   bot: {
@@ -123,6 +124,8 @@ export const en = {
     unpin: 'Unpin',
     pinned: 'Pinned',
     tryNow: 'Try now',
+    wakesAt: (time: string) => `Next search: ${time}`,
+    lookNow: 'Look now',
     turnOn: 'Turn on',
     turnOff: 'Turn off',
     restart: 'Restart',
@@ -445,6 +448,7 @@ export const en = {
       confirm: (store: string) =>
         `Log in at ${store} and confirm. When you come back, your account is connected.`,
       epic: 'Epic may call it “Fortnite” instead of LootPanel. That is fine.',
+      steam: 'Scan it in the Steam app under Steam Guard and confirm.',
       waiting: 'Waiting for you to confirm',
     },
   },
@@ -537,10 +541,6 @@ export const en = {
     every: (time: string) => `Every ${time}`,
     dailyAt: 'Every day at',
     time: 'Time',
-    search_on_start: {
-      label: 'Look at each start',
-      hint: 'May cause more captchas.',
-    },
     loginMinutes: 'Wait for the login to each store',
     minutes: (count: number) => `${count} minutes`,
   },
@@ -958,6 +958,7 @@ export const en = {
       everyHit: (gold: string, hits: number) => `${gold}, every ${hits}th`,
       helpers: 'Helpers',
       byStars: 'From stars',
+      byMines: 'From new mines',
       byBots: 'From bots',
       byTraining: 'From training',
       coins: 'Coins an hour',
@@ -1026,7 +1027,8 @@ export const en = {
       count === 1
         ? `Your running bot makes the helpers ${percent}% faster.`
         : `Your ${count} running bots make the helpers ${percent}% faster.`,
-    tooEarly: 'Behind the slime king, you can move on and get stars.',
+    tooEarly: (depth: number, factor: string) =>
+      `From depth ${depth} you can move on. Everything is ${factor} as strong then.`,
     moreCoins: (coins: number) => `And ${coins} more ${coins === 1 ? 'coin' : 'coins'} an hour.`,
     nextCoin: (stars: number) =>
       `${stars === 1 ? '1 more star brings' : `${stars} more stars bring`} another coin an hour.`,
@@ -1036,8 +1038,15 @@ export const en = {
         ? 'Move on now for 1 star, or dig deeper for more.'
         : `Move on now for ${stars} stars, or dig deeper for more.`,
     moveOnTitle: 'Move on to a new mine?',
-    moveOnText: (stars: number, coins: number) =>
-      `You get ${stars === 1 ? '1 star' : `${stars} stars`}${coins > 0 ? ` and from now on ${coins} more ${coins === 1 ? 'coin' : 'coins'} an hour` : ''}. You start over, without gold, tools and helpers. Stars and what you bought with them stay.`,
+    moveOnText: 'Gold and the other helpers stay behind. In return, you keep for good:',
+    benefits: {
+      strength: 'Strength of hand and helpers',
+      stars: 'Stars',
+      coins: 'Coins an hour',
+      tool: 'Your tool stays',
+      crew: 'Helpers',
+      comeAlong: (count: number) => (count === 1 ? '1 comes along' : `${count} come along`),
+    },
     stars: (count: number) => (count === 1 ? '1 star to spend' : `${count} stars to spend`),
     level: (level: number, levels: number) => `Level ${level} of ${levels}`,
     perks: {
@@ -1053,9 +1062,9 @@ export const en = {
       },
       fury: { name: 'Force', text: 'Critical hits count more.', value: (n: number) => `×${n}` },
       heirloom: {
-        name: 'Heirloom',
-        text: 'What you start with in every new mine.',
-        value: (n: number) => ['Bare hands', 'Shovel', 'Pickaxe', 'Sledgehammer'][n],
+        name: 'Parachute',
+        text: 'How deep you start in every new mine.',
+        value: (n: number) => `Depth ${n}`,
       },
       training: { name: 'Training', text: 'Helpers work faster.', value: (n: number) => `+${n}%` },
       night: {
@@ -1090,8 +1099,8 @@ export const en = {
       },
       crew: {
         name: 'Moving crew',
-        text: 'These helpers come along to every new mine.',
-        value: (n: number) => ['nobody', '10 moles', '+ 10 dig bots', '+ 10 bats'][n],
+        text: 'How many helpers of each kind come along to a new mine.',
+        value: (n: number) => `${n} %`,
       },
       raise: {
         name: 'Raise',

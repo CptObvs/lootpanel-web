@@ -18,6 +18,10 @@ export const formatShort = (value: number): string => {
   });
 };
 
+/** E.g. "×1.5". */
+export const formatFactor = (value: number): string =>
+  `×${formatNumber(Math.round(value * 100) / 100)}`;
+
 /** With a sign, e.g. "+420". */
 export const formatChange = (value: number): string =>
   value.toLocaleString(locale(), { signDisplay: 'exceptZero' });

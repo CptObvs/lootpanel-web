@@ -20,7 +20,9 @@ const STORE_OPTIONS = {
 type StoreOption = {
   [S in keyof typeof STORE_OPTIONS]: keyof (typeof STORE_OPTIONS)[S];
 }[keyof typeof STORE_OPTIONS];
-const BROWSER_DEFAULTS = { search_on_start: false, login_minutes: 30 };
+/** Only the bot's browser searches there, LootPanel always does. */
+const BROWSER_OPTIONS: StoreOption[] = ['steam_search'];
+const BROWSER_DEFAULTS = { login_minutes: 30 };
 /** Not an interval, but a time of the day. */
 const DAILY = 'daily';
 /** Epic Games changes its offers at 17:00 in Central Europe. */
@@ -88,12 +90,6 @@ const DEFAULT_TIME = '18:00';
           </fieldset>
         }
         @if (hasSchedule()) {
-          <app-switch-row
-            [text]="t().options.search_on_start"
-            [value]="settings().search_on_start"
-            [disabled]="saving()"
-            (changed)="save({ search_on_start: $event })"
-          />
           <div>
             <label for="login-minutes" class="field-label">{{ t().options.loginMinutes }}</label>
             <select
@@ -133,17 +129,28 @@ export class ClaimSettingsForm {
   protected readonly storeOptions = computed(() =>
     (Object.keys(STORE_OPTIONS) as (keyof typeof STORE_OPTIONS)[])
       .filter((store) => this.instance().stores.includes(store))
-      .map((store) => ({ store, names: Object.keys(STORE_OPTIONS[store]) as StoreOption[] })),
+      .map((store) => ({
+        store,
+        names: (Object.keys(STORE_OPTIONS[store]) as StoreOption[]).filter(
+          (name) => !BROWSER_OPTIONS.includes(name) || usesBrowser(this.instance(), store),
+        ),
+      })),
   );
   protected readonly hints = computed<Partial<Record<StoreOption, string>>>(() => {
     const { steam, microsoft } = t().storeOptions.dlcHints;
     return { steam_dlcs: steam, microsoft_dlcs: microsoft };
   });
   protected readonly changed = computed(() => {
-    const shown = this.storeOptions().map(({ store }) => STORE_OPTIONS[store]);
+    const defaults: Partial<ClaimSettings> = Object.assign(
+      {},
+      ...Object.values(STORE_OPTIONS),
+      BROWSER_DEFAULTS,
+    );
+    const shown = this.storeOptions().flatMap(({ names }): (keyof ClaimSettings)[] => names);
+    if (this.hasSchedule()) shown.push('login_minutes');
     return countChanged<ClaimSettings>(
       this.settings(),
-      Object.assign({}, ...shown, this.hasSchedule() && BROWSER_DEFAULTS),
+      Object.fromEntries(shown.map((name) => [name, defaults[name]])),
     );
   });
   /** Set by the admin. */

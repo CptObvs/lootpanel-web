@@ -52,13 +52,16 @@
               <span class="font-medium">{{ name }}</span>
             }
           </div>
-          <div class="mt-1 flex items-center gap-1.5">
+          <div class="mt-1 flex flex-wrap items-center gap-x-1.5">
             <app-status-badge class="flex" [instance]="instance" />
             <app-uptime-timer
               class="flex empty:hidden"
               [startedAt]="instance.last_started_at"
               [isRunning]="isRunning()"
             />
+            @if (instance.wakes_at; as time) {
+              <span class="text-xs text-muted">{{ t().bot.wakesAt(formatDateTime(time)) }}</span>
+            }
           </div>
         </div>
         @if (type.hasStreamers) {
@@ -83,6 +86,14 @@
             (click)="showSettings()"
             ><app-icon name="gear"
           /></app-button>
+        }
+        @if (instance.wakes_at) {
+          <app-button
+            variant="secondary"
+            [disabled]="list.isBusy(instance.id)"
+            (click)="list.control(instance.id, 'start')"
+            >{{ t().bot.lookNow }}</app-button
+          >
         }
         @if (instance.steam_state; as state) {
           @if (state.signed_in) {

@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.8.0" },
+  "info": { "title": "LootPanel", "version": "1.9.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -2195,7 +2195,6 @@
             ]
           },
           "daily_at": { "anyOf": [{ "type": "string", "example": "18:30" }, { "type": "null" }] },
-          "search_on_start": { "type": "boolean" },
           "steam_dlcs": { "type": "boolean" },
           "steam_search": { "type": "boolean" },
           "epic_android": { "type": "boolean" },
@@ -2212,7 +2211,6 @@
           "interval_hours",
           "login_minutes",
           "microsoft_dlcs",
-          "search_on_start",
           "steam_dlcs",
           "steam_search"
         ]
@@ -2286,6 +2284,9 @@
           },
           "drops_only": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
           "waits_for_drops": { "type": "boolean" },
+          "wakes_at": {
+            "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+          },
           "retry_at": {
             "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
           },
@@ -2361,7 +2362,8 @@
           "unlinked_games",
           "update_available",
           "user_id",
-          "waits_for_drops"
+          "waits_for_drops",
+          "wakes_at"
         ]
       },
       "InstanceStatus": {
@@ -2678,10 +2680,11 @@
           "title": { "type": "string" },
           "content": { "type": "string" },
           "price": { "type": "integer", "format": "int64" },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "refunded": { "type": "boolean" },
           "bought_at": { "type": "string", "format": "date-time" }
         },
-        "required": ["bought_at", "content", "id", "price", "refunded", "title"]
+        "required": ["bought_at", "content", "id", "price", "refunded", "title", "url"]
       },
       "OfferRequest": {
         "properties": {
@@ -2790,10 +2793,12 @@
       "MineFactors": {
         "properties": {
           "stars": { "type": "number", "format": "double" },
+          "mines": { "type": "number", "format": "double" },
+          "next_mine": { "type": "number", "format": "double" },
           "bots": { "type": "number", "format": "double" },
           "training": { "type": "number", "format": "double" }
         },
-        "required": ["bots", "stars", "training"]
+        "required": ["bots", "mines", "next_mine", "stars", "training"]
       },
       "MineFinds": {
         "properties": {
@@ -2857,6 +2862,7 @@
           "stars_earned": { "type": "integer", "format": "int32" },
           "stars_now": { "type": "integer", "format": "int32" },
           "exit_depth": { "type": "integer", "format": "int32" },
+          "crew": { "type": "integer", "format": "int32" },
           "stars_to_next_coin": { "type": "integer", "format": "int32" },
           "coins_after_move": { "type": "integer", "format": "int32" },
           "steam": { "$ref": "#/components/schemas/MineSteam" },
@@ -2894,6 +2900,7 @@
           "coins_wait_hours",
           "combo",
           "combo_hits",
+          "crew",
           "critical",
           "depth",
           "drop_in_seconds",
@@ -3093,8 +3100,8 @@
         "required": ["redirect", "url"]
       },
       "StoreLoginState": {
-        "properties": { "connected": { "type": "boolean" } },
-        "required": ["connected"]
+        "properties": { "connected": { "type": "boolean" }, "url": { "type": "string" } },
+        "required": ["connected", "url"]
       },
       "OpenLoginRequest": {
         "properties": { "store": { "$ref": "#/components/schemas/GameStore" } },

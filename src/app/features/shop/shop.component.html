@@ -98,7 +98,20 @@
             @for (item of purchases(); track item.id) {
               <li class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                 <div class="min-w-40 flex-1">
-                  <p class="font-medium break-words">{{ item.title }}</p>
+                  <p class="font-medium break-words">
+                    @if (item.url; as url) {
+                      <a
+                        class="hover:text-brand hover:underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [href]="url"
+                        >{{ item.title }}
+                        <app-icon class="inline-block align-[-0.15em]" name="external"
+                      /></a>
+                    } @else {
+                      {{ item.title }}
+                    }
+                  </p>
                   <p class="text-xs text-muted">
                     {{ formatDateTime(item.bought_at) }}
                     @if (item.refunded) {

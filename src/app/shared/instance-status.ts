@@ -25,16 +25,18 @@ const WAITING: StatusStyle = {
 
 export const displayedStatus = (bot: Instance): keyof typeof STATUS_STYLE => {
   if (bot.crashing) return 'crashing';
-  if (bot.waits_for_drops) return bot.points_settings ? 'offline' : 'waiting';
+  if (bot.waits_for_drops) {
+    return bot.points_settings ? 'offline' : bot.claim_settings ? 'sleeping' : 'waiting';
+  }
   if (bot.retry_at) return 'retrying';
   return bot.status === 'running' && needsAttention(bot) ? 'blocked' : bot.status;
 };
 
 /** Appearance of the statuses. Crashing replaces running for a bot that Docker starts again and
  * again, blocked for one that needs a login. Waiting and retrying replace stopped for one that starts
- * by itself: when there are drops, when somebody is live, or after an error. */
+ * by itself: when there are drops or games, when somebody is live, or after an error. */
 export const STATUS_STYLE: Record<
-  InstanceStatus | 'crashing' | 'blocked' | 'waiting' | 'offline' | 'retrying',
+  InstanceStatus | 'crashing' | 'blocked' | 'waiting' | 'sleeping' | 'offline' | 'retrying',
   StatusStyle
 > = {
   stopped: {
@@ -55,6 +57,7 @@ export const STATUS_STYLE: Record<
     transitional: false,
   },
   waiting: WAITING,
+  sleeping: WAITING,
   offline: WAITING,
   retrying: {
     badge: 'text-warn',

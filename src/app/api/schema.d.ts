@@ -1959,7 +1959,6 @@ export interface components {
     ClaimSettings: {
       interval_hours: number | null;
       daily_at: string | null;
-      search_on_start: boolean;
       steam_dlcs: boolean;
       steam_search: boolean;
       epic_android: boolean;
@@ -2016,6 +2015,7 @@ export interface components {
       kick_settings: components['schemas']['KickSettings'] | null;
       drops_only: boolean | null;
       waits_for_drops: boolean;
+      wakes_at: string | null;
       retry_at: string | null;
       points_settings: components['schemas']['PointsSettings'] | null;
       claim_settings: components['schemas']['ClaimSettings'] | null;
@@ -2182,6 +2182,7 @@ export interface components {
       content: string;
       /** Format: int64 */
       price: number;
+      url: string | null;
       refunded: boolean;
       /** Format: date-time */
       bought_at: string;
@@ -2262,6 +2263,10 @@ export interface components {
       /** Format: double */
       stars: number;
       /** Format: double */
+      mines: number;
+      /** Format: double */
+      next_mine: number;
+      /** Format: double */
       bots: number;
       /** Format: double */
       training: number;
@@ -2327,6 +2332,8 @@ export interface components {
       stars_now: number;
       /** Format: int32 */
       exit_depth: number;
+      /** Format: int32 */
+      crew: number;
       /** Format: int32 */
       stars_to_next_coin: number;
       /** Format: int32 */
@@ -2492,6 +2499,7 @@ export interface components {
     };
     StoreLoginState: {
       connected: boolean;
+      url: string;
     };
     OpenLoginRequest: {
       store: components['schemas']['GameStore'];

@@ -16,7 +16,7 @@ export const waitingStore = (instance: Instance): GameStore | undefined =>
   instance.store_logins.find(({ state }) => state === 'waiting')?.store;
 
 /** The Kick miner runs, but nobody has logged it in. */
-export const waitsForKick = ({ kick_login }: Instance): boolean => kick_login?.signed_in === false;
+const waitsForKick = ({ kick_login }: Instance): boolean => kick_login?.signed_in === false;
 
 /** The Steam bot runs, but nobody has logged it in. */
 export const waitsForSteam = ({ steam_state }: Instance): boolean =>

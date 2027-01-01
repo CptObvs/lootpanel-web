@@ -47,7 +47,7 @@ describe('StoreAccountLogin', () => {
     const { element, connected, wait } = await open('epic', null);
     const link = element.querySelector('a')!;
     link.addEventListener('click', (event) => event.preventDefault());
-    service.checkLogin.mockResolvedValue({ connected: false });
+    service.checkLogin.mockResolvedValue({ connected: false, url: 'https://store.test/next' });
     link.click();
     await wait(3_000);
     expect(service.checkLogin).toHaveBeenCalledWith('bot', 'epic');
@@ -57,7 +57,21 @@ describe('StoreAccountLogin', () => {
     await wait(3_000);
     expect(element.querySelector('[role=alert]')).toBeNull();
 
-    service.checkLogin.mockResolvedValue({ connected: true });
+    service.checkLogin.mockResolvedValue({ connected: true, url: '' });
+    await wait(3_000);
+    expect(connected).toHaveBeenCalledOnce();
+  });
+
+  it('shows the code for the Steam app, also after Steam has replaced it', async () => {
+    const { element, connected, wait } = await open('steam', null);
+    const code = () => element.querySelector('app-qr-code')!.innerHTML;
+    const first = code();
+    service.checkLogin.mockResolvedValue({ connected: false, url: 'https://s.team/q/1/2' });
+    await wait(3_000);
+    await wait();
+    expect(code()).not.toBe(first);
+    expect(element.querySelector('a')!.href).toBe('https://s.team/q/1/2');
+    service.checkLogin.mockResolvedValue({ connected: true, url: '' });
     await wait(3_000);
     expect(connected).toHaveBeenCalledOnce();
   });
@@ -67,7 +81,7 @@ describe('StoreAccountLogin', () => {
     const link = element.querySelector('a')!;
     link.addEventListener('click', (event) => event.preventDefault());
     service.checkLogin.mockRejectedValueOnce(new ApiError('Refused', 502));
-    service.checkLogin.mockResolvedValue({ connected: false });
+    service.checkLogin.mockResolvedValue({ connected: false, url: 'https://store.test/next' });
     link.click();
     await wait(3_000);
     await wait(9_000);

@@ -21,6 +21,7 @@ const CLOSE_DELAY_MS = 400;
     >
       <h2 id="confirm-title" class="panel-title break-words">{{ title() }}</h2>
       <p id="confirm-message" class="mt-1 break-words text-muted">{{ message() }}</p>
+      <ng-content />
       <div class="mt-5 flex justify-end gap-2">
         <app-button variant="secondary" (click)="dialog.close()">{{
           t().common.cancel

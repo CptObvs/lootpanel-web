@@ -6,6 +6,7 @@ import { burst } from '../../../shared/effects';
 import { t } from '../../../shared/i18n/i18n';
 import type { Mine, MinePerk } from '../../../shared/mine.service';
 import { ToastService } from '../../../shared/toast.service';
+import { formatChange, formatFactor } from '../../../shared/numbers';
 import { MineGame } from '../mine-game';
 import { PERK_AMOUNTS, PERK_SPRITES } from '../mine-look';
 
@@ -27,7 +28,7 @@ const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'moving', 'co
           } @else if (mine().stars_earned === 0) {
             {{ t().mine.firstStar }}
           } @else {
-            {{ t().mine.tooEarly }}
+            {{ t().mine.tooEarly(mine().exit_depth, growth()) }}
           }
         </p>
         <p class="text-xs text-muted">
@@ -126,12 +127,21 @@ const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'moving', 'co
     @if (isAsking()) {
       <app-confirm-dialog
         [title]="t().mine.moveOnTitle"
-        [message]="t().mine.moveOnText(mine().stars_now, gain())"
+        [message]="t().mine.moveOnText"
         [action]="t().mine.moveOn"
         variant="primary"
         (confirmed)="moveOn()"
         (close)="isAsking.set(false)"
-      />
+      >
+        <dl class="mt-4 divide-y divide-line border-y border-line text-sm">
+          @for (row of benefits(); track row[0]) {
+            <div class="flex justify-between gap-3 py-2">
+              <dt class="text-muted">{{ row[0] }}</dt>
+              <dd class="font-semibold text-good tabular-nums">{{ row[1] }}</dd>
+            </div>
+          }
+        </dl>
+      </app-confirm-dialog>
     }
   `,
 })
@@ -166,6 +176,23 @@ export class MineSkills {
   protected readonly gain = computed(
     () => this.mine().coins_after_move - this.mine().coins_per_hour,
   );
+
+  protected readonly growth = computed(() => {
+    const { mines, next_mine } = this.mine().factors;
+    return formatFactor(next_mine / mines);
+  });
+  /** What moving on brings. */
+  protected readonly benefits = computed(() => {
+    const texts = t().mine.benefits;
+    const { factors, stars_now, tool, crew } = this.mine();
+    return [
+      [texts.strength, `${formatFactor(factors.mines)} → ${formatFactor(factors.next_mine)}`],
+      [texts.stars, formatChange(stars_now)],
+      ...(this.gain() > 0 ? [[texts.coins, formatChange(this.gain())]] : []),
+      [texts.tool, t().mine.tools[tool]],
+      [texts.crew, texts.comeAlong(crew)],
+    ];
+  });
 
   protected steps({ level, levels }: MinePerk): boolean[] {
     return Array.from({ length: levels }, (_, step) => step < level);

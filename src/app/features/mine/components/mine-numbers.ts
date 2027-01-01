@@ -2,9 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { Ranking } from '../../../shared/components/ranking';
 import { t } from '../../../shared/i18n/i18n';
 import type { Mine } from '../../../shared/mine.service';
-import { formatChange, formatNumber, formatShort } from '../../../shared/numbers';
-
-const formatFactor = (value: number) => `×${formatNumber(Math.round(value * 100) / 100)}`;
+import { formatChange, formatFactor, formatNumber, formatShort } from '../../../shared/numbers';
 
 /** What makes the helpers fast, and everything that was ever dug up. */
 @Component({
@@ -70,6 +68,7 @@ export class MineNumbers {
           [texts.critical, texts.everyHit(formatShort(hit_power * critical), combo)],
           [texts.helpers, formatNumber(helpers.reduce((sum, { count }) => sum + count, 0))],
           [texts.byStars, formatFactor(factors.stars)],
+          [texts.byMines, formatFactor(factors.mines)],
           [texts.byBots, formatFactor(factors.bots)],
           [texts.byTraining, formatFactor(factors.training)],
         ],

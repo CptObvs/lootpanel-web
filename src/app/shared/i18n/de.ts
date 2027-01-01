@@ -114,6 +114,7 @@ export const de: Messages = {
     blocked: 'Wartet auf dich',
     retrying: 'Startet gleich neu',
     waiting: 'Wartet auf Drops',
+    sleeping: 'Wartet auf neue Spiele',
     offline: 'Wartet auf einen Stream',
   },
   bot: {
@@ -124,6 +125,8 @@ export const de: Messages = {
     unpin: 'Nicht mehr anpinnen',
     pinned: 'Angepinnt',
     tryNow: 'Jetzt versuchen',
+    wakesAt: (time) => `Nächste Suche: ${time}`,
+    lookNow: 'Jetzt nachsehen',
     turnOn: 'Einschalten',
     turnOff: 'Ausschalten',
     restart: 'Neu starten',
@@ -450,6 +453,7 @@ export const de: Messages = {
       confirm: (store) =>
         `Logge dich bei ${store} ein und bestätige. Wenn du hierher zurückkommst, ist dein Account verbunden.`,
       epic: 'Vielleicht nennt Epic dabei „Fortnite“ statt LootPanel. Das ist richtig so.',
+      steam: 'In der Steam-App unter Steam Guard scannen und bestätigen.',
       waiting: 'Wartet auf deine Bestätigung',
     },
   },
@@ -547,10 +551,6 @@ export const de: Messages = {
     every: (time) => `Alle ${time}`,
     dailyAt: 'Jeden Tag um',
     time: 'Uhrzeit',
-    search_on_start: {
-      label: 'Bei jedem Start suchen',
-      hint: 'Kann mehr Captchas auslösen.',
-    },
     loginMinutes: 'Auf Login warten, pro Store',
     minutes: (count) => `${count} Minuten`,
   },
@@ -968,6 +968,7 @@ export const de: Messages = {
       everyHit: (gold, hits) => `${gold}, jeder ${hits}. Schlag`,
       helpers: 'Helfer',
       byStars: 'Durch Sterne',
+      byMines: 'Durch neue Gruben',
       byBots: 'Durch Bots',
       byTraining: 'Durch Training',
       coins: 'Coins pro Stunde',
@@ -1036,7 +1037,8 @@ export const de: Messages = {
       count === 1
         ? `Dein laufender Bot macht die Helfer ${percent} % schneller.`
         : `Deine ${count} laufenden Bots machen die Helfer ${percent} % schneller.`,
-    tooEarly: 'Nach dem Schleimkönig kannst du weiterziehen und bekommst Sterne.',
+    tooEarly: (depth, factor) =>
+      `Ab Tiefe ${depth} kannst du weiterziehen. Danach ist alles ${factor} so stark.`,
     moreCoins: (coins) => `Und ${coins} ${coins === 1 ? 'Coin' : 'Coins'} mehr pro Stunde.`,
     nextCoin: (stars) =>
       `Noch ${stars === 1 ? '1 Stern' : `${stars} Sterne`}, dann gibt es 1 Coin mehr pro Stunde.`,
@@ -1046,8 +1048,15 @@ export const de: Messages = {
         ? 'Weiterziehen bringt 1 Stern. Je tiefer, desto mehr.'
         : `Weiterziehen bringt ${stars} Sterne. Je tiefer, desto mehr.`,
     moveOnTitle: 'In eine neue Grube ziehen?',
-    moveOnText: (stars, coins) =>
-      `Du bekommst ${stars === 1 ? '1 Stern' : `${stars} Sterne`}${coins > 0 ? ` und ab jetzt ${coins} ${coins === 1 ? 'Coin' : 'Coins'} mehr pro Stunde` : ''}. Du fängst neu an, ohne Gold, Werkzeug und Helfer. Sterne und alles, was du damit gekauft hast, bleiben.`,
+    moveOnText: 'Gold und die übrigen Helfer bleiben zurück. Dafür bekommst du für immer:',
+    benefits: {
+      strength: 'Kraft von Hand und Helfern',
+      stars: 'Sterne',
+      coins: 'Coins pro Stunde',
+      tool: 'Dein Werkzeug bleibt',
+      crew: 'Helfer',
+      comeAlong: (count) => (count === 1 ? '1 kommt mit' : `${count} kommen mit`),
+    },
     stars: (count) => (count === 1 ? '1 Stern übrig' : `${count} Sterne übrig`),
     level: (level, levels) => `Stufe ${level} von ${levels}`,
     perks: {
@@ -1063,9 +1072,9 @@ export const de: Messages = {
       },
       fury: { name: 'Wucht', text: 'Kritische Treffer zählen mehr.', value: (n) => `×${n}` },
       heirloom: {
-        name: 'Erbstück',
-        text: 'Damit fängst du in jeder neuen Grube an.',
-        value: (n) => ['Bloße Hände', 'Schaufel', 'Spitzhacke', 'Vorschlaghammer'][n],
+        name: 'Fallschirm',
+        text: 'So tief fängst du in jeder neuen Grube an.',
+        value: (n) => `Tiefe ${n}`,
       },
       training: { name: 'Training', text: 'Helfer arbeiten schneller.', value: (n) => `+${n} %` },
       night: {
@@ -1096,8 +1105,8 @@ export const de: Messages = {
       },
       crew: {
         name: 'Umzugstrupp',
-        text: 'Diese Helfer kommen in jede neue Grube mit.',
-        value: (n) => ['niemand', '10 Maulwürfe', '+ 10 Buddelbots', '+ 10 Fledermäuse'][n],
+        text: 'So viele von jeder Art Helfer kommen in die neue Grube mit.',
+        value: (n) => `${n} %`,
       },
       raise: {
         name: 'Zulage',

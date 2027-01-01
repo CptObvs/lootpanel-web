@@ -21,6 +21,7 @@ import { Button } from './button';
 import { Icon } from './icon';
 import { LoadingSpinner } from './loading-spinner';
 import { Modal } from './modal';
+import { QrCode } from './qr-code';
 
 const ASK_MS = 3_000;
 
@@ -30,7 +31,7 @@ const ASK_MS = 3_000;
  */
 @Component({
   selector: 'app-store-account-login',
-  imports: [Button, Icon, LoadingSpinner, Modal],
+  imports: [Button, Icon, LoadingSpinner, Modal, QrCode],
   template: `
     <dialog #dialog appModal aria-labelledby="store-login-title" (close)="close.emit()">
       <form
@@ -78,6 +79,27 @@ const ASK_MS = 3_000;
                 />
               </li>
             </ol>
+          } @else if (store() === 'steam') {
+            <div class="flex flex-wrap items-center gap-4">
+              <app-qr-code
+                class="size-32 shrink-0"
+                [value]="url() || target.url"
+                [label]="t().steam.qrCode"
+              />
+              <div class="min-w-0 flex-1 basis-40 space-y-3">
+                <p>{{ text().steam }}</p>
+                <a
+                  [href]="url() || target.url"
+                  target="_blank"
+                  rel="noopener"
+                  class="link hidden pointer-coarse:inline-block"
+                  >{{ t().steam.onThisPhone }}</a
+                >
+                <p class="flex items-center gap-2 text-sm text-muted" role="status">
+                  <app-loading-spinner />{{ text().waiting }}
+                </p>
+              </div>
+            </div>
           } @else {
             <div class="space-y-3">
               <p>
@@ -151,6 +173,8 @@ export class StoreAccountLogin {
   protected readonly isAccepted = signal(false);
   /** The user is at the store. */
   protected readonly isOpened = signal(false);
+  /** Steam replaces its code every few seconds. */
+  protected readonly url = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -161,6 +185,7 @@ export class StoreAccountLogin {
   protected accept(isAccepted: boolean): void {
     this.isAccepted.set(isAccepted);
     this.isOpened.set(false);
+    this.url.set('');
     this.error.set('');
   }
 
@@ -176,12 +201,13 @@ export class StoreAccountLogin {
     // Not only after a click: the link may also be opened with the middle button or a menu.
     if (this.target()?.redirect !== null) return;
     trackLoading(this.busy, this.stores.checkLogin(this.instanceId(), this.store())).then(
-      ({ connected }) => connected && this.finish(),
+      ({ connected, url }) => (connected ? this.finish() : this.url.set(url)),
       (error: Error) => {
         // Without a connection the login goes on.
         if (!(error instanceof ApiError)) return;
         this.error.set(error.message);
         this.isOpened.set(false);
+        this.url.set('');
         this.login.reload();
       },
     );
