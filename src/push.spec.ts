@@ -84,7 +84,14 @@ describe('push.js', () => {
     server = release('BBBBBBBB');
     expect(await (await get('/bots', 'navigate'))!.text()).toContain('main-BBBBBBBB.js');
     expect([...cache.keys()].sort()).toEqual(
-      ['/bots', '/chunk-BBBBBBBB.js', '/logo.svg', '/main-BBBBBBBB.js', '/theme.js'].sort(),
+      [
+        '/bots',
+        '/chunk-BBBBBBBB.js',
+        '/logo.svg',
+        '/main-BBBBBBBB.js',
+        ...[1, 2, 3, 4, 5, 6].map((world) => `/mine/world-${world}.svg`),
+        '/theme.js',
+      ].sort(),
     );
   });
 
