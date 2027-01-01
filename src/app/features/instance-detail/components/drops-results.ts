@@ -61,19 +61,28 @@ const INITIAL_COUNT = 10;
             <tr>
               <th scope="col" appSort="reward" [sort]="sort" text>{{ t().drops.reward }}</th>
               <th scope="col" appSort="game" [sort]="sort" text>{{ t().drops.game }}</th>
-              <th scope="col" appSort="campaign" [sort]="sort" text>{{ t().drops.campaign }}</th>
               <th scope="col" class="number" appSort="date" [sort]="sort">{{ t().drops.date }}</th>
             </tr>
           </thead>
           <tbody>
             @for (drop of visible(); track $index) {
-              <tr>
-                <td class="font-medium">{{ drop.reward }}</td>
-                <td [attr.data-label]="t().drops.game">{{ drop.game || '-' }}</td>
-                <td class="text-muted" [attr.data-label]="t().drops.campaign">
-                  {{ drop.campaign || '-' }}
+              <tr class="max-md:relative max-md:[&>td]:pl-14">
+                <td>
+                  <span class="flex items-center gap-3">
+                    <app-sprite
+                      class="size-8 shrink-0 max-md:absolute max-md:top-3 max-md:left-4"
+                      name="parachute"
+                    />
+                    <span class="min-w-0">
+                      <span class="block font-medium">{{ drop.reward }}</span>
+                      <span class="block text-xs text-muted">{{ drop.campaign }}</span>
+                    </span>
+                  </span>
                 </td>
-                <td class="number whitespace-nowrap" [attr.data-label]="t().drops.date">
+                <td>{{ drop.game }}</td>
+                <td
+                  class="number whitespace-nowrap text-muted max-md:absolute! max-md:top-2 max-md:right-0"
+                >
                   {{ formatDate(drop.claimed_at) }}
                 </td>
               </tr>
@@ -109,7 +118,6 @@ export class DropsResults {
   protected readonly sort = new TableSort<ReturnType<typeof this.all>[number]>({
     reward: ({ reward }) => reward,
     game: ({ game }) => game || null,
-    campaign: ({ campaign }) => campaign || null,
     date: ({ claimed_at }) => timeOf(claimed_at),
   });
   protected readonly visible = computed(() => {

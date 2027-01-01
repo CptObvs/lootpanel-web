@@ -3,7 +3,13 @@ import { achievementsOf } from './achievements';
 
 describe('achievementsOf', () => {
   it('finds the reached tier and the next goal', () => {
-    const loot = { games: 10, drops: 0, points: 2_500_000, xp: 0 };
+    const loot = {
+      games: 10,
+      drops: 0,
+      points: 2_500_000,
+      xp: 0,
+      xp_parts: { games: 0, drops: 0, points: 0, visiting: 0 },
+    };
     const achievements = achievementsOf({
       user_id: '1',
       username: 'mira',

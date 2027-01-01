@@ -67,6 +67,16 @@
 				}
 				file_server
 			}
+			# What search engines ask for first. It names the landing page.
+			@forRobots `"{$PUBLIC_URL}" != "" && path("/robots.txt", "/sitemap.xml")`
+			handle @forRobots {
+				rewrite * /landing{path}
+				templates {
+					mime text/plain text/xml application/xml
+					between [[ ]]
+				}
+				file_server
+			}
 			# Pages of the operator, see docs/installation.md of the backend.
 			@legal `"{$PUBLIC_URL}" != "" && path("/legal/*")`
 			handle @legal {

@@ -122,12 +122,16 @@
 >
   @for (toast of toast.toasts(); track toast.id) {
     <p class="panel flex items-start gap-2 px-3 py-2 text-sm shadow-lg" role="status">
-      <app-icon
-        class="mt-0.5"
-        [class]="toast.variant === 'success' ? 'text-good' : 'text-bad'"
-        [name]="toast.variant === 'success' ? 'check' : 'alert'"
-      />
-      <span class="min-w-0 break-words">{{ toast.message }}</span>
+      @if (toast.reaction; as reaction) {
+        <app-sprite class="cheer -my-1 size-8 shrink-0" [name]="reaction" />
+      } @else {
+        <app-icon
+          class="mt-0.5"
+          [class]="toast.variant === 'success' ? 'text-good' : 'text-bad'"
+          [name]="toast.variant === 'success' ? 'check' : 'alert'"
+        />
+      }
+      <span class="min-w-0 self-center break-words">{{ toast.message }}</span>
       @if (toast.undo; as undo) {
         <button
           type="button"

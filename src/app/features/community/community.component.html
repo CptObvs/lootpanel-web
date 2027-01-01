@@ -49,6 +49,19 @@
             }
           </div>
         </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 text-xs text-muted">
+          @if (goal(); as next) {
+            <span class="mr-auto text-sm text-ink">{{
+              t().community.nextRank(formatNumber(next.xp), next.rank)
+            }}</span>
+          }
+          @for (part of parts; track part[0]) {
+            <span class="flex items-center gap-1.5" [class]="part[1]"
+              ><i class="size-2.5 rounded-sm bg-(--tint)"></i
+              >{{ t().community.xpParts[part[0]] }}</span
+            >
+          }
+        </div>
         <div class="overflow-x-auto">
           <table class="data-table">
             <thead>
@@ -99,7 +112,19 @@
                     </button>
                   </td>
                   <td class="number font-semibold" data-label="XP">
-                    {{ formatNumber(row.values.xp) }}
+                    <span class="block">{{ formatNumber(row.values.xp) }}</span>
+                    <span class="ml-auto flex h-2 w-24 gap-px lg:w-36" aria-hidden="true">
+                      @for (part of parts; track part[0]) {
+                        <i
+                          class="bg-(--tint) first:rounded-l-sm last:rounded-r-sm"
+                          [class]="part[1]"
+                          [style.width.%]="(row.parts[part[0]] / most()) * 100"
+                          [title]="
+                            t().community.xpParts[part[0]] + ': ' + formatNumber(row.parts[part[0]])
+                          "
+                        ></i>
+                      }
+                    </span>
                   </td>
                   @for (name of values; track name) {
                     <td class="number text-muted" [attr.data-label]="t().community.values[name]">

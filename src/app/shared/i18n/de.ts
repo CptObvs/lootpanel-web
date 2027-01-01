@@ -187,7 +187,7 @@ export const de: Messages = {
     whomToWatch: 'Welche Streamer?',
     streamersHint: 'Namen oder Links, die wichtigsten zuerst.',
     nameOrLink: 'Name oder Link',
-    twoAtOnce: 'Twitch zählt nur zwei Streams gleichzeitig.',
+    twoAtOnce: 'Twitch zählt nur zwei Streams gleichzeitig, Drops nur bei einem davon.',
     priority: 'Priorität',
     priorities: {
       list_order: 'Von oben nach unten',
@@ -204,6 +204,32 @@ export const de: Messages = {
     filterStatus: 'Status',
     states: { all: 'Alle', on: 'An', off: 'Aus', attention: 'Braucht dich' },
     noMatch: 'Kein Bot passt dazu.',
+  },
+  online: {
+    title: 'Gerade online',
+    greet: (name) => `Grüß ${name}`,
+    from: {
+      heart: (name) => `${name} freut sich für dich`,
+      crown: (name) => `${name} sagt: stark!`,
+      ghost: (name) => `${name} spukt bei dir herum`,
+    },
+  },
+  now: {
+    title: 'Schaut gerade',
+    streams: (count, all) => `${count} von ${all} Streams`,
+    oneForDrops: 'Twitch zählt Drops immer nur bei einem Stream.',
+    free: 'Frei. Sonst ist niemand live.',
+    viewers: (count) => `${count} Zuschauer`,
+    channel: 'Kanal',
+    automatic: 'Automatisch',
+    next: (reward) => `Nächster Drop: ${reward}`,
+    allClaimed: 'Alle Drops geholt',
+    left: (duration) => `Noch ${duration}.`,
+    ends: (duration) => `endet in ${duration}`,
+    count: (claimed, all) => `${claimed} von ${all}`,
+    minutes: (minutes, required) => `${minutes} von ${required} min`,
+    shared:
+      'Ein weiterer Twitch-Bot von dir läuft. Beim selben Account teilen sie sich diese Streams, Drops können dann länger dauern.',
   },
   storeLogin: {
     title: 'Bei den Stores einloggen',
@@ -510,6 +536,10 @@ export const de: Messages = {
     live_only: {
       label: 'Nur laufen, wenn jemand live ist',
       hint: 'Startet, sobald einer der Streamer live geht. Bringt doppelt so viele LootPanel-Coins.',
+    },
+    lightweight: {
+      label: 'Arbeitsspeicher sparen (Beta)',
+      hint: 'Nutzt einen viel kleineren Miner. Er kann nicht wetten, Chats beitreten oder Community-Ziele unterstützen.',
     },
     subscribed_first: {
       label: 'Abos zuerst',
@@ -955,6 +985,10 @@ export const de: Messages = {
       text: (coins) =>
         `Hier graben alle zusammen. Alles, was du zerlegst, bringt 1 m. Ist die Ebene geschafft, bekommen alle, die geholfen haben, ${coins} Coins und 1 Stern.`,
       helpers: 'Wer hier geholfen hat',
+      together: (others, times) =>
+        `${others === 1 ? '1 anderer gräbt' : `${others} andere graben`} gerade mit: Alles zählt ×${times}`,
+      alone: (times) => `Grabt ihr gleichzeitig, zählt alles ×${times}.`,
+      somebody: 'Jemand',
       speedUp: 'Mit Coins helfen (1 Coin = 1 m)',
       finished: (layers, coins) =>
         `${layers === 1 ? 'Eine gemeinsame Ebene ist' : `${layers} gemeinsame Ebenen sind`} geschafft: ${coins} Coins und ${layers === 1 ? '1 Stern' : `${layers} Sterne`} für dich.`,
@@ -962,20 +996,18 @@ export const de: Messages = {
     numbers: {
       whoDigs: 'Wer das Gold holt',
       perSecond: 'Pro Sekunde',
-      now: 'Aktuell',
+      now: 'So stark bist du',
       hit: 'Gold pro Schlag',
-      critical: 'Kritischer Treffer',
-      everyHit: (gold, hits) => `${gold}, jeder ${hits}. Schlag`,
-      helpers: 'Helfer',
-      byStars: 'Durch Sterne',
-      byMines: 'Durch neue Gruben',
-      byBots: 'Durch Bots',
-      byTraining: 'Durch Training',
+      everyHit: (hits) => `Jeder ${hits}. Schlag`,
+      stars: 'Sterne',
+      newMines: 'Neue Gruben',
+      bots: 'Laufende Bots',
+      training: 'Training',
+      team: 'Volles Team',
       coins: 'Coins pro Stunde',
       always: 'Immer',
-      byRaise: 'Durch Zulage',
-      waits: 'Warten auf dich',
-      hours: (hours) => `${hours} Stunden`,
+      raise: 'Zulage',
+      waits: (hours) => `Sammeln sich bis zu ${hours} Stunden an`,
       found: 'Heute aus Drops und Bossen',
       of: (count, limit) => `${count} von ${limit}`,
       ever: 'Insgesamt',
@@ -994,7 +1026,13 @@ export const de: Messages = {
     steamHint: (hits) =>
       `${hits} Schläge lang packen alle Helfer mit an. Besiegte Bosse laden sofort nach.`,
     steamLeft: (hits) => `Noch ${hits}`,
-    perSecond: (gold) => `${gold} Gold pro Sekunde`,
+    perSecond: (gold) => `${gold}/s`,
+    bestBuy: 'Tipp',
+    bestHint: 'Bringt gerade am meisten für dein Gold.',
+    gainHint: 'So viel schneller wird dein Team.',
+    here: 'Du bist hier',
+    depthOf: (depth, exit) => `Tiefe ${depth} von ${exit}`,
+    starsOf: (stars, all) => `${stars} von ${all} Sternen`,
     perHit: (gold) => `Jetzt ${gold} Gold pro Schlag`,
     combo: (hits, times) => `Jeder ${hits}. Schlag zählt ${times}-fach`,
     goldHint: 'Gold gibt es nur in Goldrausch. Damit kaufst du Werkzeug und Helfer.',
@@ -1031,17 +1069,33 @@ export const de: Messages = {
     amount: 'Wie viele auf einmal',
     buy: (name) => `${name} kaufen`,
     hire: (name, count) => `${count} × ${name} anheuern für`,
-    milestone: (count) => `Noch ${count} bis Tempo ×2`,
+    twiceAt: (count) => `×2 ab ${count}`,
+    milestone: (count) => `Ab ${count} arbeiten sie doppelt so schnell`,
     unknown: (name) => `Erst anheuern: ${name}`,
+    team: (count) => `${count} von jeder Art: alle Helfer ×1,5`,
+    talentsTitle: 'Talente',
+    talents: {
+      mole: { name: 'Feine Nase', text: (n) => `+${n} % Gold in allem, was du zerlegst` },
+      robot: {
+        name: 'Gutes Timing',
+        text: (n) => `Kritische Treffer kommen ${n === 1 ? '1 Schlag' : `${n} Schläge`} früher`,
+      },
+      bat: { name: 'Nachtfang', text: (n) => `+${n} % Gold in Drops` },
+      cart: { name: 'Freie Plätze', text: (n) => `+${n} % der Helfer ziehen mit um` },
+      golem: { name: 'Bossbrecher', text: (n) => `+${n} % Gold von Bossen` },
+      dragon: {
+        name: 'Feueratem',
+        text: (n) => `Volldampf: +${n} ${n === 1 ? 'Sekunde' : 'Sekunden'} Arbeit pro Schlag`,
+      },
+      ufo: { name: 'Traktorstrahl', text: (n) => `Jeder Schlag: +${n} % vom Gold der Helfer` },
+    },
     bots: (count, percent) =>
       count === 1
         ? `Dein laufender Bot macht die Helfer ${percent} % schneller.`
         : `Deine ${count} laufenden Bots machen die Helfer ${percent} % schneller.`,
-    tooEarly: (depth, factor) =>
-      `Ab Tiefe ${depth} kannst du weiterziehen. Danach ist alles ${factor} so stark.`,
+    tooEarly: (factor) => `Weiterziehen (alles ${factor})`,
     moreCoins: (coins) => `Und ${coins} ${coins === 1 ? 'Coin' : 'Coins'} mehr pro Stunde.`,
-    nextCoin: (stars) =>
-      `Noch ${stars === 1 ? '1 Stern' : `${stars} Sterne`}, dann gibt es 1 Coin mehr pro Stunde.`,
+    nextCoin: '1 Coin mehr pro Stunde',
     moveOn: 'Weiterziehen',
     moveOnHint: (stars) =>
       stars === 1
@@ -1439,7 +1493,7 @@ export const de: Messages = {
     xpTitle: 'So bekommst du XP',
     xpWays: [
       { name: 'Abgeholtes Spiel', xp: '40', limit: 'bis zu 3 am Tag' },
-      { name: 'Drop', xp: '25', limit: 'bis zu 2 am Tag' },
+      { name: 'Drop', xp: '25', limit: 'die ersten 2 am Tag, danach je 5' },
       { name: 'Tägliche Truhe', xp: '10–50', limit: 'mit Glück 150' },
       { name: '100 Kanalpunkte', xp: '1', limit: 'bis zu 30 am Tag' },
       { name: '5 Minuten LootPanel offen', xp: '2', limit: 'bis zu 10 am Tag' },
@@ -1454,6 +1508,13 @@ export const de: Messages = {
     period: 'Zeitraum',
     periods: { last_thirty_days: '30 Tage', total: 'Gesamt' },
     rank: 'Platz',
+    nextRank: (xp, rank) => `Noch ${xp} XP bis Platz ${rank}`,
+    xpParts: {
+      games: 'Spiele',
+      drops: 'Drops',
+      points: 'Kanalpunkte',
+      visiting: 'Truhe und Besuche',
+    },
     you: 'Du',
     empty: 'Noch nichts gesammelt.',
     latest: 'Frisch abgeholt',
@@ -1485,6 +1546,9 @@ export const de: Messages = {
     copy: 'Kopieren hat nicht geklappt.',
   },
   server: {
+    'This user is not online any more': 'Dieser Nutzer ist nicht mehr online',
+    'The server has no memory left for another bot. Try again later.':
+      'Der Server hat gerade keinen Arbeitsspeicher für einen weiteren Bot frei. Versuch es später noch einmal.',
     'Too many reactions. Wait a moment.': 'Zu viele Reaktionen. Warte einen Moment.',
     'There is no full steam yet': 'Volldampf ist noch nicht wieder bereit.',
     'Twitch did not answer. Please try again later.':

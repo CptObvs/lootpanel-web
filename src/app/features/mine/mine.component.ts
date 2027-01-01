@@ -61,6 +61,15 @@ const VIEWS = ['skills', 'journey', 'together', 'numbers'] as const;
                     (click)="view.set(option)"
                   >
                     {{ t().mine.views[option] }}
+                    @if (option === 'together' && mine.shared.others > 0) {
+                      <i
+                        class="ml-1 inline-block size-2 rounded-full bg-good"
+                        aria-hidden="true"
+                      ></i>
+                      <span class="sr-only">{{
+                        t().mine.shared.together(mine.shared.others, mine.shared.together)
+                      }}</span>
+                    }
                   </button>
                 }
               </div>

@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { botTypeInfo, type Instance, instanceName } from '../miner-types';
 import { isActive } from '../attention';
+import { BotNow } from './bot-now';
 import { BotSlot } from './bot-slot';
 import { DropsSummary } from './drops-summary';
 import { GamesSummary } from './games-summary';
@@ -19,6 +20,7 @@ import { TimeLeft } from './time-left';
 @Component({
   selector: 'app-instance-row',
   imports: [
+    BotNow,
     BotSlot,
     DropsSummary,
     GamesSummary,
@@ -74,6 +76,9 @@ import { TimeLeft } from './time-left';
           <app-games-summary size="row" [instance]="instance()" />
         } @else if (info().hasSteamCards) {
           <app-steam-summary size="row" [instance]="instance()" />
+        }
+        @if (instance().status === 'running' && info().platform === 'twitch') {
+          <app-bot-now class="mt-1" [instance]="instance()" />
         }
       </div>
       <app-power-switch class="relative" [instance]="instance()" />

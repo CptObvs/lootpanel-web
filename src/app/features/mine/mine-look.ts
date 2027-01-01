@@ -1,4 +1,10 @@
-import type { MineHelperName, MinePerk, MineReward, MineTool } from '../../shared/mine.service';
+import type {
+  MineHelper,
+  MineHelperName,
+  MinePerk,
+  MineReward,
+  MineTool,
+} from '../../shared/mine.service';
 import { t, type Messages } from '../../shared/i18n/i18n';
 import { formatNumber } from '../../shared/numbers';
 import type { SpriteName } from '../../shared/sprites';
@@ -75,6 +81,25 @@ export function nameAt(depth: number): string {
   return target ? t().mine.targets[target.sprite] : t().mine.worlds[worldAt(depth).index].boss;
 }
 
+/** The hired ones, those between them, and the next one. The others are a surprise. */
+export function visibleHelpers(helpers: MineHelper[]): MineHelper[] {
+  // Some kinds may be missing in between, because not all of them come along to a new mine.
+  const last = helpers.map(({ count }) => count > 0).lastIndexOf(true);
+  return helpers.slice(0, last + 2);
+}
+
+/** How many levels a talent has, and what each of them brings, as in the API. The texts say of what. */
+export const TALENT_LEVELS = 5;
+export const TALENT_AMOUNTS: Record<MineHelperName, number> = {
+  mole: 10,
+  robot: 1,
+  bat: 30,
+  cart: 2,
+  golem: 50,
+  dragon: 1,
+  ufo: 1,
+};
+
 /** Where a helper works: from the left and from the floor, in percent of the picture. */
 export const PLACES: Record<MineHelperName, { left: number; bottom: number }> = {
   mole: { left: 19, bottom: 4 },
@@ -87,52 +112,147 @@ export const PLACES: Record<MineHelperName, { left: number; bottom: number }> = 
 };
 
 interface Move {
+  /** How often, in milliseconds. */
+  every: number;
+  /** How long it takes, in milliseconds. */
+  takes: number;
+  /** When it hits, as a part of that time. */
+  hits: number;
+  /** The ground shakes. */
+  isHeavy?: boolean;
   /** From its place to the middle, which is x and y pixels away. */
   steps: (x: number, y: number) => Keyframe[];
   /** Colour of what flies over to the middle. */
   shoots?: string;
 }
 
-/** Runs up to the middle, hits it and goes back. */
-const lunge = (part: number, turn: number) => (x: number) => [
-  { transform: `translateX(${-Math.sign(x) * 6}px)`, offset: 0.2 },
-  { transform: `translateX(${x * part}px) rotate(${Math.sign(x) * turn}deg)`, offset: 0.45 },
-  {},
-];
-
-/** How each helper works, so that everybody sees that it does. */
+/** How each helper works, so that everybody sees what it does. */
 export const MOVES: Record<MineHelperName, Move> = {
+  // Digs a tunnel, comes up right at the thing and goes back the same way.
   mole: {
-    steps: () => [
-      { transform: 'translateY(45%) scale(1.1, 0.6)', offset: 0.3 },
-      { transform: 'translateY(-35%) scale(0.9, 1.1)', offset: 0.5 },
+    every: 2_300,
+    takes: 1_300,
+    hits: 0.45,
+    steps: (x) => [
+      { transform: 'translateY(80%) scale(1, 0.3)', opacity: 1, offset: 0.16 },
+      { transform: 'translateY(80%) scale(1, 0.3)', opacity: 0, offset: 0.17 },
+      { transform: `translate(${x * 0.55}px, 80%) scale(1, 0.3)`, opacity: 0, offset: 0.34 },
+      { transform: `translate(${x * 0.55}px, 80%) scale(1, 0.3)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${x * 0.55}px, -45%) scale(0.9, 1.15)`, offset: 0.48 },
+      { transform: `translate(${x * 0.55}px, 0)`, offset: 0.6 },
+      { transform: `translate(${x * 0.55}px, 80%) scale(1, 0.3)`, opacity: 1, offset: 0.74 },
+      { transform: 'translateY(80%) scale(1, 0.3)', opacity: 0, offset: 0.75 },
+      { transform: 'translateY(80%) scale(1, 0.3)', opacity: 1, offset: 0.88 },
       {},
     ],
     shoots: '#b8693b',
   },
-  robot: { steps: lunge(0.3, 14) },
+  // Walks up and hits three times.
+  robot: {
+    every: 1_700,
+    takes: 1_000,
+    hits: 0.4,
+    steps: (x) => {
+      const at = `translateX(${x * 0.35}px)`;
+      const turn = Math.sign(x) * 20;
+      return [
+        { transform: at, offset: 0.25 },
+        { transform: `${at} rotate(${turn}deg)`, offset: 0.38 },
+        { transform: `${at} rotate(${-turn / 2}deg)`, offset: 0.47 },
+        { transform: `${at} rotate(${turn}deg)`, offset: 0.56 },
+        { transform: `${at} rotate(${-turn / 2}deg)`, offset: 0.65 },
+        { transform: `${at} rotate(${turn}deg)`, offset: 0.74 },
+        {},
+      ];
+    },
+  },
+  // Swoops over the thing and flies back in a circle.
   bat: {
+    every: 1_900,
+    takes: 1_200,
+    hits: 0.4,
     steps: (x, y) => [
-      { transform: `translate(${x * 0.2}px, -14px)`, offset: 0.2 },
-      { transform: `translate(${x * 0.6}px, ${y * 0.6}px)`, offset: 0.5 },
+      { transform: `translate(${x * 0.3}px, -22px) rotate(-10deg)`, offset: 0.18 },
+      { transform: `translate(${x * 0.95}px, ${y * 0.7}px) rotate(18deg)`, offset: 0.42 },
+      { transform: `translate(${x * 1.5}px, ${y * 0.1}px) rotate(-14deg)`, offset: 0.62 },
+      { transform: `translate(${x * 0.8}px, -30px)`, offset: 0.82 },
       {},
     ],
   },
-  cart: { steps: lunge(0.45, 0) },
+  // Rolls up, is loaded, brings the gold out of the picture and comes back empty.
+  cart: {
+    every: 3_200,
+    takes: 1_900,
+    hits: 0.24,
+    steps: (x) => [
+      { transform: `translateX(${x * 0.5}px)`, offset: 0.22 },
+      { transform: `translateX(${x * 0.5}px) rotate(-7deg)`, offset: 0.3 },
+      { transform: `translateX(${x * 0.5}px) rotate(4deg)`, offset: 0.38 },
+      { transform: `translateX(${x * 0.5}px)`, offset: 0.46 },
+      { transform: `translateX(${-x * 0.6}px)`, offset: 0.76 },
+      { transform: `translateX(${-x * 0.6}px)`, offset: 0.86 },
+      {},
+    ],
+  },
+  // Jumps and lands so hard that the mine shakes.
   golem: {
-    steps: () => [
-      { transform: 'translateY(-55%)', offset: 0.3 },
-      { transform: 'scale(1.25, 0.7)', offset: 0.45 },
+    every: 2_900,
+    takes: 1_100,
+    hits: 0.52,
+    isHeavy: true,
+    steps: (x) => [
+      { transform: 'scale(1.15, 0.8)', offset: 0.16 },
+      { transform: `translate(${x * 0.25}px, -95%) scale(0.92, 1.12)`, offset: 0.38 },
+      { transform: `translate(${x * 0.35}px, 0) scale(1.3, 0.65)`, offset: 0.52 },
+      { transform: `translate(${x * 0.35}px, 0)`, offset: 0.66 },
       {},
     ],
     shoots: '#a39bc0',
   },
-  dragon: { steps: lunge(0.12, -12), shoots: '#ff7a7a' },
+  // Takes a breath, then there is fire.
+  dragon: {
+    every: 2_600,
+    takes: 1_200,
+    hits: 0.4,
+    steps: (x) => [
+      { transform: `translate(${-x * 0.08}px, -14px) scale(1.08)`, offset: 0.24 },
+      { transform: `translate(${x * 0.14}px, 4px) rotate(${-Math.sign(x) * 14}deg)`, offset: 0.4 },
+      { transform: `translate(${x * 0.1}px, 0) rotate(${-Math.sign(x) * 8}deg)`, offset: 0.55 },
+      { transform: `translate(${x * 0.14}px, 4px) rotate(${-Math.sign(x) * 14}deg)`, offset: 0.7 },
+      {},
+    ],
+    shoots: '#ff7a7a',
+  },
+  // Stops above the thing and pulls the gold out with its beam.
   ufo: {
-    steps: (x) => [{ transform: `translateX(${x * 0.6}px)`, offset: 0.35 }, {}],
-    shoots: '#5fd6a0',
+    every: 3_500,
+    takes: 1_900,
+    hits: 0.4,
+    steps: (x) => [
+      { transform: `translate(${x}px, -4px) rotate(${Math.sign(x) * 8}deg)`, offset: 0.24 },
+      { transform: `translate(${x}px, 0)`, offset: 0.32 },
+      { transform: `translate(${x}px, 0)`, offset: 0.7 },
+      { transform: `translate(${x * 0.5}px, -10px) rotate(${-Math.sign(x) * 8}deg)`, offset: 0.85 },
+      {},
+    ],
   },
 };
+
+/** At how many of a kind they get twice as fast, as in the API. */
+const SPEED_UPS = [10, 25, 50, 100, 150, 200];
+
+/** How far it is from the last of these steps to the next one, from 0 to 1. */
+export function shareOfMilestone(count: number, next: number): number {
+  const last = SPEED_UPS[SPEED_UPS.indexOf(next) - 1] ?? 0;
+  return (count - last) / (next - last);
+}
+
+/** Which of them brings the most for its gold. */
+export const bestBuy = (helpers: MineHelper[]): MineHelperName | undefined =>
+  [...helpers].sort((a, b) => b.gain / b.price - a.gain / a.price)[0]?.helper;
+
+/** The picture of a world, drawn on 160 x 90 pixels. */
+export const sceneOf = (world: number): string => `/mine/world-${world + 1}.svg`;
 
 /** More of them stand there from these numbers on, when they also get twice as fast. */
 const MILESTONES = [1, 10, 25, 50, 100];

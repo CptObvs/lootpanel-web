@@ -3,7 +3,12 @@
 const CACHE = 'app';
 /** Any page of the app. Not "/", because that can be the landing page. */
 const APP_PAGE = '/bots';
-const FILES_WITHOUT_HASH = ['/theme.js', '/logo.svg'];
+const WORLDS = [1, 2, 3, 4, 5, 6];
+const FILES_WITHOUT_HASH = [
+  '/theme.js',
+  '/logo.svg',
+  ...WORLDS.map((world) => `/mine/world-${world}.svg`),
+];
 /** As the build names them, in the page and in the files that load others. */
 const FILE_NAME = /(?:main|chunk|styles)-[\w-]{8}\.(?:js|css)|media\/[\w-]+\.woff2/g;
 /** After this time the kept app is better than waiting. */

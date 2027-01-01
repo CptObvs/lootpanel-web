@@ -19,6 +19,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import {
   CasinoService,
   type Reaction,
+  REACTIONS,
   type RouletteReaction,
   type RouletteBet,
   type RouletteField,
@@ -46,7 +47,6 @@ import { WinBanner } from './win-banner';
 /** How long the table shows what has won. */
 const LANDED_MS = 4_000;
 
-const REACTIONS: Reaction[] = ['heart', 'crown', 'ghost'];
 const MAX_REACTIONS = 5;
 /** As in casino.css. */
 const REACTION_MS = 1_500;

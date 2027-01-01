@@ -45,6 +45,10 @@ export const pointsByDay = (points: Points | undefined): Bar[] =>
 export const injectDrops = (id: Signal<string>) =>
   injectResults(id, (service, bot) => once(`drops ${bot}`, () => service.drops(bot)));
 
+/** What a Twitch bot watches right now. */
+export const injectTwitchNow = (id: Signal<string>) =>
+  injectResults(id, (service, bot) => service.twitchNow(bot));
+
 /** Games that have drops on Kick now. */
 export const injectKickGames = (id: Signal<string>) =>
   injectResults(id, (service, bot) => service.kickGames(bot));

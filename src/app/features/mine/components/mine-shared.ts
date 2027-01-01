@@ -34,6 +34,28 @@ const AMOUNTS = [10, 50, 100];
         </div>
       </div>
       <p class="text-sm text-muted">{{ t().mine.shared.text(shaft.coins) }}</p>
+      <div class="min-h-6 text-sm" role="status">
+        @if (shaft.others > 0) {
+          <p class="flex items-center gap-2 font-semibold">
+            <i class="size-2 shrink-0 rounded-full bg-good" aria-hidden="true"></i>
+            {{ t().mine.shared.together(shaft.others, shaft.together) }}
+          </p>
+        } @else {
+          <p class="text-muted">{{ t().mine.shared.alone(shaft.together) }}</p>
+        }
+      </div>
+      @if (game.news().length > 0) {
+        <ul class="space-y-1 text-sm" aria-hidden="true">
+          @for (item of game.news(); track item) {
+            <li class="dug flex items-baseline gap-2">
+              <span class="min-w-0 truncate">{{ item.username ?? t().mine.shared.somebody }}</span>
+              <span class="shrink-0 font-semibold text-brand tabular-nums"
+                >+{{ formatNumber(item.dug) }} m</span
+              >
+            </li>
+          }
+        </ul>
+      }
       <div
         class="flex flex-wrap items-center gap-2"
         role="group"

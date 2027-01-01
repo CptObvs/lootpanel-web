@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { InstancesService, type ServerUpdate } from '../../shared/instances.service';
 import { type Mine, MineService } from '../../shared/mine.service';
 import { connectionFound, connectionLost } from '../../api/connection';
 import { MineGame } from './mine-game';
@@ -28,8 +30,10 @@ const mine = (values: Partial<Mine> = {}) =>
 describe('MineGame', () => {
   let answers: ((mine: Mine | Promise<Mine>) => void)[];
   let sent: number[];
+  let events: Subject<ServerUpdate>;
 
   const configure = () => {
+    events = new Subject();
     const answer = () => new Promise<Mine>((resolve) => answers.push((answer) => resolve(answer)));
     const api = {
       dig: (hits: number) => {
@@ -42,6 +46,7 @@ describe('MineGame', () => {
       providers: [
         MineGame,
         { provide: MineService, useValue: api },
+        { provide: InstancesService, useValue: { events$: events } },
         { provide: AuthService, useValue: { currentUser: () => ({ id: 'u1' }) } },
       ],
     });
@@ -70,6 +75,20 @@ describe('MineGame', () => {
     await reply(values);
     return game;
   };
+
+  it('follows what others dig in the shared shaft', async () => {
+    const game = await start({
+      shared: { layer: 2, metres: 5, goal: 50, own: 3 } as Mine['shared'],
+    });
+    const dug = { username: 'fee', dug: 4, layer: 2, metres: 9, goal: 50 };
+    events.next({ type: 'shaft', shaft: { ...dug, user_id: 'u1' } });
+    expect(game.news()).toEqual([]);
+    events.next({ type: 'shaft', shaft: { ...dug, user_id: 'u2' } });
+    expect(game.news()).toHaveLength(1);
+    expect(game.state()?.shared).toMatchObject({ metres: 9, own: 3 });
+    events.next({ type: 'shaft', shaft: { ...dug, user_id: 'u2', layer: 3, metres: 0 } });
+    expect(game.state()?.shared).toMatchObject({ layer: 3, own: 0 });
+  });
 
   it('counts hits at once and reports them together', async () => {
     const game = await start();

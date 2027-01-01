@@ -19,6 +19,7 @@ import { t } from '../shared/i18n/i18n';
 import { InstanceList } from '../shared/instance-list';
 import { InstancesService } from '../shared/instances.service';
 import { lastingResource } from '../shared/lasting-resource';
+import { OnlineUsers } from '../shared/online-users';
 import { pollWhileVisible } from '../shared/polling';
 import { RouletteRound } from '../shared/roulette-round';
 import { ToastService } from '../shared/toast.service';
@@ -42,7 +43,7 @@ const VISIT_MS = 300_000;
     RouterOutlet,
     Sprite,
   ],
-  providers: [BlackjackRound, Chat, InstanceList, RouletteRound],
+  providers: [BlackjackRound, Chat, InstanceList, OnlineUsers, RouletteRound],
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
@@ -54,6 +55,8 @@ export class LayoutComponent {
   private readonly requests = inject(AccountRequestsService);
   private readonly list = inject(InstanceList);
   private readonly chat = inject(Chat);
+  /** From the start, so that greetings arrive on every page. */
+  protected readonly online = inject(OnlineUsers);
   protected readonly push = inject(PushService);
   private readonly instances = inject(InstancesService);
   /** Tells the server that somebody is looking. Whether it works does not matter to them. */

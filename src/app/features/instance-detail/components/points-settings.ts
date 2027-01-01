@@ -24,11 +24,14 @@ const SWITCHES = {
 } as const satisfies Partial<Record<keyof PointsSettings, SpriteName>>;
 /** As in the backend, see PointsSettings.kt. */
 const MORE_DEFAULTS = {
+  lightweight: false,
   subscribed_first: false,
   follow_raids: true,
   join_chat: true,
   community_goals: false,
 } as const satisfies Partial<PointsSettings>;
+/** The small miner can do neither of these. */
+const NOT_LIGHTWEIGHT = new Set<Switch>(['predictions', 'join_chat', 'community_goals']);
 type MoreSwitch = keyof typeof MORE_DEFAULTS;
 type Switch = keyof typeof SWITCHES | MoreSwitch;
 
@@ -84,7 +87,7 @@ type BetNumber = keyof typeof BET_NUMBERS;
   template: `
     <h2 class="panel-title mb-3">{{ t().options.title }}</h2>
     <div class="space-y-4 text-sm">
-      @for (name of switches; track name) {
+      @for (name of switches(); track name) {
         <label class="flex cursor-pointer items-center gap-3">
           <app-sprite
             class="size-8 shrink-0 transition duration-150"
@@ -108,7 +111,7 @@ type BetNumber = keyof typeof BET_NUMBERS;
           />
         </label>
       }
-      @if (settings().predictions) {
+      @if (settings().predictions && !settings().lightweight) {
         <div class="space-y-4 border-t border-line pt-4">
           <div>
             <p id="bet-presets" class="field-label">{{ t().options.betStyle }}</p>
@@ -203,7 +206,7 @@ type BetNumber = keyof typeof BET_NUMBERS;
         </div>
       }
       <app-more-options [changed]="changed()">
-        @for (name of more; track name) {
+        @for (name of more(); track name) {
           <app-switch-row
             [text]="t().options[name]"
             [value]="settings()[name]"
@@ -219,8 +222,12 @@ export class PointsSettingsForm {
   protected readonly t = t;
   protected readonly strategies = STRATEGIES;
   protected readonly pictures = SWITCHES;
-  protected readonly switches = Object.keys(SWITCHES) as (keyof typeof SWITCHES)[];
-  protected readonly more = Object.keys(MORE_DEFAULTS) as MoreSwitch[];
+  protected readonly switches = computed(() =>
+    this.possible(Object.keys(SWITCHES) as (keyof typeof SWITCHES)[]),
+  );
+  protected readonly more = computed(() =>
+    this.possible(Object.keys(MORE_DEFAULTS) as MoreSwitch[]),
+  );
   protected readonly presets = PRESET_NAMES;
   protected readonly formatNumber = formatNumber;
   protected readonly betNumbers = Object.keys(BET_NUMBERS) as BetNumber[];
@@ -247,6 +254,10 @@ export class PointsSettingsForm {
   protected optionsOf(name: BetNumber): number[] {
     const saved = this.settings()[name] ?? BET_NUMBERS[name][0];
     return [...new Set([...BET_NUMBERS[name], saved])].sort((a, b) => a - b);
+  }
+
+  private possible<T extends Switch>(names: T[]): T[] {
+    return this.settings().lightweight ? names.filter((name) => !NOT_LIGHTWEIGHT.has(name)) : names;
   }
 
   protected toggle(name: Switch, isOn: boolean): void {

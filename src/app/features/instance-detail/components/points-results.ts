@@ -3,13 +3,24 @@ import { sinceFirstValue } from '../../../shared/bars';
 import { BarChart } from '../../../shared/components/bar-chart';
 import { KeyFigures } from '../../../shared/components/key-figures';
 import { Ranking } from '../../../shared/components/ranking';
-import { t } from '../../../shared/i18n/i18n';
+import { type Messages, t } from '../../../shared/i18n/i18n';
 import type { Instance, StreamerPoints } from '../../../shared/miner-types';
 import { formatChange, sum } from '../../../shared/numbers';
 import { bestOf } from '../../../shared/periods';
 import { injectPoints, pointsByDay } from '../../../shared/results';
+import type { SpriteName } from '../../../shared/sprites';
 import { PointsGoals } from './points-goals';
 import { StreamerList } from './streamer-list';
+
+const SOURCE_SPRITES: Record<keyof Messages['results']['sources'], SpriteName> = {
+  watching: 'points',
+  bonus: 'chest',
+  streak: 'ember',
+  weekly: 'star',
+  raid: 'megaphone',
+  prediction: 'dice',
+  other: 'sack',
+};
 
 /** The streamers of a points miner and what it has collected there. */
 @Component({
@@ -91,6 +102,7 @@ export class PointsResults {
     (this.points.value()?.earned ?? []).map(({ source, points }) => ({
       label: t().results.sources[source],
       value: points,
+      sprite: SOURCE_SPRITES[source],
     })),
   );
   protected readonly figures = computed(() => {

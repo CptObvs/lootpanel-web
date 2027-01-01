@@ -6,15 +6,18 @@ import { BlackjackRound } from '../../shared/blackjack-round';
 import { CasinoService } from '../../shared/casino.service';
 import { Chat } from '../../shared/chat';
 import { InstancesService } from '../../shared/instances.service';
+import { OnlineUsers } from '../../shared/online-users';
 import { RouletteRound } from '../../shared/roulette-round';
 import { CommunityComponent } from './community.component';
+
+const NO_PARTS = { games: 0, drops: 0, points: 0, visiting: 0 };
 
 const entry = (username: string, xp: number, recent: number, points: number) => ({
   user_id: `id of ${username}`,
   username,
   level: { number: 1, starts_at: 0, ends_at: 100 },
-  total: { games: 0, drops: 0, points, xp },
-  last_thirty_days: { games: 0, drops: 0, points, xp: recent },
+  total: { games: 0, drops: 0, points, xp, xp_parts: NO_PARTS },
+  last_thirty_days: { games: 0, drops: 0, points, xp: recent, xp_parts: NO_PARTS },
   stores: 0,
   longest_streak: 0,
   badge: null,
@@ -31,6 +34,7 @@ describe('CommunityComponent', () => {
       providers: [
         BlackjackRound,
         Chat,
+        OnlineUsers,
         RouletteRound,
         {
           provide: CasinoService,
@@ -79,6 +83,7 @@ describe('CommunityComponent', () => {
     expect(rows()).toEqual(['1 jonas', '2 mira', '2 fee']);
 
     expect(page.querySelector('section')!.textContent).toContain('20 / 100 XP');
+    expect(page.textContent).toContain('31 XP to rank 1');
 
     await choose('Channel points');
     expect(rows()).toEqual(['1 fee', '2 mira', '3 jonas']);

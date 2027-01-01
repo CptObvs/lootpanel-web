@@ -14,10 +14,10 @@ import {
 } from '@angular/core';
 import { Button } from '../../../shared/components/button';
 import { Sprite } from '../../../shared/components/sprite';
-import { burst, canAnimate, floatText, flyTo, shoot } from '../../../shared/effects';
+import { burst, canAnimate, crumble, floatText, flyTo, shoot } from '../../../shared/effects';
 import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
-import type { Mine, MineHelperName } from '../../../shared/mine.service';
+import type { Mine, MineHelper, MineHelperName } from '../../../shared/mine.service';
 import { formatNumber, formatShort } from '../../../shared/numbers';
 import type { SpriteName } from '../../../shared/sprites';
 import { ToastService } from '../../../shared/toast.service';
@@ -31,17 +31,17 @@ import {
   placeInWorld,
   PLACES,
   rewardName,
+  sceneOf,
   targetAt,
   WORLD_SIZE,
   worldAt,
 } from '../mine-look';
 
 const OPEN_MS = 450;
-/** How often each kind of helper shows what it has found. */
-const HELPERS_MS = 2_100;
-/** The kinds work one after the other. */
 const KINDS = Object.keys(PLACES) as MineHelperName[];
-const BEAT_MS = HELPERS_MS / KINDS.length;
+const BEAT_MS = 100;
+/** How much faster the helpers are under full steam. */
+const STEAM_TEMPO = 1.8;
 
 const formatClock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -54,7 +54,7 @@ const formatClock = (seconds: number) =>
   template: `
     <div class="screen">
       <div class="stage" aria-hidden="true">
-        <div #wall class="mine-wall"></div>
+        <img #wall class="mine-wall" alt="" [src]="sceneOf(world().index)" />
       </div>
       <!-- The thing to break is the button for the keyboard, a pointer may hit anywhere. -->
       <div
@@ -97,7 +97,7 @@ const formatClock = (seconds: number) =>
           </div>
         </div>
 
-        <div class="pointer-events-none" aria-hidden="true">
+        <div class="pointer-events-none" [class.mine-steamed]="game.steam() > 0" aria-hidden="true">
           @for (helper of mine().helpers; track helper.helper) {
             @for (figure of figures(helper.count); track figure) {
               <span
@@ -107,7 +107,12 @@ const formatClock = (seconds: number) =>
                 [style.bottom.%]="places[helper.helper].bottom"
                 [style.--figure]="figure"
               >
-                <app-sprite class="block animate-bob" [name]="helper.helper" />
+                <span class="relative block">
+                  @if (helper.helper === 'ufo') {
+                    <i class="mine-beam"></i>
+                  }
+                  <app-sprite class="mine-idle relative block" [name]="helper.helper" />
+                </span>
               </span>
             }
           }
@@ -221,6 +226,7 @@ export class MineScene {
   protected readonly formatShort = formatShort;
   protected readonly figures = figures;
   protected readonly places = PLACES;
+  protected readonly sceneOf = sceneOf;
   protected readonly game = inject(MineGame);
   private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
@@ -267,7 +273,8 @@ export class MineScene {
   private last: Mine | undefined;
   private lastDepth: number | undefined;
   private closing = 0;
-  private beat = 0;
+  /** When each kind works again. */
+  private readonly due = new Map<MineHelperName, number>();
   /** The finger that stays down, and where. */
   private pressed: PointerEvent | null = null;
   private pressing = 0;
@@ -290,7 +297,7 @@ export class MineScene {
       });
     });
     effect((onCleanup) => {
-      const timer = setInterval(() => this.showWork(), BEAT_MS);
+      const timer = setInterval(() => this.keepWorking(), BEAT_MS);
       onCleanup(() => clearInterval(timer));
     });
   }
@@ -403,10 +410,10 @@ export class MineScene {
 
   /** The mine goes down, and the next thing lands. */
   private dropNext(): void {
-    this.wall().nativeElement.animate(
-      [{ transform: 'translateY(0)' }, { transform: 'translateY(-64px)' }],
-      { duration: 400, easing: 'steps(8)' },
-    );
+    this.wall().nativeElement.animate([{ transform: 'translateY(64px)' }, {}], {
+      duration: 400,
+      easing: 'steps(8)',
+    });
     this.box().nativeElement.animate(
       [
         { transform: 'translateY(-220%)' },
@@ -418,45 +425,69 @@ export class MineScene {
     );
   }
 
-  /** The next kind of helper joins in. */
-  private showWork(): void {
-    if (document.visibilityState !== 'visible') return;
-    const kind = KINDS[this.beat++ % KINDS.length];
-    const gold = this.mine().helpers.find(({ helper }) => helper === kind)?.per_second ?? 0;
+  /** Every kind works in its own rhythm. */
+  private keepWorking(): void {
+    if (document.visibilityState !== 'visible' || !canAnimate(this.box().nativeElement)) return;
+    const now = performance.now();
+    const tempo = this.game.steam() > 0 ? STEAM_TEMPO : 1;
+    KINDS.forEach((kind, index) => {
+      const helper = this.mine().helpers.find((known) => known.helper === kind);
+      if (!helper?.count) return;
+      // Not all at once in the beginning.
+      const due = this.due.get(kind) ?? now + index * 300;
+      const every = MOVES[kind].every / tempo;
+      this.due.set(kind, now < due ? due : now + every);
+      if (now >= due) this.showWork(helper, every, tempo);
+    });
+  }
+
+  private showWork({ helper: kind, per_second, talent }: MineHelper, every: number, tempo: number) {
     const box = this.box().nativeElement;
-    if (gold === 0 || !canAnimate(box)) return;
     const target = box.getBoundingClientRect();
-    const helpers = this.scene().nativeElement.querySelectorAll<HTMLElement>(
+    const move = MOVES[kind];
+    const duration = move.takes / tempo;
+    const figures = this.scene().nativeElement.querySelectorAll<HTMLElement>(
       `[data-helper="${kind}"]`,
     );
-    helpers.forEach((helper, index) => {
-      const { left, top, width, height } = helper.getBoundingClientRect();
+    figures.forEach((figure, index) => {
+      const { left, top, width, height } = figure.getBoundingClientRect();
       const x = target.left + target.width / 2 - left - width / 2;
       const y = target.top + target.height / 2 - top - height / 2;
       const delay = index * 90;
-      const move = MOVES[kind];
-      helper.firstElementChild!.animate(move.steps(x, y), {
-        duration: 620,
-        delay,
-        easing: 'steps(12)',
-      });
-      if (move.shoots) shoot(helper, box, move.shoots, delay + 180);
+      const body = figure.firstElementChild!;
+      body.animate(move.steps(x, y), { duration, delay, easing: 'steps(10)' });
+      body.querySelector('.mine-beam')?.animate(
+        [
+          { opacity: 0, offset: 0.3 },
+          { opacity: 1, offset: 0.34 },
+          { opacity: 1, offset: 0.68 },
+          { opacity: 0, offset: 0.72 },
+        ],
+        { duration, delay },
+      );
+      const hitsAt = delay + duration * move.hits;
+      // What they have learned is there to be seen.
+      if (move.shoots) shoot(body, box, move.shoots, hitsAt, 4 + talent);
       if (index > 0) return;
+      crumble(box, this.world().tint, hitsAt);
       floatText(
-        `+${formatShort((gold * HELPERS_MS) / 1000)}`,
+        `+${formatShort((per_second * every) / 1000)}`,
         left + width / 2,
         top + height,
         false,
       );
+      const push = PLACES[kind].left < 50 ? 4 : -4;
+      // The tool of the user must not stop, so only the picture shakes.
+      box.firstElementChild!.animate(
+        [{ transform: 'none' }, { transform: `translateX(${push}px)` }, {}],
+        { duration: 160, delay: hitsAt, easing: 'steps(3)' },
+      );
+      if (move.isHeavy) {
+        this.wall().nativeElement.animate(
+          [{}, { transform: 'translateY(5px)' }, { transform: 'translateY(-3px)' }, {}],
+          { duration: 260, delay: hitsAt, easing: 'steps(6)' },
+        );
+      }
     });
-    // The tool of the user must not stop, so only the picture shakes.
-    box.firstElementChild!.animate(
-      [
-        { transform: 'none' },
-        { transform: `translateX(${PLACES[kind].left < 50 ? 4 : -4}px)` },
-        {},
-      ],
-      { duration: 160, delay: 260, easing: 'steps(3)' },
-    );
   }
 }

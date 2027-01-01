@@ -34,9 +34,19 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "LootPanel",
-        "url": "[[env `PUBLIC_URL`]]/"
+        "@graph": [
+          { "@type": "WebSite", "name": "LootPanel", "url": "[[env `PUBLIC_URL`]]/" },
+          {
+            "@type": "WebApplication",
+            "name": "LootPanel",
+            "url": "[[env `PUBLIC_URL`]]/de",
+            "description": "LootPanel lässt Bots für dich laufen: Sie sammeln Kanalpunkte bei Twitch, Drops bei Twitch und Kick und holen Spiele ab, die Epic, GOG und Steam verschenken. Auch wenn dein PC aus ist.",
+            "inLanguage": "de",
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+          }
+        ]
       }
     </script>
   </head>

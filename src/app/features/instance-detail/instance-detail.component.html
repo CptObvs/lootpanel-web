@@ -6,7 +6,7 @@
       <app-icon name="chevron-left" />
       {{ t().bot.back }}
     </a>
-    @if (type.homepage; as homepage) {
+    @if (instance.points_settings?.lightweight ? ownMiner : type.homepage; as homepage) {
       <a
         [href]="homepage"
         target="_blank"
@@ -121,6 +121,10 @@
     <app-instance-notices [instance]="instance" />
     <app-instance-setup [instance]="instance" />
   </div>
+
+  @if (type.platform === 'twitch') {
+    <app-twitch-now class="mt-5" [instance]="instance" />
+  }
 
   <!-- A games claimer finds something once a week, so its games come first. -->
   @if (!type.hasStoreLogins) {

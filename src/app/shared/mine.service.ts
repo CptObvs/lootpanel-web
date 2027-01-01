@@ -26,6 +26,11 @@ export class MineService {
     return request(api.POST('/mine/tool'));
   }
 
+  /** Teaches a kind of helper something that stays. */
+  buyTalent(helper: MineHelperName): Promise<Mine> {
+    return request(api.POST('/mine/talents', { body: { helper } }));
+  }
+
   buyPerk(perk: MinePerk['perk']): Promise<Mine> {
     return request(api.POST('/mine/perks', { body: { perk } }));
   }

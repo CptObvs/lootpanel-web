@@ -5,6 +5,7 @@ import { Chat } from '../chat';
 import { Button } from './button';
 import { ErrorView } from './error-view';
 import { Icon } from './icon';
+import { OnlineList } from './online-list';
 import { UserName } from './user-name';
 import { formatDateTime, formatTime } from '../dates';
 import { t } from '../i18n/i18n';
@@ -15,10 +16,11 @@ const MAX_LENGTH = 300;
 /** The chat of all users. */
 @Component({
   selector: 'app-chat-panel',
-  imports: [Button, ErrorView, FormField, FormRoot, Icon, UserName],
+  imports: [Button, ErrorView, FormField, FormRoot, Icon, OnlineList, UserName],
   host: { class: 'panel flex flex-col overflow-hidden', '(document:visibilitychange)': 'read()' },
   template: `
     <h2 class="panel-title border-b border-line p-4">{{ t().community.chat }}</h2>
+    <app-online-list />
     @if (chat.error()) {
       <app-error-view class="p-4" [message]="chat.error()" />
     }

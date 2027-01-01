@@ -9,6 +9,8 @@ export type BlackjackTable = components['schemas']['BlackjackTable'];
 export type RouletteBet = components['schemas']['RouletteBet'];
 export type RouletteField = components['schemas']['RouletteField'];
 export type Reaction = components['schemas']['Reaction'];
+/** In the order in which they are offered. */
+export const REACTIONS: Reaction[] = ['heart', 'crown', 'ghost'];
 /** Only comes as an event, which is not part of the API description. */
 export interface RouletteReaction {
   user_id: string;

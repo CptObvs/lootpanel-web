@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "LootPanel", "version": "1.9.0" },
+  "info": { "title": "LootPanel", "version": "1.10.0" },
   "servers": [{ "url": "/api" }],
   "security": [{ "login": [] }],
   "paths": {
@@ -164,6 +164,22 @@
             }
           }
         }
+      }
+    },
+    "/instances/{id}/channel": {
+      "put": {
+        "tags": ["Twitch"],
+        "operationId": "watchChannel",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChannelRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
       }
     },
     "/casino/roulette/bets": {
@@ -393,10 +409,46 @@
         }
       }
     },
+    "/online/{userId}/cheers": {
+      "post": {
+        "tags": ["Bots"],
+        "operationId": "cheer",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReactionRequest" } }
+          },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/mine/tool": {
       "post": {
         "tags": ["Mine"],
         "operationId": "buyTool",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/talents": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "buyTalent",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TalentRequest" } }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -1641,6 +1693,23 @@
         }
       }
     },
+    "/instances/{id}/now": {
+      "get": {
+        "tags": ["Twitch"],
+        "operationId": "getNow",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TwitchNow" } }
+            }
+          }
+        }
+      }
+    },
     "/instances/{id}/logs": {
       "get": {
         "tags": ["Console"],
@@ -2399,6 +2468,7 @@
           "priority": { "$ref": "#/components/schemas/StreamerPriority" },
           "subscribed_first": { "type": "boolean" },
           "live_only": { "type": "boolean" },
+          "lightweight": { "type": "boolean" },
           "claim_drops": { "type": "boolean" },
           "follow_raids": { "type": "boolean" },
           "join_chat": { "type": "boolean" },
@@ -2435,6 +2505,7 @@
           "community_goals",
           "follow_raids",
           "join_chat",
+          "lightweight",
           "live_only",
           "predictions",
           "priority",
@@ -2508,6 +2579,9 @@
           }
         },
         "required": ["token"]
+      },
+      "ChannelRequest": {
+        "properties": { "channel_id": { "type": "integer", "format": "int64" } }
       },
       "RouletteBet": {
         "properties": {
@@ -2761,6 +2835,11 @@
         },
         "required": ["code", "instance_id", "price"]
       },
+      "Reaction": { "type": "string", "enum": ["heart", "crown", "ghost"] },
+      "ReactionRequest": {
+        "properties": { "reaction": { "$ref": "#/components/schemas/Reaction" } },
+        "required": ["reaction"]
+      },
       "AwayResponse": {
         "properties": {
           "gold": { "type": "number", "format": "double" },
@@ -2775,11 +2854,28 @@
           "price": { "type": "number", "format": "double" },
           "price_of_ten": { "type": "number", "format": "double" },
           "per_second": { "type": "number", "format": "double" },
+          "gain": { "type": "number", "format": "double" },
+          "gain_of_ten": { "type": "number", "format": "double" },
           "next_milestone": {
             "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
+          },
+          "talent": { "type": "integer", "format": "int32" },
+          "talent_price": {
+            "anyOf": [{ "type": "number", "format": "double" }, { "type": "null" }]
           }
         },
-        "required": ["count", "helper", "next_milestone", "per_second", "price", "price_of_ten"]
+        "required": [
+          "count",
+          "gain",
+          "gain_of_ten",
+          "helper",
+          "next_milestone",
+          "per_second",
+          "price",
+          "price_of_ten",
+          "talent",
+          "talent_price"
+        ]
       },
       "MineBranch": { "type": "string", "enum": ["hand", "helpers", "luck", "moving", "coins"] },
       "MineCoinParts": {
@@ -2796,9 +2892,10 @@
           "mines": { "type": "number", "format": "double" },
           "next_mine": { "type": "number", "format": "double" },
           "bots": { "type": "number", "format": "double" },
-          "training": { "type": "number", "format": "double" }
+          "training": { "type": "number", "format": "double" },
+          "team": { "type": "number", "format": "double" }
         },
-        "required": ["bots", "mines", "next_mine", "stars", "training"]
+        "required": ["bots", "mines", "next_mine", "stars", "team", "training"]
       },
       "MineFinds": {
         "properties": {
@@ -2863,6 +2960,7 @@
           "stars_now": { "type": "integer", "format": "int32" },
           "exit_depth": { "type": "integer", "format": "int32" },
           "crew": { "type": "integer", "format": "int32" },
+          "stars_since_coin": { "type": "integer", "format": "int32" },
           "stars_to_next_coin": { "type": "integer", "format": "int32" },
           "coins_after_move": { "type": "integer", "format": "int32" },
           "steam": { "$ref": "#/components/schemas/MineSteam" },
@@ -2874,6 +2972,7 @@
           },
           "stats": { "$ref": "#/components/schemas/MineStats" },
           "factors": { "$ref": "#/components/schemas/MineFactors" },
+          "next_team": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
           "bots": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" },
           "coins_per_hour": { "type": "integer", "format": "int32" },
@@ -2910,6 +3009,7 @@
           "gold",
           "helpers",
           "hit_power",
+          "next_team",
           "next_tool",
           "per_second",
           "perks",
@@ -2920,6 +3020,7 @@
           "stars",
           "stars_earned",
           "stars_now",
+          "stars_since_coin",
           "stars_to_next_coin",
           "stats",
           "steam",
@@ -3038,9 +3139,26 @@
           "helpers": { "type": "array", "items": { "$ref": "#/components/schemas/ShaftHelper" } },
           "coins": { "type": "integer", "format": "int64" },
           "stars": { "type": "integer", "format": "int32" },
+          "others": { "type": "integer", "format": "int32" },
+          "together": { "type": "integer", "format": "int32" },
           "finished": { "type": "integer", "format": "int32" }
         },
-        "required": ["coins", "finished", "goal", "helpers", "layer", "metres", "own", "stars"]
+        "required": [
+          "coins",
+          "finished",
+          "goal",
+          "helpers",
+          "layer",
+          "metres",
+          "others",
+          "own",
+          "stars",
+          "together"
+        ]
+      },
+      "TalentRequest": {
+        "properties": { "helper": { "$ref": "#/components/schemas/MineHelper" } },
+        "required": ["helper"]
       },
       "SharedDigRequest": {
         "properties": {
@@ -3176,11 +3294,6 @@
           "user_id",
           "username"
         ]
-      },
-      "Reaction": { "type": "string", "enum": ["heart", "crown", "ghost"] },
-      "ReactionRequest": {
-        "properties": { "reaction": { "$ref": "#/components/schemas/Reaction" } },
-        "required": ["reaction"]
       },
       "BlackjackRequest": {
         "properties": {
@@ -3581,9 +3694,19 @@
           "games": { "type": "integer", "format": "int32" },
           "drops": { "type": "integer", "format": "int32" },
           "points": { "type": "integer", "format": "int64" },
-          "xp": { "type": "integer", "format": "int32" }
+          "xp": { "type": "integer", "format": "int32" },
+          "xp_parts": { "$ref": "#/components/schemas/XpParts" }
         },
-        "required": ["drops", "games", "points", "xp"]
+        "required": ["drops", "games", "points", "xp", "xp_parts"]
+      },
+      "XpParts": {
+        "properties": {
+          "games": { "type": "integer", "format": "int32" },
+          "drops": { "type": "integer", "format": "int32" },
+          "points": { "type": "integer", "format": "int32" },
+          "visiting": { "type": "integer", "format": "int32" }
+        },
+        "required": ["drops", "games", "points", "visiting"]
       },
       "SharedGame": {
         "properties": {
@@ -3680,6 +3803,53 @@
           }
         },
         "required": ["days", "goal", "missing", "name", "online", "points", "today"]
+      },
+      "DropCampaign": {
+        "properties": {
+          "name": { "type": "string" },
+          "game": { "type": "string" },
+          "ends_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+          "drops": { "type": "array", "items": { "$ref": "#/components/schemas/DropProgress" } }
+        },
+        "required": ["drops", "ends_at", "game", "name"]
+      },
+      "DropProgress": {
+        "properties": {
+          "reward": { "type": "string" },
+          "minutes": { "type": "integer", "format": "int32" },
+          "required_minutes": { "type": "integer", "format": "int32" },
+          "claimed": { "type": "boolean" }
+        },
+        "required": ["claimed", "minutes", "required_minutes", "reward"]
+      },
+      "TwitchNow": {
+        "properties": {
+          "watching": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WatchedChannel" }
+          },
+          "campaign": {
+            "anyOf": [
+              { "allOf": [{ "$ref": "#/components/schemas/DropCampaign" }] },
+              { "type": "null" }
+            ]
+          },
+          "channels": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WatchedChannel" }
+          },
+          "chosen": { "type": "boolean" }
+        },
+        "required": ["campaign", "channels", "chosen", "watching"]
+      },
+      "WatchedChannel": {
+        "properties": {
+          "name": { "type": "string" },
+          "id": { "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }] },
+          "game": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "viewers": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] }
+        },
+        "required": ["game", "id", "name", "viewers"]
       },
       "FreeGame": {
         "properties": {

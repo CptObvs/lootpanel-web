@@ -4,13 +4,14 @@ import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
-import type { BlackjackTable, RouletteReaction, RouletteTable } from './casino.service';
+import type { BlackjackTable, Reaction, RouletteReaction, RouletteTable } from './casino.service';
 import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
 type SteamGame = components['schemas']['SteamGame'];
 type Points = components['schemas']['PointsResponse'];
 type ChannelReward = components['schemas']['ChannelReward'];
 type PointsGoalRequest = components['schemas']['PointsGoalRequest'];
+type TwitchNow = components['schemas']['TwitchNow'];
 type ClaimedDrop = components['schemas']['ClaimedDrop'];
 export type Giveaway = components['schemas']['Giveaway'];
 export type LeaderboardEntry = components['schemas']['LeaderboardEntry'];
@@ -19,6 +20,18 @@ export type Chest = components['schemas']['ChestResponse'];
 export type LatestFind = components['schemas']['LatestFind'];
 export type SharedGame = components['schemas']['SharedGame'];
 export type InstanceStats = components['schemas']['InstanceStats'];
+
+/** These only come as events, which are not part of the API description. */
+export type OnlineUser = Pick<ChatMessage, 'user_id' | 'username' | 'flair' | 'name_color'>;
+export interface ShaftDug {
+  user_id: string;
+  /** Null for users who hide. */
+  username: string | null;
+  dug: number;
+  layer: number;
+  metres: number;
+  goal: number;
+}
 
 export type SteamAction = 'login' | 'pause' | 'resume';
 export type InstanceAction = 'start' | 'stop' | 'restart';
@@ -32,7 +45,10 @@ export type ServerUpdate =
   | { type: 'chat_deleted'; id: string }
   | { type: 'roulette'; table: RouletteTable }
   | { type: 'reaction'; reaction: RouletteReaction }
-  | { type: 'blackjack'; table: BlackjackTable };
+  | { type: 'blackjack'; table: BlackjackTable }
+  | { type: 'online'; users: OnlineUser[] }
+  | { type: 'cheer'; cheer: RouletteReaction }
+  | { type: 'shaft'; shaft: ShaftDug };
 
 const path = (id: string) => ({ params: { path: { id } } });
 
@@ -52,6 +68,12 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
       return [{ type: 'reaction', reaction: JSON.parse(data) as RouletteReaction }];
     case 'blackjack':
       return [{ type: 'blackjack', table: JSON.parse(data) as BlackjackTable }];
+    case 'online':
+      return [{ type: 'online', users: JSON.parse(data) as OnlineUser[] }];
+    case 'cheer':
+      return [{ type: 'cheer', cheer: JSON.parse(data) as RouletteReaction }];
+    case 'shaft':
+      return [{ type: 'shaft', shaft: JSON.parse(data) as ShaftDug }];
     default:
       return [];
   }
@@ -69,6 +91,13 @@ export class InstancesService {
     retryWithBackoff(),
     share(),
   );
+
+  /** Shows a picture to somebody who is online. */
+  cheer(userId: string, reaction: Reaction): Promise<unknown> {
+    return request(
+      api.POST('/online/{userId}/cheers', { params: { path: { userId } }, body: { reaction } }),
+    );
+  }
 
   list(): Promise<Instance[]> {
     return request(api.GET('/instances'));
@@ -146,6 +175,15 @@ export class InstancesService {
 
   drops(id: string): Promise<ClaimedDrop[]> {
     return request(api.GET('/instances/{id}/drops', path(id)));
+  }
+
+  twitchNow(id: string): Promise<TwitchNow> {
+    return request(api.GET('/instances/{id}/now', path(id)));
+  }
+
+  /** Without a channel, the bot chooses again. */
+  watchChannel(id: string, channel_id?: number): Promise<unknown> {
+    return request(api.PUT('/instances/{id}/channel', { ...path(id), body: { channel_id } }));
   }
 
   /** Get a link and a code that log the bot in to Kick. */

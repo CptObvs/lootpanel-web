@@ -7,6 +7,7 @@ import { lastingResource } from '../../../shared/lasting-resource';
 import { formatNumber } from '../../../shared/numbers';
 
 const VALUES = ['games', 'drops', 'points'] as const;
+const SPRITES = { games: 'handheld', drops: 'parachute', points: 'points' } as const;
 
 /** What all bots of the user have brought lately. Nothing before the first loot. */
 @Component({
@@ -30,6 +31,7 @@ export class LootOverview {
     const loot = this.entries.value()?.find(({ user_id }) => user_id === id);
     if (!loot || VALUES.every((name) => loot.total[name] === 0)) return [];
     return VALUES.map((name) => ({
+      sprite: SPRITES[name],
       label: t().community.values[name],
       value: formatNumber(loot.last_thirty_days[name]),
       note: t().results.inTotal(formatNumber(loot.total[name])),

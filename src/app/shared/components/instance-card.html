@@ -41,6 +41,9 @@
 <div class="flex grow flex-col gap-4 p-4">
   <app-instance-notices class="relative" [instance]="instance()" />
   <app-instance-setup class="relative" [instance]="instance()" />
+  @if (instance().status === 'running' && info().platform === 'twitch') {
+    <app-bot-now [instance]="instance()" />
+  }
   @if (info().hasStreamers) {
     <app-points-summary [instance]="instance()" />
   }

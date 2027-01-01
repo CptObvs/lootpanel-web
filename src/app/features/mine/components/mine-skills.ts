@@ -8,6 +8,7 @@ import type { Mine, MinePerk } from '../../../shared/mine.service';
 import { ToastService } from '../../../shared/toast.service';
 import { formatChange, formatFactor } from '../../../shared/numbers';
 import { MineGame } from '../mine-game';
+import { MineMeter } from './mine-meter';
 import { PERK_AMOUNTS, PERK_SPRITES } from '../mine-look';
 
 const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'moving', 'coins'];
@@ -15,35 +16,45 @@ const BRANCHES: MinePerk['branch'][] = ['hand', 'helpers', 'luck', 'moving', 'co
 /** The skill tree. Stars from bosses and from moving on buy what stays in every mine. */
 @Component({
   selector: 'app-mine-skills',
-  imports: [Button, ConfirmDialog, Sprite],
+  imports: [Button, ConfirmDialog, MineMeter, Sprite],
   host: { class: 'block' },
   template: `
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
       <app-sprite class="size-10 shrink-0" name="star" />
       <div class="min-w-48 flex-1">
         <p class="font-semibold" role="status">{{ t().mine.stars(mine().stars) }}</p>
-        <p class="text-xs text-muted">
-          @if (mine().stars_now > 0) {
+        @if (mine().stars_now > 0) {
+          <p class="text-xs text-muted">
             {{ t().mine.moveOnHint(mine().stars_now) }}
-          } @else if (mine().stars_earned === 0) {
-            {{ t().mine.firstStar }}
-          } @else {
-            {{ t().mine.tooEarly(mine().exit_depth, growth()) }}
-          }
-        </p>
-        <p class="text-xs text-muted">
-          @if (gain() > 0) {
-            <span class="font-semibold text-good">{{ t().mine.moreCoins(gain()) }}</span>
-          } @else {
-            {{ t().mine.nextCoin(mine().stars_to_next_coin) }}
-          }
-        </p>
+            @if (gain() > 0) {
+              <span class="font-semibold text-good">{{ t().mine.moreCoins(gain()) }}</span>
+            }
+          </p>
+        } @else if (mine().stars_earned === 0) {
+          <p class="text-xs text-muted">{{ t().mine.firstStar }}</p>
+        }
       </div>
       @if (mine().stars_now > 0) {
         <app-button variant="secondary" [disabled]="game.isBusy()" (click)="isAsking.set(true)">{{
           t().mine.moveOn
         }}</app-button>
       }
+    </div>
+    <div class="grid gap-x-8 gap-y-3 px-4 pb-4 sm:grid-cols-2">
+      @if (mine().stars_now === 0) {
+        <app-mine-meter
+          sprite="cart"
+          [label]="t().mine.tooEarly(growth())"
+          [value]="t().mine.depthOf(game.depth(), mine().exit_depth)"
+          [share]="game.depth() / mine().exit_depth"
+        />
+      }
+      <app-mine-meter
+        sprite="coin"
+        [label]="t().mine.nextCoin"
+        [value]="t().mine.starsOf(mine().stars_since_coin, starsForCoin())"
+        [share]="mine().stars_since_coin / starsForCoin()"
+      />
     </div>
     <div class="grid grid-cols-5 gap-1 border-t border-line px-1 py-4 sm:gap-2 sm:px-4">
       @for (branch of branches(); track branch.name) {
@@ -175,6 +186,10 @@ export class MineSkills {
   /** How many more coins an hour moving on brings right now. */
   protected readonly gain = computed(
     () => this.mine().coins_after_move - this.mine().coins_per_hour,
+  );
+
+  protected readonly starsForCoin = computed(
+    () => this.mine().stars_since_coin + this.mine().stars_to_next_coin,
   );
 
   protected readonly growth = computed(() => {

@@ -4,7 +4,7 @@ import { Icon } from '../../../shared/components/icon';
 import { Sprite } from '../../../shared/components/sprite';
 import { t } from '../../../shared/i18n/i18n';
 import type { Mine } from '../../../shared/mine.service';
-import { REWARD_SPRITES, rewardName, WORLD_SIZE, WORLDS } from '../mine-look';
+import { REWARD_SPRITES, rewardName, sceneOf, WORLD_SIZE, worldAt, WORLDS } from '../mine-look';
 
 /** All worlds, and what there is to win on the way. */
 @Component({
@@ -12,16 +12,41 @@ import { REWARD_SPRITES, rewardName, WORLD_SIZE, WORLDS } from '../mine-look';
   imports: [Icon, Sprite],
   host: { class: 'block' },
   template: `
-    <ol class="divide-y divide-line">
+    <ol class="grid gap-4 p-4 sm:grid-cols-2">
       @for (stage of stages(); track $index) {
-        <li class="flex gap-3 p-4">
-          <app-sprite
-            class="size-10 shrink-0"
-            [class.mine-unknown]="!stage.isReached"
-            [name]="stage.sprite"
-          />
-          <div class="min-w-0 flex-1">
-            <p class="flex flex-wrap items-baseline gap-x-3 text-sm">
+        <li
+          class="overflow-hidden rounded-lg border-2"
+          [class]="stage.isHere ? 'border-accent-edge' : 'border-line'"
+          [attr.aria-current]="stage.isHere ? 'step' : null"
+        >
+          <div class="relative h-28 overflow-hidden bg-[#1b1430]">
+            <img
+              class="size-full object-cover object-[50%_80%]"
+              [class.mine-far]="!stage.isReached"
+              [style.filter]="stage.isReached && stage.isLast ? 'hue-rotate(130deg)' : null"
+              [src]="stage.scene"
+              alt=""
+              loading="lazy"
+            />
+            <app-sprite
+              class="absolute bottom-3 left-1/2 size-14 -translate-x-1/2"
+              [class.mine-unknown]="!stage.isReached"
+              [name]="stage.sprite"
+            />
+            @if (stage.isHere) {
+              <span
+                class="absolute top-2 left-2 rounded bg-accent px-1.5 py-0.5 text-xs font-semibold text-on-accent"
+                >{{ t().mine.here }}</span
+              >
+            } @else if (stage.isDone) {
+              <span class="absolute top-2 left-2 rounded bg-[#1b1430] p-0.5 text-[#5fd6a0]">
+                <app-icon name="check" class="size-4" />
+                <span class="sr-only">{{ t().mine.reached }}</span>
+              </span>
+            }
+          </div>
+          <div class="p-3">
+            <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span class="font-semibold">{{ stage.name }}</span>
               <span class="text-xs text-muted tabular-nums">{{ stage.depths }}</span>
             </p>
@@ -62,7 +87,8 @@ export class MineJourney {
   readonly mine = input.required<Mine>();
   protected readonly initial = computed(() => this.auth.currentUser()?.username[0].toUpperCase());
   protected readonly stages = computed(() => {
-    const { record, rewards } = this.mine();
+    const { record, rewards, depth } = this.mine();
+    const { index: world, isDeeper } = worldAt(depth);
     // The one behind the last world has no end.
     return Array.from({ length: WORLDS.length + 1 }, (_, index) => {
       const isLast = index === WORLDS.length;
@@ -70,6 +96,10 @@ export class MineJourney {
       const isReached = record >= from;
       return {
         isReached,
+        isLast,
+        isDone: record > to,
+        isHere: isDeeper ? isLast : index === world,
+        scene: sceneOf(isLast ? index - 1 : index),
         sprite: isLast ? ('vault' as const) : WORLDS[index].boss,
         name: !isReached ? '???' : isLast ? t().mine.endless : t().mine.worlds[index].name,
         depths: isLast ? t().mine.from(from + 1) : t().mine.fromTo(from + 1, to),

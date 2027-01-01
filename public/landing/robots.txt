@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: [[env `PUBLIC_URL`]]/sitemap.xml

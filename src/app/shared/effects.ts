@@ -100,15 +100,15 @@ export function flyTo(sprite: SpriteName, from: Element, to: Element): void {
 }
 
 /** Some pixels fly from one element to another one. */
-export function shoot(from: Element, to: Element, color: string, delay: number): void {
+export function shoot(from: Element, to: Element, color: string, delay: number, pieces = 4): void {
   if (!canAnimate(from)) return;
   const start = from.getBoundingClientRect();
   const end = to.getBoundingClientRect();
   const [x, y] = [start.left + start.width / 2, start.top + start.height / 2];
-  for (let piece = 0; piece < 4; piece++) {
+  for (let piece = 0; piece < pieces; piece++) {
     const pixel = document.createElement('i');
     Object.assign(pixel.style, { width: '6px', height: '6px', background: color, opacity: '0' });
-    const dx = end.left + end.width * (0.3 + 0.13 * piece) - x;
+    const dx = end.left + end.width * (0.3 + 0.13 * (piece % 4)) - x;
     const dy = end.top + end.height * 0.55 - y;
     show(pixel, x, y).animate(
       [
@@ -118,5 +118,24 @@ export function shoot(from: Element, to: Element, color: string, delay: number):
       ],
       { duration: 280, delay: delay + piece * 45, easing: 'steps(8)' },
     ).onfinish = () => pixel.remove();
+  }
+}
+
+/** Some crumbs break off an element and fall. */
+export function crumble(element: Element, color: string, delay: number): void {
+  if (!canAnimate(element)) return;
+  const { left, top, width, height } = element.getBoundingClientRect();
+  for (let piece = 0; piece < 3; piece++) {
+    const crumb = document.createElement('i');
+    Object.assign(crumb.style, { width: '5px', height: '5px', background: color, opacity: '0' });
+    const side = (Math.random() - 0.5) * width;
+    show(crumb, left + width / 2 + side * 0.6, top + height * 0.5).animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${side * 0.3}px, -22px)`, opacity: 1, offset: 0.35 },
+        { transform: `translate(${side * 0.6}px, ${height * 0.45}px)`, opacity: 1 },
+      ],
+      { duration: 480, delay, easing: 'steps(8)' },
+    ).onfinish = () => crumb.remove();
   }
 }

@@ -187,7 +187,7 @@ export const en = {
     whomToWatch: 'Which streamers?',
     streamersHint: 'Names or links, most important first.',
     nameOrLink: 'Name or link',
-    twoAtOnce: 'Twitch only counts two streams at a time.',
+    twoAtOnce: 'Twitch only counts two streams at a time, and drops on one of them.',
     priority: 'Priority',
     priorities: {
       list_order: 'Top to bottom',
@@ -204,6 +204,34 @@ export const en = {
     filterStatus: 'Status',
     states: { all: 'All', on: 'On', off: 'Off', attention: 'Needs you' },
     noMatch: 'No bot matches.',
+  },
+  /** Others who have LootPanel open, and what they send. */
+  online: {
+    title: 'Online now',
+    greet: (name: string) => `Say hi to ${name}`,
+    from: {
+      heart: (name: string) => `${name} is happy for you`,
+      crown: (name: string) => `${name} says: nice one!`,
+      ghost: (name: string) => `${name} is haunting you`,
+    },
+  },
+  /** What a running Twitch bot does. */
+  now: {
+    title: 'Watching now',
+    streams: (count: number, all: number) => `${count} of ${all} streams`,
+    oneForDrops: 'Twitch counts drops on one stream at a time.',
+    free: 'Free. Nobody else is live.',
+    viewers: (count: string) => `${count} viewers`,
+    channel: 'Channel',
+    automatic: 'Automatic',
+    next: (reward: string) => `Next drop: ${reward}`,
+    allClaimed: 'All drops claimed',
+    left: (duration: string) => `${duration} left.`,
+    ends: (duration: string) => `ends in ${duration}`,
+    count: (claimed: number, all: number) => `${claimed} of ${all}`,
+    minutes: (minutes: number, required: number) => `${minutes} of ${required} min`,
+    shared:
+      'Another Twitch bot of yours is running. On the same account they share these streams, so drops may take longer.',
   },
   storeLogin: {
     title: 'Log in to the stores',
@@ -505,6 +533,10 @@ export const en = {
     live_only: {
       label: 'Only run while someone is live',
       hint: 'Starts when one of the streamers goes live. Earns twice the LootPanel coins.',
+    },
+    lightweight: {
+      label: 'Save memory (beta)',
+      hint: 'Uses a much smaller miner. It cannot bet, join chats or support community goals.',
     },
     subscribed_first: {
       label: 'Subscriptions first',
@@ -945,6 +977,10 @@ export const en = {
       text: (coins: number) =>
         `Everybody digs here together. Everything you break counts 1 m. Once the layer is done, everyone who has helped gets ${coins} coins and 1 star.`,
       helpers: 'Who has helped here',
+      together: (others: number, times: number) =>
+        `${others === 1 ? '1 other is' : `${others} others are`} digging right now: everything counts ×${times}`,
+      alone: (times: number) => `Dig at the same time as others and everything counts ×${times}.`,
+      somebody: 'Somebody',
       speedUp: 'Help with coins (1 coin = 1 m)',
       finished: (layers: number, coins: number) =>
         `${layers === 1 ? 'A shared layer is' : `${layers} shared layers are`} done: ${coins} coins and ${layers === 1 ? '1 star' : `${layers} stars`} for you.`,
@@ -952,20 +988,18 @@ export const en = {
     numbers: {
       whoDigs: 'Who brings the gold',
       perSecond: 'Per second',
-      now: 'Right now',
+      now: 'How strong you are',
       hit: 'Gold per hit',
-      critical: 'Critical hit',
-      everyHit: (gold: string, hits: number) => `${gold}, every ${hits}th`,
-      helpers: 'Helpers',
-      byStars: 'From stars',
-      byMines: 'From new mines',
-      byBots: 'From bots',
-      byTraining: 'From training',
+      everyHit: (hits: number) => `Every ${hits}th hit`,
+      stars: 'Stars',
+      newMines: 'New mines',
+      bots: 'Running bots',
+      training: 'Training',
+      team: 'Full team',
       coins: 'Coins an hour',
       always: 'Always',
-      byRaise: 'From raise',
-      waits: 'Wait for you',
-      hours: (hours: number) => `${hours} hours`,
+      raise: 'Raise',
+      waits: (hours: number) => `Add up for ${hours} hours at most`,
       found: 'Today from drops and bosses',
       of: (count: number, limit: number) => `${count} of ${limit}`,
       ever: 'All time',
@@ -984,7 +1018,13 @@ export const en = {
     steamHint: (hits: number) =>
       `For ${hits} hits, all helpers join in. Beaten bosses refill it at once.`,
     steamLeft: (hits: number) => `${hits} left`,
-    perSecond: (gold: string) => `${gold} gold per second`,
+    perSecond: (gold: string) => `${gold}/s`,
+    bestBuy: 'Best value',
+    bestHint: 'Brings the most for your gold right now.',
+    gainHint: 'How much faster your team gets.',
+    here: 'You are here',
+    depthOf: (depth: number, exit: number) => `Depth ${depth} of ${exit}`,
+    starsOf: (stars: number, all: number) => `${stars} of ${all} stars`,
     perHit: (gold: string) => `${gold} gold per hit now`,
     combo: (hits: number, times: number) => `Every ${hits}th hit counts ${times} times`,
     goldHint: 'Gold only exists in Gold Rush. It buys tools and helpers.',
@@ -1021,17 +1061,37 @@ export const en = {
     amount: 'How many at once',
     buy: (name: string) => `Buy ${name}`,
     hire: (name: string, count: number) => `Hire ${count} × ${name} for`,
-    milestone: (count: number) => `${count} more for speed ×2`,
+    twiceAt: (count: number) => `×2 at ${count}`,
+    milestone: (count: number) => `From ${count} on they work twice as fast`,
     unknown: (name: string) => `First hire: ${name}`,
+    team: (count: number) => `${count} of every kind: all helpers ×1.5`,
+    talentsTitle: 'Talents',
+    /** With what the next level brings. They stay in every new mine. */
+    talents: {
+      mole: {
+        name: 'Fine nose',
+        text: (n: number) => `+${n}% gold in everything you break`,
+      },
+      robot: {
+        name: 'Good timing',
+        text: (n: number) => `Critical hits come ${n === 1 ? '1 hit' : `${n} hits`} sooner`,
+      },
+      bat: { name: 'Night catch', text: (n: number) => `+${n}% gold in drops` },
+      cart: { name: 'Free seats', text: (n: number) => `+${n}% of the helpers move along` },
+      golem: { name: 'Boss breaker', text: (n: number) => `+${n}% gold from bosses` },
+      dragon: {
+        name: 'Fire breath',
+        text: (n: number) => `Full steam: +${n} ${n === 1 ? 'second' : 'seconds'} of work per hit`,
+      },
+      ufo: { name: 'Tractor beam', text: (n: number) => `Every hit: +${n}% of the helpers’ gold` },
+    },
     bots: (count: number, percent: number) =>
       count === 1
         ? `Your running bot makes the helpers ${percent}% faster.`
         : `Your ${count} running bots make the helpers ${percent}% faster.`,
-    tooEarly: (depth: number, factor: string) =>
-      `From depth ${depth} you can move on. Everything is ${factor} as strong then.`,
+    tooEarly: (factor: string) => `Move on (everything ${factor})`,
     moreCoins: (coins: number) => `And ${coins} more ${coins === 1 ? 'coin' : 'coins'} an hour.`,
-    nextCoin: (stars: number) =>
-      `${stars === 1 ? '1 more star brings' : `${stars} more stars bring`} another coin an hour.`,
+    nextCoin: '1 more coin an hour',
     moveOn: 'Move on',
     moveOnHint: (stars: number) =>
       stars === 1
@@ -1422,7 +1482,7 @@ export const en = {
     xpTitle: 'How to get XP',
     xpWays: [
       { name: 'Claimed game', xp: '40', limit: 'up to 3 a day' },
-      { name: 'Drop', xp: '25', limit: 'up to 2 a day' },
+      { name: 'Drop', xp: '25', limit: 'the first 2 a day, then 5 each' },
       { name: 'Daily chest', xp: '10–50', limit: '150 if you are lucky' },
       { name: '100 channel points', xp: '1', limit: 'up to 30 a day' },
       { name: '5 minutes with LootPanel open', xp: '2', limit: 'up to 10 a day' },
@@ -1437,6 +1497,13 @@ export const en = {
     period: 'Period',
     periods: { last_thirty_days: '30 days', total: 'Total' },
     rank: 'Rank',
+    nextRank: (xp: string, rank: number) => `${xp} XP to rank ${rank}`,
+    xpParts: {
+      games: 'Games',
+      drops: 'Drops',
+      points: 'Channel points',
+      visiting: 'Chest and visits',
+    },
     you: 'You',
     empty: 'Nothing collected yet.',
     latest: 'Fresh loot',

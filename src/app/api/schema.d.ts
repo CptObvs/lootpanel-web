@@ -132,6 +132,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/channel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['watchChannel'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/casino/roulette/bets': {
     parameters: {
       query?: never;
@@ -308,6 +324,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/online/{userId}/cheers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['cheer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/mine/tool': {
     parameters: {
       query?: never;
@@ -318,6 +350,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['buyTool'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/talents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['buyTalent'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1380,6 +1428,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/instances/{id}/now': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getNow'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/instances/{id}/logs': {
     parameters: {
       query?: never;
@@ -2052,6 +2116,7 @@ export interface components {
       priority: components['schemas']['StreamerPriority'];
       subscribed_first: boolean;
       live_only: boolean;
+      lightweight: boolean;
       claim_drops: boolean;
       follow_raids: boolean;
       join_chat: boolean;
@@ -2098,6 +2163,10 @@ export interface components {
     UnlinkedCampaigns: 'include' | 'last' | 'skip';
     KickTokenRequest: {
       token: string;
+    };
+    ChannelRequest: {
+      /** Format: int64 */
+      channel_id?: number;
     };
     RouletteBet: {
       field: components['schemas']['RouletteField'];
@@ -2231,6 +2300,11 @@ export interface components {
       /** Format: int64 */
       price: number;
     };
+    /** @enum {string} */
+    Reaction: 'heart' | 'crown' | 'ghost';
+    ReactionRequest: {
+      reaction: components['schemas']['Reaction'];
+    };
     AwayResponse: {
       /** Format: double */
       gold: number;
@@ -2247,7 +2321,14 @@ export interface components {
       price_of_ten: number;
       /** Format: double */
       per_second: number;
+      /** Format: double */
+      gain: number;
+      /** Format: double */
+      gain_of_ten: number;
       next_milestone: number | null;
+      /** Format: int32 */
+      talent: number;
+      talent_price: number | null;
     };
     /** @enum {string} */
     MineBranch: 'hand' | 'helpers' | 'luck' | 'moving' | 'coins';
@@ -2270,6 +2351,8 @@ export interface components {
       bots: number;
       /** Format: double */
       training: number;
+      /** Format: double */
+      team: number;
     };
     MineFinds: {
       /** Format: int64 */
@@ -2335,6 +2418,8 @@ export interface components {
       /** Format: int32 */
       crew: number;
       /** Format: int32 */
+      stars_since_coin: number;
+      /** Format: int32 */
       stars_to_next_coin: number;
       /** Format: int32 */
       coins_after_move: number;
@@ -2345,6 +2430,7 @@ export interface components {
       rewards: components['schemas']['MineRewardResponse'][];
       stats: components['schemas']['MineStats'];
       factors: components['schemas']['MineFactors'];
+      next_team: number | null;
       /** Format: int32 */
       bots: number;
       /** Format: int64 */
@@ -2459,7 +2545,14 @@ export interface components {
       /** Format: int32 */
       stars: number;
       /** Format: int32 */
+      others: number;
+      /** Format: int32 */
+      together: number;
+      /** Format: int32 */
       finished: number;
+    };
+    TalentRequest: {
+      helper: components['schemas']['MineHelper'];
     };
     SharedDigRequest: {
       /** Format: int64 */
@@ -2534,11 +2627,6 @@ export interface components {
       loud: boolean;
       /** Format: date-time */
       sent_at: string;
-    };
-    /** @enum {string} */
-    Reaction: 'heart' | 'crown' | 'ghost';
-    ReactionRequest: {
-      reaction: components['schemas']['Reaction'];
     };
     BlackjackRequest: {
       /** Format: int64 */
@@ -2763,6 +2851,17 @@ export interface components {
       points: number;
       /** Format: int32 */
       xp: number;
+      xp_parts: components['schemas']['XpParts'];
+    };
+    XpParts: {
+      /** Format: int32 */
+      games: number;
+      /** Format: int32 */
+      drops: number;
+      /** Format: int32 */
+      points: number;
+      /** Format: int32 */
+      visiting: number;
     };
     SharedGame: {
       title: string;
@@ -2832,6 +2931,32 @@ export interface components {
       today: number;
       days: number[];
       goal: components['schemas']['GoalProgress'] | null;
+    };
+    DropCampaign: {
+      name: string;
+      game: string;
+      ends_at: string | null;
+      drops: components['schemas']['DropProgress'][];
+    };
+    DropProgress: {
+      reward: string;
+      /** Format: int32 */
+      minutes: number;
+      /** Format: int32 */
+      required_minutes: number;
+      claimed: boolean;
+    };
+    TwitchNow: {
+      watching: components['schemas']['WatchedChannel'][];
+      campaign: components['schemas']['DropCampaign'] | null;
+      channels: components['schemas']['WatchedChannel'][];
+      chosen: boolean;
+    };
+    WatchedChannel: {
+      name: string;
+      id: number | null;
+      game: string | null;
+      viewers: number | null;
     };
     FreeGame: {
       title: string;
@@ -3306,6 +3431,30 @@ export interface operations {
       };
     };
   };
+  watchChannel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChannelRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   placeBets: {
     parameters: {
       query?: never;
@@ -3640,6 +3789,30 @@ export interface operations {
       };
     };
   };
+  cheer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReactionRequest'];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   buyTool: {
     parameters: {
       query?: never;
@@ -3648,6 +3821,30 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  buyTalent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TalentRequest'];
+      };
+    };
     responses: {
       /** @description OK */
       200: {
@@ -5287,6 +5484,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PointsResponse'];
+        };
+      };
+    };
+  };
+  getNow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TwitchNow'];
         };
       };
     };

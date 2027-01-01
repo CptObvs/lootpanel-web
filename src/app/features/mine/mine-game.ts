@@ -1,7 +1,9 @@
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
 import { isOffline, reconnected } from '../../api/connection';
 import { GAME_KEY } from '../../api/session';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
+import { InstancesService, type ShaftDug } from '../../shared/instances.service';
 import { type Mine, MineService } from '../../shared/mine.service';
 import { PERK_AMOUNTS } from './mine-look';
 
@@ -10,6 +12,7 @@ const REPORT_MS = 3_000;
 const LOOK_MS = 30_000;
 const MAX_HITS = 10_000;
 const DROP_SHOWN_S = 12;
+const MAX_NEWS = 3;
 
 /** The game as it was the last time, to go on without a connection. */
 interface Saved {
@@ -43,6 +46,8 @@ export class MineGame {
   private answeredAt = 0;
   private triedAt = 0;
   private readonly hits = signal(0);
+  /** What others have just dug in the shared shaft, the latest first. */
+  readonly news = signal<ShaftDug[]>([]);
   /** One call after the other, so that an older answer never replaces a newer one. */
   private queue: Promise<unknown> = Promise.resolve();
   private isReporting = false;
@@ -98,6 +103,11 @@ export class MineGame {
 
   constructor() {
     this.restore();
+    inject(InstancesService)
+      .events$.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (event.type === 'shaft') this.follow(event.shaft);
+      });
     const timer = setInterval(() => this.tick(), TICK_MS);
     // Phones close apps without a warning.
     const save = () => this.save();
@@ -145,6 +155,18 @@ export class MineGame {
         },
       )
       .finally(() => (this.isReporting = false));
+  }
+
+  /** Others dig in the same shaft, which shows at once. The next answer brings the rest. */
+  private follow(dug: ShaftDug): void {
+    if (dug.user_id === this.user) return;
+    this.news.update((others) => [dug, ...others].slice(0, MAX_NEWS));
+    this.state.update((mine) => {
+      if (!mine) return mine;
+      const { layer, metres, goal } = dug;
+      const own = layer === mine.shared.layer ? mine.shared.own : 0;
+      return { ...mine, shared: { ...mine.shared, layer, metres, goal, own } };
+    });
   }
 
   private tick(): void {

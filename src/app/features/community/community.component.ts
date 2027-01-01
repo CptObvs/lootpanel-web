@@ -26,11 +26,25 @@ import { SharedGames } from './components/shared-games';
 const VALUES = ['games', 'drops', 'points', 'coins'] as const;
 const PERIODS = ['last_thirty_days', 'total'] as const;
 const REFRESH_MS = 300_000;
-const NOTHING = { games: 0, drops: 0, points: 0, xp: 0 };
+const NOTHING = {
+  games: 0,
+  drops: 0,
+  points: 0,
+  xp: 0,
+  xp_parts: { games: 0, drops: 0, points: 0, visiting: 0 },
+};
+/** Where experience comes from, with the class of its colour. */
+const PARTS = [
+  ['games', 'tint-sky'],
+  ['drops', 'tint-violet'],
+  ['points', 'tint-gold'],
+  ['visiting', 'tint-mint'],
+] as const;
 
 interface Row {
   entry: LeaderboardEntry;
-  values: LeaderboardEntry['total'] & { coins: number };
+  values: Omit<LeaderboardEntry['total'], 'xp_parts'> & { coins: number };
+  parts: LeaderboardEntry['total']['xp_parts'];
   isMe: boolean;
   rank: number;
   isFirst: boolean;
@@ -64,6 +78,7 @@ export class CommunityComponent {
   protected readonly formatNumber = formatNumber;
   protected readonly values = VALUES;
   protected readonly periods = PERIODS;
+  protected readonly parts = PARTS;
   private readonly instances = inject(InstancesService);
   private readonly auth = inject(AuthService);
 
@@ -112,11 +127,11 @@ export class CommunityComponent {
   private readonly ranked = computed((): Row[] => {
     const column = this.sort.column() ?? 'xp';
     const rows = (this.entries.value() ?? [])
-      .map((entry) => ({
-        entry,
-        values: { ...entry[this.period()], coins: entry.coins },
-        isMe: entry === this.me(),
-      }))
+      .map((entry) => {
+        const { xp_parts: parts, ...values } = entry[this.period()];
+        const isMe = entry === this.me();
+        return { entry, values: { ...values, coins: entry.coins }, parts, isMe };
+      })
       .sort((a, b) => b.values.xp - a.values.xp);
     return rows.map((row) => {
       const value = row.values[column];
@@ -125,6 +140,17 @@ export class CommunityComponent {
     });
   });
   protected readonly rows = computed(() => this.sort.apply(this.ranked()));
+
+  protected readonly most = computed(() => Math.max(1, ...this.ranked().map((r) => r.values.xp)));
+  /** The next one to overtake. Undefined at the top, or while sorted by something else. */
+  protected readonly goal = computed(() => {
+    const column = this.sort.column();
+    const rows = this.ranked();
+    const mine = rows.find(({ isMe }) => isMe);
+    const ahead = mine && rows.filter(({ values }) => values.xp > mine.values.xp).at(-1);
+    if (!ahead || (column && column !== 'xp')) return undefined;
+    return { rank: ahead.rank, xp: ahead.values.xp - mine.values.xp + 1 };
+  });
 
   constructor() {
     pollWhileVisible(this.entries, REFRESH_MS);

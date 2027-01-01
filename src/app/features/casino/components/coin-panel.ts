@@ -5,6 +5,7 @@ import { Ranking } from '../../../shared/components/ranking';
 import { UserName } from '../../../shared/components/user-name';
 import { t } from '../../../shared/i18n/i18n';
 import { formatChange, formatNumber, sum } from '../../../shared/numbers';
+import type { SpriteName } from '../../../shared/sprites';
 import { calendarOf, formatDay } from '../../../shared/periods';
 
 type Change = Casino['changes'][number];
@@ -32,6 +33,16 @@ type Group = (typeof GROUPS)[Change['source']];
 
 const EARNED: Group[] = ['bots', 'loot', 'daily', 'mine', 'others'];
 const SPENT: Group[] = ['casino', 'shop', 'shaft'];
+const SPRITES: Record<Group, SpriteName> = {
+  bots: 'robot',
+  loot: 'parachute',
+  daily: 'chest',
+  mine: 'nugget',
+  others: 'heart',
+  casino: 'dice',
+  shop: 'ticket',
+  shaft: 'pickaxe',
+};
 const DAYS = 30;
 /** At least as long as the days. */
 const WEEKS = 6;
@@ -106,6 +117,7 @@ export class CoinPanel {
     return groups
       .map((group) => ({
         label: t().casino.groups[group],
+        sprite: SPRITES[group],
         value: sum(
           this.casino()
             .changes.filter(({ source }) => GROUPS[source] === group)

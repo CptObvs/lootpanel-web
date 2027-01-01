@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { isActive } from '../attention';
 import { t } from '../i18n/i18n';
 import { botTypeInfo, type Instance, instanceName } from '../miner-types';
+import { BotNow } from './bot-now';
 import { isLive } from './bot-slot';
 import { DropsSummary } from './drops-summary';
 import { GamesSummary } from './games-summary';
@@ -21,6 +22,7 @@ import { UptimeTimer } from './uptime-timer';
   selector: 'app-instance-card',
   templateUrl: './instance-card.html',
   imports: [
+    BotNow,
     DropsSummary,
     GamesSummary,
     Icon,

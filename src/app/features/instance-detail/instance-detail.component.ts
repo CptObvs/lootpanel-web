@@ -30,6 +30,7 @@ import { TimeLeft } from '../../shared/components/time-left';
 import { UptimeTimer } from '../../shared/components/uptime-timer';
 import { injectFreeGames } from '../../shared/results';
 import { InstanceList } from '../../shared/instance-list';
+import { PROJECT_URL } from '../../shared/app-name';
 import { t } from '../../shared/i18n/i18n';
 import { botTypeInfo, type Instance, instanceName } from '../../shared/miner-types';
 import { BotConsole } from './components/bot-console';
@@ -44,6 +45,7 @@ import { PointsSettingsForm } from './components/points-settings';
 import { SteamGames } from './components/steam-games';
 import { SteamSettingsForm } from './components/steam-settings';
 import { StoresSetting } from './components/stores-setting';
+import { TwitchNow } from './components/twitch-now';
 
 @Component({
   selector: 'app-instance-detail',
@@ -76,6 +78,7 @@ import { StoresSetting } from './components/stores-setting';
     SteamSummary,
     StoresSetting,
     TimeLeft,
+    TwitchNow,
     UptimeTimer,
   ],
   templateUrl: './instance-detail.component.html',
@@ -109,6 +112,7 @@ export class InstanceDetailComponent {
   protected readonly loot = injectFreeGames(
     computed(() => (this.info().hasStoreLogins || this.info().hasSteamCards ? [this.id()] : [])),
   );
+  protected readonly ownMiner = PROJECT_URL;
   /** For example "JustArchiNET/ArchiSteamFarm". */
   protected readonly projectName = (homepage: string) => new URL(homepage).pathname.slice(1);
   protected readonly name = computed(() => {
