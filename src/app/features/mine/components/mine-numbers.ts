@@ -98,6 +98,8 @@ export class MineNumbers {
       ['robot', texts.bots, factors.bots],
       ['mole', texts.training, factors.training],
       ['heart', texts.team, factors.team],
+      ['amulet', texts.relics, factors.relics],
+      ['flag', texts.goals, factors.goals],
     ];
     return [
       {

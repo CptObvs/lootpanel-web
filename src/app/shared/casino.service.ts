@@ -11,12 +11,14 @@ export type RouletteField = components['schemas']['RouletteField'];
 export type Reaction = components['schemas']['Reaction'];
 /** In the order in which they are offered. */
 export const REACTIONS: Reaction[] = ['heart', 'crown', 'ghost'];
+export type CasinoGame = components['schemas']['TableReactionRequest']['game'];
 /** Only comes as an event, which is not part of the API description. */
-export interface RouletteReaction {
+export interface UserReaction {
   user_id: string;
   username: string;
   reaction: Reaction;
 }
+export type TableReaction = UserReaction & { game: CasinoGame };
 export type RouletteTable = components['schemas']['RouletteTable'];
 
 /** Games against the house, for coins that nobody can buy. */
@@ -36,8 +38,8 @@ export class CasinoService {
   }
 
   /** Shows everybody at the table a picture for a moment. */
-  react(reaction: Reaction) {
-    return request(api.POST('/casino/roulette/reactions', { body: { reaction } }));
+  react(game: CasinoGame, reaction: Reaction) {
+    return request(api.POST('/casino/reactions', { body: { game, reaction } }));
   }
 
   blackjack() {
@@ -49,7 +51,7 @@ export class CasinoService {
     return request(api.POST('/casino/blackjack', { body: { bet } }));
   }
 
-  move(move: 'hit' | 'stand' | 'double') {
+  move(move: 'hit' | 'stand' | 'double' | 'split') {
     return request(api.POST(`/casino/blackjack/${move}`));
   }
 }

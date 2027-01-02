@@ -25,7 +25,7 @@ describe('roulette', () => {
     bets = place(bets, 'number', 7, 5);
     expect(amountOn(bets, 'number', 7)).toBe(30);
     expect(amountOn(bets, 'number', 8)).toBe(0);
-    for (let i = 0; i < 10; i++) bets = place(bets, 'red', null, 100);
+    for (let i = 0; i < 10; i++) bets = place(bets, 'red', null, 1_000);
     expect(amountOn(bets, 'red', null)).toBe(MAX_BET);
     for (let number = 0; number <= 36; number++) bets = place(bets, 'number', number, 1);
     expect(bets.length).toBe(MAX_FIELDS);

@@ -12,12 +12,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { formatFactor } from '../../../shared/numbers';
 import { Button } from '../../../shared/components/button';
 import { Sprite } from '../../../shared/components/sprite';
 import { burst, canAnimate, crumble, floatText, flyTo, shoot } from '../../../shared/effects';
 import { t } from '../../../shared/i18n/i18n';
 import { trackLoading } from '../../../shared/loading';
-import type { Mine, MineHelper, MineHelperName } from '../../../shared/mine.service';
+import type { Mine, MineHelper, MineHelperName, MineRelic } from '../../../shared/mine.service';
 import { formatNumber, formatShort } from '../../../shared/numbers';
 import type { SpriteName } from '../../../shared/sprites';
 import { ToastService } from '../../../shared/toast.service';
@@ -25,6 +26,8 @@ import { MineGame } from '../mine-game';
 import {
   figures,
   MOVES,
+  nextGoal,
+  rankColor,
   nameAt,
   nameOfWorld,
   PERK_AMOUNTS,
@@ -36,12 +39,23 @@ import {
   WORLD_SIZE,
   worldAt,
 } from '../mine-look';
+import { MineGoalRow } from './mine-goal';
 
 const OPEN_MS = 450;
 const KINDS = Object.keys(PLACES) as MineHelperName[];
 const BEAT_MS = 100;
 /** How much faster the helpers are under full steam. */
 const STEAM_TEMPO = 1.8;
+/** As in mine.css. */
+const BANNER_MS = 2_200;
+const FOUND_MS = 3_600;
+const BOSS_PIECES = 30;
+
+/** Something big that has just happened. */
+interface Banner {
+  text: string;
+  sprite: SpriteName;
+}
 
 const formatClock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -49,7 +63,7 @@ const formatClock = (seconds: number) =>
 /** The mine with something to break. What it shows only happens when the game says so. */
 @Component({
   selector: 'app-mine-scene',
-  imports: [Button, Sprite],
+  imports: [Button, MineGoalRow, Sprite],
   host: { class: 'block', '[style.--tint]': 'world().tint' },
   template: `
     <div class="screen">
@@ -94,6 +108,21 @@ const formatClock = (seconds: number) =>
             <p class="mt-1 text-xs text-muted">
               {{ t().mine.coinsPerHour(mine().coins_per_hour) }}
             </p>
+            <!-- Keeps its place, so that the chests of the bosses have somewhere to fly to. -->
+            <button
+              #chests
+              type="button"
+              class="mine-chests"
+              [class.invisible]="mine().chests === 0"
+              [disabled]="game.isBusy() || game.isOffline()"
+              [attr.aria-label]="t().mine.relics.open(mine().chests)"
+              [title]="t().mine.relics.open(mine().chests)"
+              (pointerdown)="$event.stopPropagation()"
+              (click)="openChests()"
+            >
+              <app-sprite class="size-9" name="chest" />
+              <span class="mine-count">{{ mine().chests }}</span>
+            </button>
           </div>
         </div>
 
@@ -106,6 +135,8 @@ const formatClock = (seconds: number) =>
                 [style.left.%]="places[helper.helper].left"
                 [style.bottom.%]="places[helper.helper].bottom"
                 [style.--figure]="figure"
+                [style.--rank]="rankColor(helper.rank)"
+                [class.mine-ranked]="helper.rank > 0"
               >
                 <span class="relative block">
                   @if (helper.helper === 'ufo') {
@@ -137,6 +168,20 @@ const formatClock = (seconds: number) =>
           <span #tool class="mine-tool"><app-sprite class="size-full" [name]="mine().tool" /></span>
         </button>
 
+        @if (banner(); as banner) {
+          <p class="mine-banner" aria-hidden="true">
+            <app-sprite class="size-10" [name]="banner.sprite" />{{ banner.text }}
+          </p>
+        }
+        @if (found().length > 0) {
+          <ul class="mine-found" aria-hidden="true">
+            @for (item of found(); track item.relic) {
+              <li [style.--place]="$index">
+                <app-sprite class="size-11 sm:size-14" [name]="item.relic" />+{{ item.levels }}
+              </li>
+            }
+          </ul>
+        }
         @if (isUntouched()) {
           <p class="mine-hint" aria-hidden="true">{{ t().mine.start }}</p>
         }
@@ -215,6 +260,9 @@ const formatClock = (seconds: number) =>
           </app-button>
         }
       </div>
+      @if (goal(); as goal) {
+        <app-mine-goal class="mt-3 border-t border-line pt-3" [goal]="goal" />
+      }
     </div>
     <p class="sr-only" role="status">{{ news() }}</p>
   `,
@@ -226,6 +274,7 @@ export class MineScene {
   protected readonly formatShort = formatShort;
   protected readonly figures = figures;
   protected readonly places = PLACES;
+  protected readonly rankColor = rankColor;
   protected readonly sceneOf = sceneOf;
   protected readonly game = inject(MineGame);
   private readonly toast = inject(ToastService);
@@ -237,6 +286,7 @@ export class MineScene {
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
   private readonly tool = viewChild.required<ElementRef<HTMLElement>>('tool');
   private readonly purse = viewChild.required<ElementRef<HTMLElement>>('purse');
+  private readonly chests = viewChild.required<ElementRef<HTMLElement>>('chests');
 
   protected readonly target = this.game.target;
   protected readonly world = computed(() => worldAt(this.game.depth()));
@@ -270,6 +320,10 @@ export class MineScene {
   protected readonly isOpen = signal(false);
   protected readonly isCatching = signal(false);
   protected readonly news = signal('');
+  protected readonly goal = computed(() => nextGoal(this.mine().goals));
+  protected readonly banner = signal<Banner | null>(null);
+  /** What was in the chests, for a moment. */
+  protected readonly found = signal<{ relic: MineRelic['relic']; levels: number }[]>([]);
   private last: Mine | undefined;
   private lastDepth: number | undefined;
   private closing = 0;
@@ -375,6 +429,57 @@ export class MineScene {
     }, this.toast.showError);
   }
 
+  protected openChests(): void {
+    this.release();
+    this.game.act((api) => api.openChests(true)).catch(this.toast.showError);
+  }
+
+  private tell(text: string, sprite: SpriteName): void {
+    const banner = { text, sprite };
+    // The same element would not start its animation again.
+    this.banner.set(null);
+    setTimeout(() => this.banner.set(banner));
+    setTimeout(() => this.banner.update((now) => (now === banner ? null : now)), BANNER_MS);
+  }
+
+  private showFound(last: Mine, mine: Mine): void {
+    const found = mine.relics
+      .map(({ relic, level }, index) => ({ relic, levels: level - last.relics[index].level }))
+      .filter(({ levels }) => levels > 0);
+    if (found.length === 0) return;
+    this.found.set(found);
+    burst(this.chests().nativeElement, BOSS_PIECES);
+    this.news.set(
+      found
+        .map(({ relic, levels }) => `${t().mine.relics.kinds[relic].name} +${levels}`)
+        .join(', '),
+    );
+    setTimeout(() => this.found.update((now) => (now === found ? [] : now)), FOUND_MS);
+  }
+
+  /** Only the biggest thing, several banners at once would hide each other. */
+  private showBiggest(last: Mine, mine: Mine): void {
+    if (mine.stats.mines > last.stats.mines) {
+      this.tell(t().mine.news.mine(formatFactor(mine.factors.mines)), 'star');
+    } else if (mine.factors.team > last.factors.team) {
+      this.tell(t().mine.news.team(formatFactor(mine.factors.team / last.factors.team)), 'heart');
+    } else {
+      const better = mine.helpers.find(({ rank }, index) => rank > last.helpers[index].rank);
+      if (better) {
+        const name = t().mine.names[better.helper];
+        this.tell(t().mine.news.rank(name, better.rank), better.helper);
+        return;
+      }
+      const faster = mine.helpers.find(
+        ({ count, next_milestone }, index) =>
+          count > last.helpers[index].count &&
+          last.helpers[index].count > 0 &&
+          next_milestone > last.helpers[index].next_milestone,
+      );
+      if (faster) this.tell(t().mine.news.twice(t().mine.names[faster.helper]), faster.helper);
+    }
+  }
+
   /** Celebrates what has changed since the last answer. */
   private compare(mine: Mine): void {
     const last = this.last;
@@ -391,6 +496,10 @@ export class MineScene {
       const { left, top, width } = this.box().nativeElement.getBoundingClientRect();
       floatText(t().mine.coins(`+${found}`), left + width / 2, top, true);
     }
+    this.showFound(last, mine);
+    this.showBiggest(last, mine);
+    if (mine.chests > last.chests)
+      flyTo('chest', this.box().nativeElement, this.chests().nativeElement);
     if (mine.coins > last.coins)
       flyTo('coin', this.box().nativeElement, this.purse().nativeElement);
   }
@@ -400,7 +509,12 @@ export class MineScene {
     const element = this.box().nativeElement;
     if (!canAnimate(element)) return;
     this.isOpen.set(true);
-    burst(element);
+    const isBoss = placeInWorld(depth) === WORLD_SIZE - 1;
+    burst(element, isBoss ? BOSS_PIECES : undefined);
+    if (isBoss) {
+      this.shake();
+      this.tell(nameOfWorld(depth + 1), worldAt(depth + 1).boss);
+    }
     clearTimeout(this.closing);
     this.closing = window.setTimeout(() => {
       this.isOpen.set(false);
@@ -483,11 +597,15 @@ export class MineScene {
         { duration: 160, delay: hitsAt, easing: 'steps(3)' },
       );
       if (move.isHeavy) {
-        this.wall().nativeElement.animate(
-          [{}, { transform: 'translateY(5px)' }, { transform: 'translateY(-3px)' }, {}],
-          { duration: 260, delay: hitsAt, easing: 'steps(6)' },
-        );
+        this.shake(hitsAt);
       }
     });
+  }
+
+  private shake(delay = 0): void {
+    this.wall().nativeElement.animate(
+      [{}, { transform: 'translateY(5px)' }, { transform: 'translateY(-3px)' }, {}],
+      { duration: 260, delay, easing: 'steps(6)' },
+    );
   }
 }

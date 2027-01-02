@@ -214,6 +214,16 @@
   --chip: #2b2140;
 }
 
+.chip-violet {
+  --chip: #6238bd;
+}
+
+.chip-gold {
+  --chip: #ffc93c;
+  --edge: #8a4529;
+  color: #2b2140;
+}
+
 /* What a round has brought. */
 .win {
   @apply flex items-center gap-2 rounded-lg bg-good/15 px-4 py-2 text-good;
@@ -313,6 +323,25 @@
   }
 }
 
+/* Two hands next to each other need smaller cards. The one that is not played now steps back. */
+.hand-split {
+  > .hand-own {
+    --height: 4.75rem;
+  }
+
+  > .hand-small {
+    --height: 1.75rem;
+  }
+
+  > .hand > :not(:first-child) {
+    margin-left: calc(var(--height) * -0.4);
+  }
+}
+
+.hand-waits {
+  @apply opacity-60 transition-opacity;
+}
+
 /* The table looks the same on light and dark. */
 .felt {
   @apply relative grid justify-items-center gap-y-1.5 p-3 text-[#fff8e7];
@@ -331,6 +360,11 @@
   @apply mb-1.5;
 }
 
+/* As high as one hand, so that the table does not move when somebody splits. */
+.felt-front > :first-child {
+  @apply min-h-24 items-center;
+}
+
 .felt-front .felt-label {
   @apply mt-2;
 }
@@ -344,7 +378,7 @@
 }
 
 .felt-seat .felt-total {
-  @apply absolute top-7.5 right-0.5 z-1 bg-[#10291f] leading-4;
+  @apply absolute top-7.5 right-0.5 z-1 bg-[#10291f] px-1 leading-4 whitespace-nowrap;
 }
 
 .felt-seat app-user-name app-sprite {
@@ -375,6 +409,14 @@
     @apply font-pixel;
     fill: rgb(255 248 231 / 0.75);
     font-size: 15px;
+  }
+}
+
+.felt-pot {
+  @apply grid justify-items-center text-center text-sm leading-5;
+
+  > span:last-child {
+    @apply text-xs leading-4 text-[#fff8e7]/80;
   }
 }
 
@@ -446,6 +488,18 @@
     }
   }
 
+  .hand-split > .hand-own {
+    --height: 6rem;
+  }
+
+  .hand-split > .hand-small {
+    --height: 2.4rem;
+  }
+
+  .felt-front > :first-child {
+    @apply min-h-32;
+  }
+
   .felt-seat .felt-total {
     @apply right-3;
   }
@@ -475,6 +529,17 @@
 
     &:nth-child(5) {
       @apply top-4 left-3;
+    }
+  }
+}
+
+/* On phones, there is only space for the number next to the reactions. */
+@media (width < 40rem) {
+  .felt-outcome .win {
+    @apply px-2;
+
+    > :last-child {
+      @apply sr-only;
     }
   }
 }

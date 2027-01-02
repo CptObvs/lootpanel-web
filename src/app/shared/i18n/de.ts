@@ -930,7 +930,13 @@ export const de: Messages = {
   },
   mine: {
     title: 'Goldrausch',
-    views: { skills: 'Skills', journey: 'Reise', together: 'Zusammen', numbers: 'Zahlen' },
+    views: {
+      skills: 'Skills',
+      relics: 'Relikte',
+      journey: 'Ziele',
+      together: 'Zusammen',
+      numbers: 'Zahlen',
+    },
     branches: {
       hand: 'Hand',
       helpers: 'Helfer',
@@ -993,6 +999,41 @@ export const de: Messages = {
       finished: (layers, coins) =>
         `${layers === 1 ? 'Eine gemeinsame Ebene ist' : `${layers} gemeinsame Ebenen sind`} geschafft: ${coins} Coins und ${layers === 1 ? '1 Stern' : `${layers} Sterne`} für dich.`,
     },
+    relics: {
+      chests: (count) =>
+        count === 0 ? 'Keine Truhe da' : count === 1 ? '1 Truhe wartet' : `${count} Truhen warten`,
+      text: 'Jeder Boss lässt eine Truhe zurück. Goldene Truhen bringen 5 Stufen auf einmal.',
+      open: (count) => (count > 1 ? `Alle ${count} öffnen` : 'Truhe öffnen'),
+      level: 'Stufe',
+      kinds: {
+        amulet: { name: 'Amulett', value: (n) => `Helfer +${n} %` },
+        fossil: { name: 'Fossil', value: (n) => `Schläge +${n} %` },
+        gem: { name: 'Edelstein', value: (n) => `+${n} % Gold in allem, was du zerlegst` },
+        feather: { name: 'Feder', value: (n) => `+${n} % Gold in Drops` },
+        skull: { name: 'Schädel', value: (n) => `Kritische Treffer +${n}-fach` },
+        hourglass: { name: 'Sanduhr', value: (n) => `Volldampf +${n} Schläge` },
+      },
+    },
+    goals: {
+      text: (factor) =>
+        `Jedes Ziel bringt Coins und macht dich für immer stärker. Bisher: ${factor}`,
+      claim: 'Belohnung abholen',
+      texts: {
+        opened: (n) => `${n} Dinge zerlegen`,
+        bosses: (n) => `${n} Bosse besiegen`,
+        hits: (n) => `${n}-mal zuschlagen`,
+        drops: (n) => `${n} Drops fangen`,
+        mines: (n) => `Grube ${n} erreichen`,
+        depth: (n) => `Tiefe ${n} schaffen`,
+        learned: (n) => `${n} Talente und Ränge kaufen`,
+      },
+    },
+    news: {
+      mine: (factor) => `Neue Grube: alles ${factor}`,
+      team: (factor) => `Volles Team: alle ${factor}`,
+      rank: (name, rank) => `${name}: Rang ${rank}`,
+      twice: (name) => `${name}: doppelt so schnell`,
+    },
     numbers: {
       whoDigs: 'Wer das Gold holt',
       perSecond: 'Pro Sekunde',
@@ -1004,6 +1045,8 @@ export const de: Messages = {
       bots: 'Laufende Bots',
       training: 'Training',
       team: 'Volles Team',
+      relics: 'Amulett',
+      goals: 'Ziele',
       coins: 'Coins pro Stunde',
       always: 'Immer',
       raise: 'Zulage',
@@ -1073,6 +1116,9 @@ export const de: Messages = {
     milestone: (count) => `Ab ${count} arbeiten sie doppelt so schnell`,
     unknown: (name) => `Erst anheuern: ${name}`,
     team: (count) => `${count} von jeder Art: alle Helfer ×1,5`,
+    most: 'Max',
+    twiceAsStrong: 'Doppelt so stark',
+    rank: (rank) => `Rang ${rank}: doppelt so schnell`,
     talentsTitle: 'Talente',
     talents: {
       mole: { name: 'Feine Nase', text: (n) => `+${n} % Gold in allem, was du zerlegst` },
@@ -1227,6 +1273,13 @@ export const de: Messages = {
     waitsFor: (count) =>
       count === 1 ? 'Wartet auf 1 Mitspieler' : `Wartet auf ${count} Mitspieler`,
     atTheTable: 'Am Tisch',
+    clearBet: 'Einsatz löschen',
+    most: 'Max',
+    yourBet: 'Dein Einsatz',
+    split: 'Teilen',
+    pot: (coins) => `Pott: ${coins}`,
+    potHint: 'Blackjack zu zweit oder mehr knackt ihn',
+    fromPot: (coins) => `Geknackt: ${coins} davon für dich`,
     reactions: {
       title: 'Reagieren',
       heart: 'Gönn ich dir',
@@ -1550,6 +1603,10 @@ export const de: Messages = {
     'The server has no memory left for another bot. Try again later.':
       'Der Server hat gerade keinen Arbeitsspeicher für einen weiteren Bot frei. Versuch es später noch einmal.',
     'Too many reactions. Wait a moment.': 'Zu viele Reaktionen. Warte einen Moment.',
+    'You can only split your first two cards, and only if they are equal':
+      'Teilen geht nur mit den ersten beiden Karten, und nur wenn sie gleich viel zählen.',
+    'There is no chest left': 'Es ist keine Truhe mehr da.',
+    'This goal is not reached yet': 'Dieses Ziel ist noch nicht erreicht.',
     'There is no full steam yet': 'Volldampf ist noch nicht wieder bereit.',
     'Twitch did not answer. Please try again later.':
       'Twitch antwortet gerade nicht. Versuch es später noch einmal.',

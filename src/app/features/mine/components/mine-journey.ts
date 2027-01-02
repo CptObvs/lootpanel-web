@@ -4,14 +4,26 @@ import { Icon } from '../../../shared/components/icon';
 import { Sprite } from '../../../shared/components/sprite';
 import { t } from '../../../shared/i18n/i18n';
 import type { Mine } from '../../../shared/mine.service';
+import { formatFactor } from '../../../shared/numbers';
 import { REWARD_SPRITES, rewardName, sceneOf, WORLD_SIZE, worldAt, WORLDS } from '../mine-look';
+import { MineGoalRow } from './mine-goal';
 
-/** All worlds, and what there is to win on the way. */
+/** What to work on: goals, all worlds, and what there is to win on the way. */
 @Component({
   selector: 'app-mine-journey',
-  imports: [Icon, Sprite],
+  imports: [Icon, MineGoalRow, Sprite],
   host: { class: 'block' },
   template: `
+    <section class="border-b border-line p-4">
+      <p class="text-xs text-muted">
+        {{ t().mine.goals.text(formatFactor(mine().factors.goals)) }}
+      </p>
+      <ul class="mt-3 grid gap-2">
+        @for (goal of mine().goals; track goal.goal) {
+          <li><app-mine-goal [goal]="goal" /></li>
+        }
+      </ul>
+    </section>
     <ol class="grid gap-4 p-4 sm:grid-cols-2">
       @for (stage of stages(); track $index) {
         <li
@@ -82,6 +94,7 @@ import { REWARD_SPRITES, rewardName, sceneOf, WORLD_SIZE, worldAt, WORLDS } from
 })
 export class MineJourney {
   protected readonly t = t;
+  protected readonly formatFactor = formatFactor;
   protected readonly sprites = REWARD_SPRITES;
   private readonly auth = inject(AuthService);
   readonly mine = input.required<Mine>();

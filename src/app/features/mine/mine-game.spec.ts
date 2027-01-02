@@ -13,6 +13,7 @@ const mine = (values: Partial<Mine> = {}) =>
     hit_power: 2,
     progress: 0,
     depth: 1,
+    relics: [],
     targets: [
       { hardness: 1000, gold: 500, boss: false },
       { hardness: 2000, gold: 900, boss: true },

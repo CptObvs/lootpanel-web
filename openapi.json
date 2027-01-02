@@ -547,6 +547,26 @@
         }
       }
     },
+    "/mine/goals": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "claimGoal",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/GoalRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
     "/mine/drop": {
       "post": {
         "tags": ["Mine"],
@@ -568,6 +588,26 @@
         "requestBody": {
           "content": {
             "application/json": { "schema": { "$ref": "#/components/schemas/DigRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MineResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/mine/chests": {
+      "post": {
+        "tags": ["Mine"],
+        "operationId": "openChests",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChestRequest" } }
           },
           "required": true
         },
@@ -923,13 +963,15 @@
         }
       }
     },
-    "/casino/roulette/reactions": {
+    "/casino/reactions": {
       "post": {
         "tags": ["Casino"],
-        "operationId": "reactToRoulette",
+        "operationId": "react",
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/ReactionRequest" } }
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TableReactionRequest" }
+            }
           },
           "required": true
         },
@@ -972,6 +1014,20 @@
       "post": {
         "tags": ["Casino"],
         "operationId": "standBlackjack",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/BlackjackTable" } }
+            }
+          }
+        }
+      }
+    },
+    "/casino/blackjack/split": {
+      "post": {
+        "tags": ["Casino"],
+        "operationId": "splitBlackjack",
         "responses": {
           "200": {
             "description": "OK",
@@ -2587,7 +2643,7 @@
         "properties": {
           "field": { "$ref": "#/components/schemas/RouletteField" },
           "pick": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
-          "amount": { "type": "integer", "format": "int64", "maximum": 500, "minimum": 1 }
+          "amount": { "type": "integer", "format": "int64", "maximum": 5000, "minimum": 1 }
         },
         "required": ["amount", "field", "pick"]
       },
@@ -2847,6 +2903,17 @@
         },
         "required": ["coins", "gold"]
       },
+      "GoalResponse": {
+        "properties": {
+          "goal": { "$ref": "#/components/schemas/MineGoal" },
+          "step": { "type": "integer", "format": "int32" },
+          "steps": { "type": "integer", "format": "int32" },
+          "reached": { "type": "integer", "format": "int64" },
+          "needed": { "anyOf": [{ "type": "integer", "format": "int64" }, { "type": "null" }] },
+          "coins": { "type": "integer", "format": "int64" }
+        },
+        "required": ["coins", "goal", "needed", "reached", "step", "steps"]
+      },
       "HelperResponse": {
         "properties": {
           "helper": { "$ref": "#/components/schemas/MineHelper" },
@@ -2856,13 +2923,10 @@
           "per_second": { "type": "number", "format": "double" },
           "gain": { "type": "number", "format": "double" },
           "gain_of_ten": { "type": "number", "format": "double" },
-          "next_milestone": {
-            "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }]
-          },
+          "next_milestone": { "type": "integer", "format": "int32" },
           "talent": { "type": "integer", "format": "int32" },
-          "talent_price": {
-            "anyOf": [{ "type": "number", "format": "double" }, { "type": "null" }]
-          }
+          "rank": { "type": "integer", "format": "int32" },
+          "talent_price": { "type": "number", "format": "double" }
         },
         "required": [
           "count",
@@ -2873,6 +2937,7 @@
           "per_second",
           "price",
           "price_of_ten",
+          "rank",
           "talent",
           "talent_price"
         ]
@@ -2893,9 +2958,11 @@
           "next_mine": { "type": "number", "format": "double" },
           "bots": { "type": "number", "format": "double" },
           "training": { "type": "number", "format": "double" },
-          "team": { "type": "number", "format": "double" }
+          "team": { "type": "number", "format": "double" },
+          "goals": { "type": "number", "format": "double" },
+          "relics": { "type": "number", "format": "double" }
         },
-        "required": ["bots", "mines", "next_mine", "stars", "team", "training"]
+        "required": ["bots", "goals", "mines", "next_mine", "relics", "stars", "team", "training"]
       },
       "MineFinds": {
         "properties": {
@@ -2904,6 +2971,10 @@
           "limit": { "type": "integer", "format": "int64" }
         },
         "required": ["coins", "left", "limit"]
+      },
+      "MineGoal": {
+        "type": "string",
+        "enum": ["opened", "bosses", "hits", "drops", "mines", "depth", "learned"]
       },
       "MineHelper": {
         "type": "string",
@@ -2932,6 +3003,10 @@
           "partner"
         ]
       },
+      "MineRelic": {
+        "type": "string",
+        "enum": ["amulet", "fossil", "gem", "feather", "skull", "hourglass"]
+      },
       "MineResponse": {
         "properties": {
           "gold": { "type": "number", "format": "double" },
@@ -2948,13 +3023,15 @@
           "combo_hits": { "type": "integer", "format": "int32" },
           "drop_in_seconds": { "type": "number", "format": "double" },
           "tool": { "$ref": "#/components/schemas/MineTool" },
-          "next_tool": {
-            "anyOf": [{ "$ref": "#/components/schemas/NextTool" }, { "type": "null" }]
-          },
+          "tool_level": { "type": "integer", "format": "int32" },
+          "next_tool": { "$ref": "#/components/schemas/NextTool" },
           "helpers": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/HelperResponse" }
           },
+          "relics": { "type": "array", "items": { "$ref": "#/components/schemas/RelicResponse" } },
+          "chests": { "type": "integer", "format": "int32" },
+          "goals": { "type": "array", "items": { "$ref": "#/components/schemas/GoalResponse" } },
           "stars": { "type": "integer", "format": "int32" },
           "stars_earned": { "type": "integer", "format": "int32" },
           "stars_now": { "type": "integer", "format": "int32" },
@@ -2972,7 +3049,7 @@
           },
           "stats": { "$ref": "#/components/schemas/MineStats" },
           "factors": { "$ref": "#/components/schemas/MineFactors" },
-          "next_team": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
+          "next_team": { "type": "integer", "format": "int32" },
           "bots": { "type": "integer", "format": "int32" },
           "coins": { "type": "integer", "format": "int64" },
           "coins_per_hour": { "type": "integer", "format": "int32" },
@@ -2992,6 +3069,7 @@
           "away",
           "best",
           "bots",
+          "chests",
           "coin_parts",
           "coins",
           "coins_after_move",
@@ -3006,6 +3084,7 @@
           "exit_depth",
           "factors",
           "finds",
+          "goals",
           "gold",
           "helpers",
           "hit_power",
@@ -3015,6 +3094,7 @@
           "perks",
           "progress",
           "record",
+          "relics",
           "rewards",
           "shared",
           "stars",
@@ -3025,7 +3105,8 @@
           "stats",
           "steam",
           "targets",
-          "tool"
+          "tool",
+          "tool_level"
         ]
       },
       "MineReward": {
@@ -3042,7 +3123,10 @@
           "ufo",
           "safe",
           "hoard",
-          "mint"
+          "mint",
+          "trove",
+          "palace",
+          "legend"
         ]
       },
       "MineRewardResponse": {
@@ -3102,9 +3186,10 @@
       "NextTool": {
         "properties": {
           "tool": { "$ref": "#/components/schemas/MineTool" },
+          "level": { "type": "integer", "format": "int32" },
           "price": { "type": "number", "format": "double" }
         },
-        "required": ["price", "tool"]
+        "required": ["level", "price", "tool"]
       },
       "PerkResponse": {
         "properties": {
@@ -3116,6 +3201,13 @@
           "open": { "type": "boolean" }
         },
         "required": ["branch", "level", "levels", "open", "perk", "price"]
+      },
+      "RelicResponse": {
+        "properties": {
+          "relic": { "$ref": "#/components/schemas/MineRelic" },
+          "level": { "type": "integer", "format": "int32" }
+        },
+        "required": ["level", "relic"]
       },
       "ShaftHelper": {
         "properties": {
@@ -3173,9 +3265,13 @@
       "HelperRequest": {
         "properties": {
           "helper": { "$ref": "#/components/schemas/MineHelper" },
-          "count": { "type": "integer", "format": "int32", "maximum": 10, "minimum": 1 }
+          "count": { "type": "integer", "format": "int32", "maximum": 1000, "minimum": 1 }
         },
         "required": ["count", "helper"]
+      },
+      "GoalRequest": {
+        "properties": { "goal": { "$ref": "#/components/schemas/MineGoal" } },
+        "required": ["goal"]
       },
       "DigRequest": {
         "properties": {
@@ -3183,6 +3279,7 @@
         },
         "required": ["hits"]
       },
+      "ChestRequest": { "properties": { "all": { "type": "boolean" } }, "required": ["all"] },
       "ChestResponse": {
         "properties": {
           "xp": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }] },
@@ -3295,15 +3392,24 @@
           "username"
         ]
       },
+      "CasinoGame": { "type": "string", "enum": ["roulette", "blackjack"] },
+      "TableReactionRequest": {
+        "properties": {
+          "game": { "$ref": "#/components/schemas/CasinoGame" },
+          "reaction": { "$ref": "#/components/schemas/Reaction" }
+        },
+        "required": ["game", "reaction"]
+      },
       "BlackjackRequest": {
         "properties": {
-          "bet": { "type": "integer", "format": "int64", "maximum": 500, "minimum": 1 }
+          "bet": { "type": "integer", "format": "int64", "maximum": 5000, "minimum": 1 }
         },
         "required": ["bet"]
       },
       "BlackjackPlayer": {
         "properties": {
           "user_id": { "type": "string" },
+          "hand": { "type": "integer", "format": "int32" },
           "username": { "type": "string" },
           "flair": {
             "anyOf": [{ "allOf": [{ "$ref": "#/components/schemas/Flair" }] }, { "type": "null" }]
@@ -3321,14 +3427,17 @@
               { "type": "null" }
             ]
           },
-          "won": { "type": "integer", "format": "int64" }
+          "won": { "type": "integer", "format": "int64" },
+          "pot": { "type": "integer", "format": "int64" }
         },
         "required": [
           "bet",
           "cards",
           "done",
           "flair",
+          "hand",
           "name_color",
+          "pot",
           "result",
           "total",
           "user_id",
@@ -3362,6 +3471,7 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/BlackjackPlayer" }
           },
+          "pot": { "type": "integer", "format": "int64" },
           "last_round": {
             "anyOf": [{ "$ref": "#/components/schemas/BlackjackRound" }, { "type": "null" }]
           }
@@ -3372,6 +3482,7 @@
           "ends_in_ms",
           "last_round",
           "players",
+          "pot",
           "starts_in_ms",
           "version"
         ]
@@ -3941,7 +4052,6 @@
         },
         "required": ["amount", "flair", "game", "name_color", "username"]
       },
-      "CasinoGame": { "type": "string", "enum": ["roulette", "blackjack"] },
       "CasinoResponse": {
         "properties": {
           "coins": { "type": "integer", "format": "int64" },

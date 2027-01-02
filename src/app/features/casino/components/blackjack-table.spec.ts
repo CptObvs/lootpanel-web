@@ -11,6 +11,7 @@ import { BlackjackTable } from './blackjack-table';
 
 const player = (user_id: string, more: Partial<BlackjackPlayer> = {}): BlackjackPlayer => ({
   user_id,
+  hand: 0,
   username: user_id,
   flair: null,
   name_color: null,
@@ -20,6 +21,7 @@ const player = (user_id: string, more: Partial<BlackjackPlayer> = {}): Blackjack
   done: false,
   result: null,
   won: 0,
+  pot: 0,
   ...more,
 });
 const EMPTY: Table = {
@@ -29,6 +31,7 @@ const EMPTY: Table = {
   dealer: [],
   dealer_total: 0,
   players: [],
+  pot: 0,
   last_round: null,
 };
 const round = (id: string, ...players: BlackjackPlayer[]) => ({
@@ -135,5 +138,27 @@ describe('BlackjackTable', () => {
     expect(page.textContent).toContain('The table is full right now.');
     expect(button('Place bet').disabled).toBe(true);
     expect(seen.balanceLoads).toBe(0);
+  });
+
+  it('plays two hands after a split and counts them together', async () => {
+    const { page, answers, button, click } = await open({
+      ...EMPTY,
+      dealer: ['9C'],
+      players: [player('me', { cards: ['8S', '8H'] })],
+    });
+    const first = player('me', { cards: ['8S', '2C'] });
+    const second = player('me', { hand: 1, cards: ['8H', '3C'] });
+    answers['split'] = { ...EMPTY, version: 2, dealer: ['9C'], players: [first, second] };
+    await click('Split');
+    expect(page.textContent).toContain('10 / 11');
+    expect(button('Split').disabled).toBe(true);
+
+    const over = [
+      { ...first, done: true, result: 'won' as const, won: 10 },
+      { ...second, done: true, result: 'lost' as const },
+    ];
+    answers['stand'] = { ...EMPTY, version: 3, last_round: round('r', ...over) };
+    await click('Stand');
+    expect(page.querySelector('[role=status]')!.textContent).toContain('Draw');
   });
 });

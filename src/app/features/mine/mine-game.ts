@@ -214,7 +214,7 @@ export class MineGame {
   private restore(): void {
     const saved = JSON.parse(localStorage.getItem(GAME_KEY) ?? 'null') as Saved | null;
     // Another version may have saved something else.
-    if (saved?.user !== this.user || !saved.mine.targets) return;
+    if (saved?.user !== this.user || !saved.mine.relics) return;
     this.answeredAt = saved.answeredAt;
     this.hits.set(saved.hits);
     this.state.set(saved.mine);

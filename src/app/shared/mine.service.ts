@@ -9,6 +9,8 @@ export type MineHelperName = MineHelper['helper'];
 export type MineTool = Mine['tool'];
 export type MinePerk = Mine['perks'][number];
 export type MineReward = Mine['rewards'][number];
+export type MineRelic = Mine['relics'][number];
+export type MineGoal = Mine['goals'][number];
 
 /** The mine. Every answer already contains what the helpers have done meanwhile. */
 @Service()
@@ -26,13 +28,23 @@ export class MineService {
     return request(api.POST('/mine/tool'));
   }
 
-  /** Teaches a kind of helper something that stays. */
+  /** Teaches a kind of helper something that stays, and raises its rank later. */
   buyTalent(helper: MineHelperName): Promise<Mine> {
     return request(api.POST('/mine/talents', { body: { helper } }));
   }
 
   buyPerk(perk: MinePerk['perk']): Promise<Mine> {
     return request(api.POST('/mine/perks', { body: { perk } }));
+  }
+
+  /** Each boss leaves a chest with a relic. */
+  openChests(all: boolean): Promise<Mine> {
+    return request(api.POST('/mine/chests', { body: { all } }));
+  }
+
+  /** Takes the reward for the next step. */
+  claimGoal(goal: MineGoal['goal']): Promise<Mine> {
+    return request(api.POST('/mine/goals', { body: { goal } }));
   }
 
   catchDrop(): Promise<Mine> {

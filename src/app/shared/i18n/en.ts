@@ -922,7 +922,13 @@ export const en = {
   },
   mine: {
     title: 'Gold Rush',
-    views: { skills: 'Skills', journey: 'Journey', together: 'Together', numbers: 'Numbers' },
+    views: {
+      skills: 'Skills',
+      relics: 'Relics',
+      journey: 'Goals',
+      together: 'Together',
+      numbers: 'Numbers',
+    },
     branches: {
       hand: 'Hand',
       helpers: 'Helpers',
@@ -985,6 +991,46 @@ export const en = {
       finished: (layers: number, coins: number) =>
         `${layers === 1 ? 'A shared layer is' : `${layers} shared layers are`} done: ${coins} coins and ${layers === 1 ? '1 star' : `${layers} stars`} for you.`,
     },
+    relics: {
+      chests: (count: number) =>
+        count === 0
+          ? 'No chest here'
+          : count === 1
+            ? '1 chest is waiting'
+            : `${count} chests are waiting`,
+      text: 'Every boss leaves a chest. Golden ones bring 5 levels at once.',
+      open: (count: number) => (count > 1 ? `Open all ${count}` : 'Open chest'),
+      level: 'Level',
+      kinds: {
+        amulet: { name: 'Amulet', value: (n: string) => `Helpers +${n}%` },
+        fossil: { name: 'Fossil', value: (n: string) => `Hits +${n}%` },
+        gem: { name: 'Gem', value: (n: string) => `+${n}% gold in everything you break` },
+        feather: { name: 'Feather', value: (n: string) => `+${n}% gold in drops` },
+        skull: { name: 'Skull', value: (n: string) => `Critical hits count ${n} more times` },
+        hourglass: { name: 'Hourglass', value: (n: string) => `Full steam +${n} hits` },
+      },
+    },
+    goals: {
+      text: (factor: string) =>
+        `Every goal brings coins and makes you stronger for good. So far: ${factor}`,
+      claim: 'Take the reward',
+      texts: {
+        opened: (n: string) => `Break ${n} things`,
+        bosses: (n: string) => `Beat ${n} bosses`,
+        hits: (n: string) => `Hit ${n} times`,
+        drops: (n: string) => `Catch ${n} drops`,
+        mines: (n: string) => `Reach mine ${n}`,
+        depth: (n: string) => `Clear depth ${n}`,
+        learned: (n: string) => `Buy ${n} talents and ranks`,
+      },
+    },
+    /** Short, they are shown big for a moment. */
+    news: {
+      mine: (factor: string) => `New mine: everything ${factor}`,
+      team: (factor: string) => `Full team: all ${factor}`,
+      rank: (name: string, rank: number) => `${name}: rank ${rank}`,
+      twice: (name: string) => `${name}: twice as fast`,
+    },
     numbers: {
       whoDigs: 'Who brings the gold',
       perSecond: 'Per second',
@@ -996,6 +1042,8 @@ export const en = {
       bots: 'Running bots',
       training: 'Training',
       team: 'Full team',
+      relics: 'Amulet',
+      goals: 'Goals',
       coins: 'Coins an hour',
       always: 'Always',
       raise: 'Raise',
@@ -1065,6 +1113,9 @@ export const en = {
     milestone: (count: number) => `From ${count} on they work twice as fast`,
     unknown: (name: string) => `First hire: ${name}`,
     team: (count: number) => `${count} of every kind: all helpers ×1.5`,
+    most: 'Max',
+    twiceAsStrong: 'Twice as strong',
+    rank: (rank: number) => `Rank ${rank}: twice as fast`,
     talentsTitle: 'Talents',
     /** With what the next level brings. They stay in every new mine. */
     talents: {
@@ -1227,6 +1278,13 @@ export const en = {
     waitsFor: (count: number) =>
       count === 1 ? 'Waiting for 1 player' : `Waiting for ${count} players`,
     atTheTable: 'At the table',
+    clearBet: 'Clear the bet',
+    most: 'Max',
+    yourBet: 'Your bet',
+    split: 'Split',
+    pot: (coins: string) => `Pot: ${coins}`,
+    potHint: 'A blackjack among two or more opens it',
+    fromPot: (coins: string) => `It is open: ${coins} of it for you`,
     reactions: {
       title: 'React',
       heart: 'Happy for you',

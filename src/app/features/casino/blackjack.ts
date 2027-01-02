@@ -13,6 +13,13 @@ type Round = NonNullable<BlackjackTable['last_round']>;
 export const SEATS = 6;
 const GOAL = 21;
 
+/** Whoever has split has two hands. */
+const keyOf = ({ user_id, hand }: BlackjackPlayer): string => `${user_id}/${hand}`;
+
+/** Same as in the backend: two cards that count the same. */
+export const canSplit = (cards: string[]): boolean =>
+  cards.length === 2 && totalOf([cards[0]]) === totalOf([cards[1]]);
+
 /** An ace counts 11 as long as that is not too much. */
 export function totalOf(cards: (string | null)[]): number {
   const ranks = cards.filter((card) => card !== null).map((card) => card.slice(0, -1));
@@ -45,12 +52,28 @@ export function viewOf(table: BlackjackTable, showsLast: boolean): View {
   };
 }
 
+/** If somebody has just split, their cards already lie apart. So only the new ones are dealt. */
+function splitLike(from: View, to: View): View {
+  const isNew = ({ user_id }: BlackjackPlayer) =>
+    to.players.some((player) => player.user_id === user_id && player.hand === 1) &&
+    !from.players.some((player) => player.user_id === user_id && player.hand === 1);
+  return {
+    ...from,
+    players: from.players.flatMap((player) =>
+      isNew(player) && player.cards.length === 2
+        ? player.cards.map((card, hand) => ({ ...player, hand, cards: [card] }))
+        : [player],
+    ),
+  };
+}
+
 /** What to show one after the other, so that each card comes on its own and the results at the end. */
-export function framesTo(from: View, to: View): View[] {
+export function framesTo(before: View, to: View): View[] {
+  const from = splitLike(before, to);
   const isShown = from.isOver && to.isOver && from.dealer.join() === to.dealer.join();
   if (to.dealer.length === 0 || isShown) return [to];
-  const cardsBefore = ({ user_id }: BlackjackPlayer) =>
-    from.players.find((player) => player.user_id === user_id)?.cards ?? [];
+  const cardsBefore = (hand: BlackjackPlayer) =>
+    from.players.find((player) => keyOf(player) === keyOf(hand))?.cards ?? [];
   const isSameRound =
     !from.isOver &&
     (from.dealer.length === 0 || from.dealer[0] === to.dealer[0]) &&
@@ -64,6 +87,7 @@ export function framesTo(from: View, to: View): View[] {
       cards: isSameRound ? cardsBefore(player) : [],
       result: null,
       won: 0,
+      pot: 0,
     })),
     isOver: false,
   };
@@ -72,12 +96,15 @@ export function framesTo(from: View, to: View): View[] {
 
   const most = Math.max(2, ...to.players.map(({ cards }) => cards.length));
   for (let index = 0; index < most; index++) {
-    for (const { user_id, cards } of to.players) {
-      const shown = view.players.find((player) => player.user_id === user_id)!.cards;
+    for (const hand of to.players) {
+      const { cards } = hand;
+      const shown = view.players.find((player) => keyOf(player) === keyOf(hand))!.cards;
       if (index >= shown.length && index < cards.length) {
         show({
           players: view.players.map((player) =>
-            player.user_id === user_id ? { ...player, cards: cards.slice(0, index + 1) } : player,
+            keyOf(player) === keyOf(hand)
+              ? { ...player, cards: cards.slice(0, index + 1) }
+              : player,
           ),
         });
       }

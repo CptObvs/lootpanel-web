@@ -8,11 +8,11 @@ export const canAnimate = (element: Element): boolean =>
   !!element.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Pixels fly out of an element, once. Only for something that has really happened. */
-export function burst(origin: Element | undefined): void {
+export function burst(origin: Element | undefined, pieces = PIECES): void {
   if (!origin || !canAnimate(origin)) return;
   const { left, top, width, height } = origin.getBoundingClientRect();
-  for (let piece = 0; piece < PIECES; piece++) {
-    const angle = (piece / PIECES) * 2 * Math.PI;
+  for (let piece = 0; piece < pieces; piece++) {
+    const angle = (piece / pieces) * 2 * Math.PI;
     const distance = width * (0.7 + 0.25 * (piece % 3));
     const [x, y] = [Math.cos(angle) * distance, Math.sin(angle) * distance];
     const pixel = document.createElement('i');

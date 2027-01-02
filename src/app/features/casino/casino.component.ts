@@ -148,6 +148,7 @@ export class CasinoComponent {
   /** The names of those at a table, null if there is nobody. */
   protected playersAt(game: (typeof GAMES)[number]): string[] | null {
     const names = this.tables[game].table()?.players.map(({ username }) => username) ?? [];
-    return names.length > 0 ? names : null;
+    // Whoever has split has two hands.
+    return names.length > 0 ? [...new Set(names)] : null;
   }
 }

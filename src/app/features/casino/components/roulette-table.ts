@@ -18,9 +18,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   CasinoService,
-  type Reaction,
-  REACTIONS,
-  type RouletteReaction,
   type RouletteBet,
   type RouletteField,
   type RouletteTable as Table,
@@ -42,14 +39,11 @@ import { playSound } from '../sounds';
 import { celebrate } from '../wins';
 import { affordableChip, ChipChoice } from './chip-choice';
 import { RouletteStrip } from './roulette-strip';
+import { ReactionButtons, RisingReactions } from './table-reactions';
 import { WinBanner } from './win-banner';
 
 /** How long the table shows what has won. */
 const LANDED_MS = 4_000;
-
-const MAX_REACTIONS = 5;
-/** As in casino.css. */
-const REACTION_MS = 1_500;
 
 const NUMBERS = Array.from({ length: 36 }, (_, index) => index + 1);
 const DOZENS = [1, 2, 3];
@@ -58,16 +52,23 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
 /** One table for all users. The wheel turns after a minute, or as soon as nobody wants to wait. */
 @Component({
   selector: 'app-roulette-table',
-  imports: [Button, ChipChoice, Icon, NgTemplateOutlet, RouletteStrip, Sprite, UserName, WinBanner],
+  imports: [
+    Button,
+    ChipChoice,
+    Icon,
+    NgTemplateOutlet,
+    ReactionButtons,
+    RisingReactions,
+    RouletteStrip,
+    Sprite,
+    UserName,
+    WinBanner,
+  ],
   host: { class: 'block' },
   template: `
     <div class="casino-top">
       <app-roulette-strip [number]="number()" [landed]="landed() !== null" />
-      @for (item of reactions(); track item) {
-        <span class="reaction" [style.left.%]="item.place" aria-hidden="true">
-          <app-sprite class="size-8" [name]="item.reaction" />{{ item.username }}
-        </span>
-      }
+      <app-rising-reactions class="bottom-0" game="roulette" />
       <div class="flex h-13 items-center gap-3 px-3 md:h-14 md:px-4">
         <div
           #outcome
@@ -102,24 +103,7 @@ const HALVES: RouletteField[] = ['low', 'even', 'red', 'black', 'odd', 'high'];
           >
         } @else if (rolling() || landed()) {
           <!-- On phones, the result needs the place. -->
-          <div
-            class="flex shrink-0"
-            [class.max-sm:hidden]="!rolling()"
-            role="group"
-            [attr.aria-label]="t().casino.reactions.title"
-          >
-            @for (reaction of allReactions; track reaction) {
-              <button
-                type="button"
-                class="reaction-button"
-                [attr.aria-label]="t().casino.reactions[reaction]"
-                [title]="t().casino.reactions[reaction]"
-                (click)="react(reaction)"
-              >
-                <app-sprite class="size-6" [name]="reaction" />
-              </button>
-            }
-          </div>
+          <app-reaction-buttons [class.max-sm:hidden]="!rolling()" game="roulette" />
         }
       </div>
     </div>
@@ -386,9 +370,6 @@ export class RouletteTable {
       null,
     );
   });
-  protected readonly allReactions = REACTIONS;
-  /** What rises from the strip at the moment, each at its place from the left. */
-  protected readonly reactions = signal<(RouletteReaction & { place: number })[]>([]);
   private readonly strip = viewChild.required(RouletteStrip);
   private readonly outcome = viewChild.required<ElementRef<HTMLElement>>('outcome');
   private readonly controls = viewChild.required<ElementRef<HTMLElement>>('controls');
@@ -403,9 +384,7 @@ export class RouletteTable {
     });
     inject(InstancesService)
       .events$.pipe(takeUntilDestroyed())
-      .subscribe((event) => {
-        if (event.type === 'reaction') this.showReaction(event.reaction);
-      });
+      .subscribe((event) => {});
   }
 
   protected on(field: RouletteField, pick: number | null): number {
@@ -491,19 +470,6 @@ export class RouletteTable {
         },
       )
       .finally(() => this.focus.restore());
-  }
-
-  protected react(reaction: Reaction): void {
-    this.casino.react(reaction).catch(this.toast.showError);
-  }
-
-  private showReaction(reaction: RouletteReaction): void {
-    const shown = { ...reaction, place: 15 + Math.random() * 70 };
-    this.reactions.update((others) => [...others.slice(1 - MAX_REACTIONS), shown]);
-    setTimeout(
-      () => this.reactions.update((others) => others.filter((other) => other !== shown)),
-      REACTION_MS,
-    );
   }
 
   /** Shows the table, after the wheel if it has turned since the last time. */

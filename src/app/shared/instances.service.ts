@@ -4,7 +4,13 @@ import { api } from '../api/client';
 import { eventStream$, retryWithBackoff, type ServerEvent } from '../api/event-stream';
 import { request } from '../api/request';
 import type { components } from '../api/schema';
-import type { BlackjackTable, Reaction, RouletteReaction, RouletteTable } from './casino.service';
+import type {
+  BlackjackTable,
+  Reaction,
+  TableReaction,
+  UserReaction,
+  RouletteTable,
+} from './casino.service';
 import type { FreeGames, GameStore, Instance, InstanceCreate, InstanceUpdate } from './miner-types';
 
 type SteamGame = components['schemas']['SteamGame'];
@@ -44,10 +50,10 @@ export type ServerUpdate =
   | { type: 'chat'; message: ChatMessage }
   | { type: 'chat_deleted'; id: string }
   | { type: 'roulette'; table: RouletteTable }
-  | { type: 'reaction'; reaction: RouletteReaction }
+  | { type: 'reaction'; reaction: TableReaction }
   | { type: 'blackjack'; table: BlackjackTable }
   | { type: 'online'; users: OnlineUser[] }
-  | { type: 'cheer'; cheer: RouletteReaction }
+  | { type: 'cheer'; cheer: UserReaction }
   | { type: 'shaft'; shaft: ShaftDug };
 
 const path = (id: string) => ({ params: { path: { id } } });
@@ -64,14 +70,14 @@ function toUpdates({ name, data }: ServerEvent): ServerUpdate[] {
       return [{ type: 'chat_deleted', id: (JSON.parse(data) as Pick<ChatMessage, 'id'>).id }];
     case 'roulette':
       return [{ type: 'roulette', table: JSON.parse(data) as RouletteTable }];
-    case 'roulette_reaction':
-      return [{ type: 'reaction', reaction: JSON.parse(data) as RouletteReaction }];
+    case 'table_reaction':
+      return [{ type: 'reaction', reaction: JSON.parse(data) as TableReaction }];
     case 'blackjack':
       return [{ type: 'blackjack', table: JSON.parse(data) as BlackjackTable }];
     case 'online':
       return [{ type: 'online', users: JSON.parse(data) as OnlineUser[] }];
     case 'cheer':
-      return [{ type: 'cheer', cheer: JSON.parse(data) as RouletteReaction }];
+      return [{ type: 'cheer', cheer: JSON.parse(data) as UserReaction }];
     case 'shaft':
       return [{ type: 'shaft', shaft: JSON.parse(data) as ShaftDug }];
     default:

@@ -62,7 +62,10 @@ describe('RouletteTable', () => {
     expect(page.textContent).toContain('lena');
     expect(balanceLoads).toBe(1);
 
-    events$.next({ type: 'reaction', reaction: { username: 'mira', reaction: 'heart' } });
+    events$.next({
+      type: 'reaction',
+      reaction: { game: 'roulette', username: 'mira', reaction: 'heart' },
+    });
     await fixture.whenStable();
     expect(page.querySelector('.reaction')!.textContent).toContain('mira');
 

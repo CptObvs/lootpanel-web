@@ -1,7 +1,9 @@
 import type {
+  MineGoal,
   MineHelper,
   MineHelperName,
   MinePerk,
+  MineRelic,
   MineReward,
   MineTool,
 } from '../../shared/mine.service';
@@ -238,14 +240,63 @@ export const MOVES: Record<MineHelperName, Move> = {
   },
 };
 
-/** At how many of a kind they get twice as fast, as in the API. */
-const SPEED_UPS = [10, 25, 50, 100, 150, 200];
+/** At how many of a kind they get twice as fast, as in the API. Behind them, every 50. */
+const SPEED_UPS = [0, 10, 25, 50, 100];
 
 /** How far it is from the last of these steps to the next one, from 0 to 1. */
 export function shareOfMilestone(count: number, next: number): number {
-  const last = SPEED_UPS[SPEED_UPS.indexOf(next) - 1] ?? 0;
+  const last = SPEED_UPS[SPEED_UPS.indexOf(next) - 1] ?? next - 50;
   return (count - last) / (next - last);
 }
+
+/** Every further helper of a kind costs so many times as much, as in the API. */
+const PRICE_GROWTH = 1.15;
+/** What the API takes at once. */
+const MAX_AT_ONCE = 1_000;
+
+/** How many helpers the gold is enough for, at least one, and what they cost together. */
+export function mostFor(price: number, gold: number): { count: number; price: number } {
+  const enough = Math.floor(
+    Math.log1p((gold * (PRICE_GROWTH - 1)) / price) / Math.log(PRICE_GROWTH) + 1e-9,
+  );
+  const count = Math.min(MAX_AT_ONCE, Math.max(1, enough));
+  return { count, price: (price * (PRICE_GROWTH ** count - 1)) / (PRICE_GROWTH - 1) };
+}
+
+/** What a rank looks like. After the last colour they start again. */
+const RANK_COLORS = ['#e0962b', '#d9d3ea', '#ffc93c', '#5fd6a0', '#74b9ff', '#a77bff', '#ff7a7a'];
+export const rankColor = (rank: number): string | null =>
+  rank > 0 ? RANK_COLORS[(rank - 1) % RANK_COLORS.length] : null;
+
+/** What a level of a relic brings, as in the API. The texts say of what. */
+export const RELIC_AMOUNTS: Record<MineRelic['relic'], number> = {
+  amulet: 10,
+  fossil: 10,
+  gem: 10,
+  feather: 10,
+  skull: 1,
+  hourglass: 2,
+};
+
+export const GOAL_SPRITES: Record<MineGoal['goal'], SpriteName> = {
+  opened: 'stone',
+  bosses: 'crown',
+  hits: 'fist',
+  drops: 'parachute',
+  mines: 'cart',
+  depth: 'flag',
+  learned: 'mole',
+};
+
+/** How much of the way to the next step is done, from 0 to 1. */
+export const shareOfGoal = ({ reached, needed }: MineGoal): number =>
+  needed === null ? 0 : Math.min(1, reached / needed);
+
+/** The one that is closest, undefined after the last one. */
+export const nextGoal = (goals: MineGoal[]): MineGoal | undefined =>
+  goals
+    .filter(({ needed }) => needed !== null)
+    .sort((one, other) => shareOfGoal(other) - shareOfGoal(one))[0];
 
 /** Which of them brings the most for its gold. */
 export const bestBuy = (helpers: MineHelper[]): MineHelperName | undefined =>
@@ -324,6 +375,9 @@ export const REWARD_SPRITES: Partial<Record<MineReward['reward'], SpriteName>> =
   safe: 'coin',
   hoard: 'coin',
   mint: 'coin',
+  trove: 'coin',
+  palace: 'coin',
+  legend: 'coin',
 };
 
 export const rewardName = ({ reward, coins }: MineReward): string =>

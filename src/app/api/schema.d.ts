@@ -452,6 +452,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/mine/goals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['claimGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/mine/drop': {
     parameters: {
       query?: never;
@@ -478,6 +494,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['digMine'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/mine/chests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['openChests'];
     delete?: never;
     options?: never;
     head?: never;
@@ -756,7 +788,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/casino/roulette/reactions': {
+  '/casino/reactions': {
     parameters: {
       query?: never;
       header?: never;
@@ -765,7 +797,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['reactToRoulette'];
+    post: operations['react'];
     delete?: never;
     options?: never;
     head?: never;
@@ -798,6 +830,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['standBlackjack'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/casino/blackjack/split': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['splitBlackjack'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2311,6 +2359,18 @@ export interface components {
       /** Format: int64 */
       coins: number;
     };
+    GoalResponse: {
+      goal: components['schemas']['MineGoal'];
+      /** Format: int32 */
+      step: number;
+      /** Format: int32 */
+      steps: number;
+      /** Format: int64 */
+      reached: number;
+      needed: number | null;
+      /** Format: int64 */
+      coins: number;
+    };
     HelperResponse: {
       helper: components['schemas']['MineHelper'];
       /** Format: int32 */
@@ -2325,10 +2385,14 @@ export interface components {
       gain: number;
       /** Format: double */
       gain_of_ten: number;
-      next_milestone: number | null;
+      /** Format: int32 */
+      next_milestone: number;
       /** Format: int32 */
       talent: number;
-      talent_price: number | null;
+      /** Format: int32 */
+      rank: number;
+      /** Format: double */
+      talent_price: number;
     };
     /** @enum {string} */
     MineBranch: 'hand' | 'helpers' | 'luck' | 'moving' | 'coins';
@@ -2353,6 +2417,10 @@ export interface components {
       training: number;
       /** Format: double */
       team: number;
+      /** Format: double */
+      goals: number;
+      /** Format: double */
+      relics: number;
     };
     MineFinds: {
       /** Format: int64 */
@@ -2362,6 +2430,8 @@ export interface components {
       /** Format: int64 */
       limit: number;
     };
+    /** @enum {string} */
+    MineGoal: 'opened' | 'bosses' | 'hits' | 'drops' | 'mines' | 'depth' | 'learned';
     /** @enum {string} */
     MineHelper: 'mole' | 'robot' | 'bat' | 'cart' | 'golem' | 'dragon' | 'ufo';
     /** @enum {string} */
@@ -2384,6 +2454,8 @@ export interface components {
       | 'piggy'
       | 'bounty'
       | 'partner';
+    /** @enum {string} */
+    MineRelic: 'amulet' | 'fossil' | 'gem' | 'feather' | 'skull' | 'hourglass';
     MineResponse: {
       /** Format: double */
       gold: number;
@@ -2405,8 +2477,14 @@ export interface components {
       /** Format: double */
       drop_in_seconds: number;
       tool: components['schemas']['MineTool'];
-      next_tool: components['schemas']['NextTool'] | null;
+      /** Format: int32 */
+      tool_level: number;
+      next_tool: components['schemas']['NextTool'];
       helpers: components['schemas']['HelperResponse'][];
+      relics: components['schemas']['RelicResponse'][];
+      /** Format: int32 */
+      chests: number;
+      goals: components['schemas']['GoalResponse'][];
       /** Format: int32 */
       stars: number;
       /** Format: int32 */
@@ -2430,7 +2508,8 @@ export interface components {
       rewards: components['schemas']['MineRewardResponse'][];
       stats: components['schemas']['MineStats'];
       factors: components['schemas']['MineFactors'];
-      next_team: number | null;
+      /** Format: int32 */
+      next_team: number;
       /** Format: int32 */
       bots: number;
       /** Format: int64 */
@@ -2458,7 +2537,10 @@ export interface components {
       | 'ufo'
       | 'safe'
       | 'hoard'
-      | 'mint';
+      | 'mint'
+      | 'trove'
+      | 'palace'
+      | 'legend';
     MineRewardResponse: {
       reward: components['schemas']['MineReward'];
       /** Format: int32 */
@@ -2510,6 +2592,8 @@ export interface components {
     MineTool: 'fist' | 'shovel' | 'pickaxe' | 'hammer' | 'drill' | 'dynamite' | 'laser';
     NextTool: {
       tool: components['schemas']['MineTool'];
+      /** Format: int32 */
+      level: number;
       /** Format: double */
       price: number;
     };
@@ -2522,6 +2606,11 @@ export interface components {
       levels: number;
       price: number | null;
       open: boolean;
+    };
+    RelicResponse: {
+      relic: components['schemas']['MineRelic'];
+      /** Format: int32 */
+      level: number;
     };
     ShaftHelper: {
       username: string;
@@ -2566,9 +2655,15 @@ export interface components {
       /** Format: int32 */
       count: number;
     };
+    GoalRequest: {
+      goal: components['schemas']['MineGoal'];
+    };
     DigRequest: {
       /** Format: int32 */
       hits: number;
+    };
+    ChestRequest: {
+      all: boolean;
     };
     ChestResponse: {
       xp: number | null;
@@ -2628,12 +2723,20 @@ export interface components {
       /** Format: date-time */
       sent_at: string;
     };
+    /** @enum {string} */
+    CasinoGame: 'roulette' | 'blackjack';
+    TableReactionRequest: {
+      game: components['schemas']['CasinoGame'];
+      reaction: components['schemas']['Reaction'];
+    };
     BlackjackRequest: {
       /** Format: int64 */
       bet: number;
     };
     BlackjackPlayer: {
       user_id: string;
+      /** Format: int32 */
+      hand: number;
       username: string;
       flair: components['schemas']['Flair'] | null;
       name_color: components['schemas']['NameColor'] | null;
@@ -2646,6 +2749,8 @@ export interface components {
       result: components['schemas']['BlackjackResult'] | null;
       /** Format: int64 */
       won: number;
+      /** Format: int64 */
+      pot: number;
     };
     /** @enum {string} */
     BlackjackResult: 'blackjack' | 'won' | 'draw' | 'lost';
@@ -2665,6 +2770,8 @@ export interface components {
       /** Format: int32 */
       dealer_total: number;
       players: components['schemas']['BlackjackPlayer'][];
+      /** Format: int64 */
+      pot: number;
       last_round: components['schemas']['BlackjackRound'] | null;
     };
     TokenResponse: {
@@ -3012,8 +3119,6 @@ export interface components {
       /** Format: int64 */
       amount: number;
     };
-    /** @enum {string} */
-    CasinoGame: 'roulette' | 'blackjack';
     CasinoResponse: {
       /** Format: int64 */
       coins: number;
@@ -3969,6 +4074,30 @@ export interface operations {
       };
     };
   };
+  claimGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoalRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
   catchDrop: {
     parameters: {
       query?: never;
@@ -3999,6 +4128,30 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['DigRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MineResponse'];
+        };
+      };
+    };
+  };
+  openChests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChestRequest'];
       };
     };
     responses: {
@@ -4452,7 +4605,7 @@ export interface operations {
       };
     };
   };
-  reactToRoulette: {
+  react: {
     parameters: {
       query?: never;
       header?: never;
@@ -4461,7 +4614,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['ReactionRequest'];
+        'application/json': components['schemas']['TableReactionRequest'];
       };
     };
     responses: {
@@ -4519,6 +4672,26 @@ export interface operations {
     };
   };
   standBlackjack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlackjackTable'];
+        };
+      };
+    };
+  };
+  splitBlackjack: {
     parameters: {
       query?: never;
       header?: never;

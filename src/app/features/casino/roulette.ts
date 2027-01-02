@@ -12,7 +12,8 @@ export function colorOf(number: number): 'green' | 'red' | 'black' {
   return WHEEL.indexOf(number) % 2 === 1 ? 'red' : 'black';
 }
 
-export const MAX_BET = 500;
+/** For one field, or one hand of blackjack. */
+export const MAX_BET = 5_000;
 export const MAX_FIELDS = 20;
 
 const isSame = (bet: RouletteBet, field: RouletteField, pick: number | null) =>

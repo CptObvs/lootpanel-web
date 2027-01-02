@@ -1,8 +1,9 @@
 import type { BlackjackPlayer, BlackjackTable } from '../../shared/casino.service';
-import { endOf, framesTo, seatsFor, totalOf, type View, viewOf } from './blackjack';
+import { canSplit, endOf, framesTo, seatsFor, totalOf, type View, viewOf } from './blackjack';
 
 const player = (user_id: string, cards: string[], more: Partial<BlackjackPlayer> = {}) => ({
   user_id,
+  hand: 0,
   username: user_id,
   flair: null,
   name_color: null,
@@ -12,6 +13,7 @@ const player = (user_id: string, cards: string[], more: Partial<BlackjackPlayer>
   done: false,
   result: null,
   won: 0,
+  pot: 0,
   ...more,
 });
 const table = (more: Partial<BlackjackTable>): BlackjackTable => ({
@@ -21,6 +23,7 @@ const table = (more: Partial<BlackjackTable>): BlackjackTable => ({
   dealer: [],
   dealer_total: 0,
   players: [],
+  pot: 0,
   last_round: null,
   ...more,
 });
@@ -36,6 +39,18 @@ describe('blackjack', () => {
     expect(totalOf(['AS', 'AH', '9C'])).toBe(21);
     expect(totalOf(['AS', '10H', '5C'])).toBe(16);
     expect(totalOf(['QS', null])).toBe(10);
+  });
+
+  it('deals only the new cards after a split', () => {
+    const before = viewOf(table({ dealer: ['9C'], players: [player('a', ['8S', '8H'])] }), true);
+    const hands = [player('a', ['8S', '2C']), player('a', ['8H', '3C'], { hand: 1 })];
+    const after = viewOf(table({ dealer: ['9C'], players: hands }), true);
+    expect(framesTo(before, after).map(cardsOf)).toEqual([
+      ['9C ?', '8S 2C', '8H'],
+      ['9C ?', '8S 2C', '8H 3C'],
+    ]);
+    expect(canSplit(['KH', '10S'])).toBe(true);
+    expect(canSplit(['8S', '2C'])).toBe(false);
   });
 
   it('deals one card after the other, the hidden one last', () => {

@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommunityTabs } from '../../shared/components/community-tabs';
 import { ErrorView } from '../../shared/components/error-view';
 import { LoadingView } from '../../shared/components/loading-view';
@@ -8,13 +8,15 @@ import { formatShort } from '../../shared/numbers';
 import { ToastService } from '../../shared/toast.service';
 import { MineNumbers } from './components/mine-numbers';
 import { MineJourney } from './components/mine-journey';
+import { MineRelics } from './components/mine-relics';
 import { MineScene } from './components/mine-scene';
 import { MineShared } from './components/mine-shared';
 import { MineShop } from './components/mine-shop';
 import { MineSkills } from './components/mine-skills';
 import { MineGame } from './mine-game';
+import { shareOfGoal } from './mine-look';
 
-const VIEWS = ['skills', 'journey', 'together', 'numbers'] as const;
+const VIEWS = ['skills', 'relics', 'journey', 'together', 'numbers'] as const;
 
 /** A game to click and wait. Its gold only counts here, but it also brings a few coins every hour. */
 @Component({
@@ -25,6 +27,7 @@ const VIEWS = ['skills', 'journey', 'together', 'numbers'] as const;
     LoadingView,
     MineNumbers,
     MineJourney,
+    MineRelics,
     MineScene,
     MineShared,
     MineShop,
@@ -58,9 +61,13 @@ const VIEWS = ['skills', 'journey', 'together', 'numbers'] as const;
                   <button
                     type="button"
                     [attr.aria-pressed]="view() === option"
+                    class="relative max-sm:px-2.5!"
                     (click)="view.set(option)"
                   >
                     {{ t().mine.views[option] }}
+                    @if (waiting()[option]) {
+                      <i class="mine-dot" aria-hidden="true"></i>
+                    }
                     @if (option === 'together' && mine.shared.others > 0) {
                       <i
                         class="ml-1 inline-block size-2 rounded-full bg-good"
@@ -77,6 +84,9 @@ const VIEWS = ['skills', 'journey', 'together', 'numbers'] as const;
             @switch (view()) {
               @case ('skills') {
                 <app-mine-skills [mine]="mine" />
+              }
+              @case ('relics') {
+                <app-mine-relics [mine]="mine" />
               }
               @case ('together') {
                 <app-mine-shared [mine]="mine" />
@@ -104,6 +114,15 @@ export class MineComponent {
   protected readonly views = VIEWS;
   protected readonly view = signal<(typeof VIEWS)[number]>('skills');
   protected readonly game = inject(MineGame);
+  /** Where something can be taken right now. */
+  protected readonly waiting = computed((): Partial<Record<(typeof VIEWS)[number], boolean>> => {
+    const mine = this.game.state();
+    return {
+      skills: mine?.perks.some(({ price, open }) => open && price !== null && price <= mine.stars),
+      relics: !!mine?.chests,
+      journey: mine?.goals.some((goal) => shareOfGoal(goal) === 1),
+    };
+  });
   private readonly toast = inject(ToastService);
 
   constructor() {
