@@ -156,6 +156,13 @@ export class CommunityComponent {
     pollWhileVisible(this.entries, REFRESH_MS);
   }
 
+  /** For example "Games: 240 XP", one line for each source that has brought something. */
+  protected sourcesOf(xp: Row['parts']): string {
+    return PARTS.filter(([part]) => xp[part] > 0)
+      .map(([part]) => `${t().community.xpParts[part]}: ${formatNumber(xp[part])} XP`)
+      .join('\n');
+  }
+
   protected toggle(userId: string): void {
     this.opened.update((opened) => (opened === userId ? '' : userId));
   }

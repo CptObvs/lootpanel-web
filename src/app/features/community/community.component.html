@@ -113,15 +113,16 @@
                   </td>
                   <td class="number font-semibold" data-label="XP">
                     <span class="block">{{ formatNumber(row.values.xp) }}</span>
-                    <span class="ml-auto flex h-2 w-24 gap-px lg:w-36" aria-hidden="true">
+                    <span
+                      class="ml-auto flex h-2 w-24 overflow-hidden rounded-sm bg-line lg:w-36"
+                      [title]="sourcesOf(row.parts)"
+                    >
+                      <span class="sr-only">{{ sourcesOf(row.parts) }}</span>
                       @for (part of parts; track part[0]) {
                         <i
-                          class="bg-(--tint) first:rounded-l-sm last:rounded-r-sm"
+                          class="bg-(--tint)"
                           [class]="part[1]"
                           [style.width.%]="(row.parts[part[0]] / most()) * 100"
-                          [title]="
-                            t().community.xpParts[part[0]] + ': ' + formatNumber(row.parts[part[0]])
-                          "
                         ></i>
                       }
                     </span>
