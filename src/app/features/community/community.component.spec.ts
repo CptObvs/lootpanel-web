@@ -10,7 +10,7 @@ import { OnlineUsers } from '../../shared/online-users';
 import { RouletteRound } from '../../shared/roulette-round';
 import { CommunityComponent } from './community.component';
 
-const NO_PARTS = { games: 0, drops: 0, points: 0, visiting: 0 };
+const NO_PARTS = { games: 0, drops: 0, points: 0, visiting: 0, casino: 0 };
 
 const entry = (username: string, xp: number, recent: number, points: number) => ({
   user_id: `id of ${username}`,

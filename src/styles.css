@@ -298,6 +298,10 @@
     --tint: oklch(0.78 0.13 160);
   }
 
+  .tint-rose {
+    --tint: oklch(0.72 0.17 10);
+  }
+
   .tint-sky {
     --tint: oklch(0.74 0.12 245);
   }

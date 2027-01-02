@@ -41,6 +41,7 @@ import {
   type View,
   viewOf,
 } from '../blackjack';
+import type { PlayedRound } from '../casino-xp';
 import { MAX_BET } from '../roulette';
 import { injectFocusKeeper } from '../focus-keeper';
 import { playSound } from '../sounds';
@@ -330,6 +331,8 @@ export class BlackjackTable {
   readonly changed = output();
   /** Where the user has won something. */
   readonly won = output<Element>();
+  /** A round is over, whether the user has won or not. */
+  readonly played = output<PlayedRound>();
 
   private readonly outcome = viewChild.required<ElementRef<HTMLElement>>('outcome');
   private readonly deck = viewChild.required<ElementRef<HTMLElement>>('deck');
@@ -349,6 +352,10 @@ export class BlackjackTable {
   /** The one to play now. */
   protected readonly mine = computed(
     (): BlackjackPlayer | undefined => this.hands().find(({ done }) => !done) ?? this.hands()[0],
+  );
+  /** What counts for the experience after this round, or the next one. */
+  readonly stake = computed(() =>
+    this.hands().some(({ result }) => result === null) ? this.betOf(this.hands()) : this.bet(),
   );
   protected readonly gain = computed(() => this.gainOf(this.hands()));
   protected readonly fromPot = computed(() => sum(this.hands().map(({ pot }) => pot)));
@@ -482,7 +489,7 @@ export class BlackjackTable {
         const mine = this.find(last.players);
         if (mine.length > 0) {
           isPaid = true;
-          this.finish(this.gainOf(mine));
+          this.finish(this.gainOf(mine), this.betOf(mine));
         }
         if (table.dealer.length > 0) await wait(RESULTS_MS);
       }
@@ -497,9 +504,10 @@ export class BlackjackTable {
     if (latest && latest !== table) this.follow(latest);
   }
 
-  private finish(gain: number): void {
+  private finish(gain: number, stake: number): void {
     if (this.host.hidden || this.destroyRef.destroyed) return;
     const outcome = this.outcome().nativeElement;
+    this.played.emit({ stake, table: outcome });
     celebrate(gain, outcome);
     if (gain > 0) this.won.emit(outcome);
   }

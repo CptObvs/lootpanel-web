@@ -2969,6 +2969,8 @@ export interface components {
       points: number;
       /** Format: int32 */
       visiting: number;
+      /** Format: int32 */
+      casino: number;
     };
     SharedGame: {
       title: string;
@@ -3122,6 +3124,7 @@ export interface components {
     CasinoResponse: {
       /** Format: int64 */
       coins: number;
+      experience: components['schemas']['UserExperience'];
       changes: components['schemas']['CoinChange'][];
       wins: components['schemas']['BigWin'][];
     };
@@ -3150,6 +3153,13 @@ export interface components {
       | 'shop'
       | 'sales'
       | 'gift';
+    UserExperience: {
+      /** Format: int32 */
+      xp: number;
+      level: components['schemas']['Level'];
+      /** Format: int64 */
+      staked_today: number;
+    };
     AccountRequestResponse: {
       id: string;
       type: components['schemas']['AccountRequestType'];

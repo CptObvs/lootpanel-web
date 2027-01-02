@@ -14,7 +14,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   CasinoService,
@@ -28,7 +27,6 @@ import { Icon } from '../../../shared/components/icon';
 import { Sprite } from '../../../shared/components/sprite';
 import { UserName } from '../../../shared/components/user-name';
 import { t } from '../../../shared/i18n/i18n';
-import { InstancesService } from '../../../shared/instances.service';
 import { trackLoading } from '../../../shared/loading';
 import { formatChange, formatNumber, sum } from '../../../shared/numbers';
 import { RouletteRound } from '../../../shared/roulette-round';
@@ -38,6 +36,7 @@ import { amountOn, colorOf, place, wins } from '../roulette';
 import { playSound } from '../sounds';
 import { celebrate } from '../wins';
 import { affordableChip, ChipChoice } from './chip-choice';
+import type { PlayedRound } from '../casino-xp';
 import { RouletteStrip } from './roulette-strip';
 import { ReactionButtons, RisingReactions } from './table-reactions';
 import { WinBanner } from './win-banner';
@@ -320,11 +319,13 @@ export class RouletteTable {
   readonly changed = output();
   /** Where the user has won something. */
   readonly won = output<Element>();
+  /** A round is over, whether the user has won or not. */
+  readonly played = output<PlayedRound>();
 
   protected readonly wish = signal(5);
   /** What the user is about to bet. It stays after the round, so that another one is one click. */
   protected readonly bets = signal<RouletteBet[]>([]);
-  protected readonly stake = computed(() => this.stakeOf(this.bets()));
+  readonly stake = computed(() => this.stakeOf(this.bets()));
   /** What can still be bet. Bets at the table are already paid. */
   protected readonly left = computed(() => this.coins() - (this.mine() ? 0 : this.stake()));
   protected readonly chip = computed(() => affordableChip(this.wish(), this.left()));
@@ -382,9 +383,6 @@ export class RouletteTable {
       const table = this.round.table();
       if (table) untracked(() => this.follow(table));
     });
-    inject(InstancesService)
-      .events$.pipe(takeUntilDestroyed())
-      .subscribe((event) => {});
   }
 
   protected on(field: RouletteField, pick: number | null): number {
@@ -492,7 +490,7 @@ export class RouletteTable {
       this.showLanded(spin.number, others);
       const own = spin.results.find(({ user_id }) => user_id === this.currentUser()?.id);
       if (own) {
-        this.finish(spin.number, own.won - own.stake);
+        this.finish(spin.number, own.won - own.stake, own.stake);
         isUnsettled = false;
       }
     } else if (!before) {
@@ -508,11 +506,13 @@ export class RouletteTable {
     if (latest && latest !== table) this.follow(latest);
   }
 
-  private finish(number: number, gain: number): void {
+  private finish(number: number, gain: number, stake: number): void {
     this.result.set({ number, gain });
+    const outcome = this.outcome().nativeElement;
+    // Before the answer with the new experience.
+    if (!this.host.hidden) this.played.emit({ stake, table: outcome });
     this.changed.emit();
     if (this.host.hidden) return;
-    const outcome = this.outcome().nativeElement;
     celebrate(gain, outcome);
     if (gain > 0) this.won.emit(outcome);
   }

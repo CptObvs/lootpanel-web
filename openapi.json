@@ -3815,9 +3815,10 @@
           "games": { "type": "integer", "format": "int32" },
           "drops": { "type": "integer", "format": "int32" },
           "points": { "type": "integer", "format": "int32" },
-          "visiting": { "type": "integer", "format": "int32" }
+          "visiting": { "type": "integer", "format": "int32" },
+          "casino": { "type": "integer", "format": "int32" }
         },
-        "required": ["drops", "games", "points", "visiting"]
+        "required": ["casino", "drops", "games", "points", "visiting"]
       },
       "SharedGame": {
         "properties": {
@@ -4055,10 +4056,11 @@
       "CasinoResponse": {
         "properties": {
           "coins": { "type": "integer", "format": "int64" },
+          "experience": { "$ref": "#/components/schemas/UserExperience" },
           "changes": { "type": "array", "items": { "$ref": "#/components/schemas/CoinChange" } },
           "wins": { "type": "array", "items": { "$ref": "#/components/schemas/BigWin" } }
         },
-        "required": ["changes", "coins", "wins"]
+        "required": ["changes", "coins", "experience", "wins"]
       },
       "CoinChange": {
         "properties": {
@@ -4088,6 +4090,14 @@
           "sales",
           "gift"
         ]
+      },
+      "UserExperience": {
+        "properties": {
+          "xp": { "type": "integer", "format": "int32" },
+          "level": { "$ref": "#/components/schemas/Level" },
+          "staked_today": { "type": "integer", "format": "int64" }
+        },
+        "required": ["level", "staked_today", "xp"]
       },
       "AccountRequestResponse": {
         "properties": {

@@ -31,7 +31,7 @@ const NOTHING = {
   drops: 0,
   points: 0,
   xp: 0,
-  xp_parts: { games: 0, drops: 0, points: 0, visiting: 0 },
+  xp_parts: { games: 0, drops: 0, points: 0, visiting: 0, casino: 0 },
 };
 /** Where experience comes from, with the class of its colour. */
 const PARTS = [
@@ -39,6 +39,7 @@ const PARTS = [
   ['drops', 'tint-violet'],
   ['points', 'tint-gold'],
   ['visiting', 'tint-mint'],
+  ['casino', 'tint-rose'],
 ] as const;
 
 interface Row {

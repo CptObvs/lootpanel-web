@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { BlackjackRound } from '../../shared/blackjack-round';
 import { CasinoService } from '../../shared/casino.service';
 import { Button } from '../../shared/components/button';
@@ -15,7 +15,9 @@ import { lastingResource } from '../../shared/lasting-resource';
 import { formatNumber } from '../../shared/numbers';
 import { RouletteRound } from '../../shared/roulette-round';
 import { storedChoice } from '../../shared/stored-choice';
+import { xpFor } from './casino-xp';
 import { BlackjackTable } from './components/blackjack-table';
+import { CasinoLevel } from './components/casino-level';
 import { CoinPanel } from './components/coin-panel';
 import { RouletteTable } from './components/roulette-table';
 import { sounds } from './sounds';
@@ -28,6 +30,7 @@ const GAMES = ['roulette', 'blackjack'] as const;
   imports: [
     BlackjackTable,
     Button,
+    CasinoLevel,
     ChatPanel,
     CoinPanel,
     CommunityTabs,
@@ -82,18 +85,21 @@ const GAMES = ['roulette', 'blackjack'] as const;
                 /></app-button>
               </div>
             </div>
+            <app-casino-level [experience]="value.experience" [planned]="planned()" />
             <!-- Hidden, not removed, because a wheel or a card may still be moving. -->
             <app-roulette-table
               [hidden]="game.value() !== 'roulette'"
               [coins]="value.coins"
               (changed)="casino.reload()"
               (won)="collect($event)"
+              (played)="level().collect(xpOf($event.stake), $event.table)"
             />
             <app-blackjack-table
               [hidden]="game.value() !== 'blackjack'"
               [coins]="value.coins"
               (changed)="casino.reload()"
               (won)="collect($event)"
+              (played)="level().collect(xpOf($event.stake), $event.table)"
             />
           } @else {
             <div class="max-w-xl p-6">
@@ -138,6 +144,19 @@ export class CasinoComponent {
   protected readonly sounds = sounds;
   protected readonly formatNumber = formatNumber;
   private readonly balance = viewChild<ElementRef<HTMLElement>>('balance');
+
+  protected readonly level = viewChild.required(CasinoLevel);
+  private readonly roulette = viewChild(RouletteTable);
+  private readonly blackjack = viewChild(BlackjackTable);
+  /** The experience that the open table would bring next. */
+  protected readonly planned = computed(() => {
+    const table = this.game.value() === 'roulette' ? this.roulette() : this.blackjack();
+    return this.xpOf(table?.stake() ?? 0);
+  });
+
+  protected xpOf(stake: number): number {
+    return xpFor(this.casino.value()?.experience.staked_today ?? 0, stake);
+  }
 
   /** Coins fly from the table to the balance. */
   protected collect(table: Element): void {
